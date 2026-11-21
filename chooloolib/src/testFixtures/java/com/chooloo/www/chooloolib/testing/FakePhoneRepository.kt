@@ -6,4 +6,7 @@ import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 class FakePhoneRepository(private val lookups: Map<String, PhoneLookup> = emptyMap()) :
     PhoneRepository {
     override suspend fun lookup(number: String): PhoneLookup? = lookups[number]
+
+    override suspend fun lookupAll(numbers: Set<String>): Map<String, PhoneLookup> =
+        lookups.filterKeys { it in numbers }
 }

@@ -43,10 +43,10 @@ class RecentRepositoryImpl @Inject constructor(
             selection = pattern?.let { "(${Calls.CACHED_NAME} LIKE ? OR ${Calls.NUMBER} LIKE ?)" },
             selectionArgs = pattern?.let { arrayOf(it, it) },
         ).mapLatest { recents ->
-            val lookups = recents.filter { it.name == null && it.number.isNotEmpty() }
-                .map { it.number }
-                .distinct()
-                .associateWith { phoneRepository.lookup(it) }
+            val lookups = phoneRepository.lookupAll(
+                recents.filter { it.name == null && it.number.isNotEmpty() }
+                    .mapTo(mutableSetOf()) { it.number },
+            )
             recents.map { recent ->
                 val lookup = lookups[recent.number] ?: return@map recent
                 recent.copy(
