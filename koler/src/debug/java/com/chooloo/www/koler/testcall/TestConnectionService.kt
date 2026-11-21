@@ -46,6 +46,8 @@ class TestConnectionService : ConnectionService() {
 
         override fun onReject() = end(DisconnectCause.REJECTED)
 
+        override fun onReject(rejectReason: Int) = end(DisconnectCause.REJECTED)
+
         override fun onDisconnect() = end(DisconnectCause.LOCAL)
 
         override fun onAbort() = end(DisconnectCause.CANCELED)
