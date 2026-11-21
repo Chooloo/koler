@@ -2,7 +2,6 @@ package com.chooloo.www.chooloolib.ui.dialpad
 
 import android.Manifest
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -14,18 +13,9 @@ import com.chooloo.www.chooloolib.ui.components.MessageToast
 import com.chooloo.www.chooloolib.ui.components.Permissioned
 
 @Composable
-fun DialpadScreen(
-    initialNumber: String? = null,
-    dialpadViewModel: DialpadViewModel = hiltViewModel(),
-) {
+fun DialpadScreen(dialpadViewModel: DialpadViewModel = hiltViewModel()) {
     val externalActions = rememberExternalActions()
     val uiState by dialpadViewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(key1 = initialNumber) {
-        if (!initialNumber.isNullOrEmpty()) {
-            dialpadViewModel.setNumber(initialNumber)
-        }
-    }
 
     MessageToast(message = uiState.message, onShown = dialpadViewModel::onMessageShown)
 

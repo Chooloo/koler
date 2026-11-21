@@ -46,7 +46,6 @@ class MainViewModel @Inject constructor(
     data class UiState(
         val tab: Tab? = null,
         val isDialpadOpen: Boolean = false,
-        val dialNumber: String? = null,
         val isSearching: Boolean = false,
         val searchText: String = "",
         val selectedCaller: CallerTarget? = null,
@@ -54,7 +53,6 @@ class MainViewModel @Inject constructor(
     )
 
     private data class TransientState(
-        val dialNumber: String? = null,
         val selectedCaller: CallerTarget? = null,
         val isSettingsOpen: Boolean = false,
     )
@@ -81,7 +79,6 @@ class MainViewModel @Inject constructor(
         UiState(
             tab,
             isDialpadOpen,
-            transient.dialNumber,
             isSearching,
             searchText,
             transient.selectedCaller,
@@ -113,14 +110,6 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun onDialNumber(number: String) {
-        val trimmed = number.trim()
-        if (trimmed.isEmpty()) return
-        transientState.update { it.copy(dialNumber = trimmed) }
-        if (tab.value == null) savedStateHandle[KEY_TAB] = Tab.RECENTS
-        savedStateHandle[KEY_DIALPAD_OPEN] = true
-    }
-
     fun onMissedCallsOpened() {
         onTabSelected(Tab.RECENTS)
         onDialpadClose()
@@ -143,7 +132,6 @@ class MainViewModel @Inject constructor(
 
     fun onDialpadClose() {
         savedStateHandle[KEY_DIALPAD_OPEN] = false
-        transientState.update { it.copy(dialNumber = null) }
     }
 
     fun onCallerSelected(target: CallerTarget) {

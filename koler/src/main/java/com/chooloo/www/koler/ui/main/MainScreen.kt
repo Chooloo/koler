@@ -20,6 +20,7 @@ import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.components.Reveal
 import com.chooloo.www.chooloolib.ui.contacts.ContactsScreen
 import com.chooloo.www.chooloolib.ui.dialpad.DialpadScreen
+import com.chooloo.www.chooloolib.ui.dialpad.DialpadViewModel
 import com.chooloo.www.chooloolib.ui.home.HomeScaffold
 import com.chooloo.www.chooloolib.ui.preferences.PreferencesScreen
 import com.chooloo.www.chooloolib.ui.recents.RecentsScreen
@@ -27,7 +28,7 @@ import com.chooloo.www.koler.ui.call.CallActivity
 import com.chooloo.www.koler.ui.main.MainViewModel.Tab
 
 @Composable
-fun MainScreen(viewModel: MainViewModel) {
+fun MainScreen(viewModel: MainViewModel, dialpadViewModel: DialpadViewModel) {
     val context = LocalContext.current
     val externalActions = rememberExternalActions()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -104,7 +105,7 @@ fun MainScreen(viewModel: MainViewModel) {
         skipPartiallyExpanded = true,
         onDismiss = viewModel::onDialpadClose,
     ) {
-        DialpadScreen(initialNumber = uiState.dialNumber)
+        DialpadScreen(dialpadViewModel = dialpadViewModel)
     }
 
     BottomSheet(visible = uiState.selectedCaller != null, onDismiss = viewModel::onCallerDismiss) {

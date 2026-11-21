@@ -33,6 +33,17 @@ class DialpadViewModelTest {
     }
 
     @Test
+    fun `set number again replaces an edited number`() {
+        val viewModel = viewModel()
+        viewModel.setNumber("123")
+        viewModel.onDeleteLongClick()
+
+        viewModel.setNumber("123")
+
+        assertEquals("123", viewModel.uiState.value.input.text)
+    }
+
+    @Test
     fun `key click appends key and plays enabled feedback`() {
         val viewModel =
             viewModel(Settings(isDialpadTonesEnabled = true, isDialpadVibrateEnabled = false))
