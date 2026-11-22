@@ -82,16 +82,24 @@ class ContactRepositoryImpl @Inject constructor(
         contentSource.observeAll(
             ContentQuery(
                 uri = Phone.CONTENT_URI,
-                projection = arrayOf(Phone.NUMBER, Phone.TYPE, Phone.LABEL),
+                projection = arrayOf(
+                    Phone.NUMBER,
+                    Phone.TYPE,
+                    Phone.LABEL,
+                    Phone.NORMALIZED_NUMBER,
+                ),
                 selection = "${Phone.CONTACT_ID} = ?",
                 selectionArgs = arrayOf(contactId.toString()),
                 sortOrder = PRIMARY_FIRST,
             ),
         ) { row ->
-            PhoneModel(
-                number = row.string(Phone.NUMBER).orEmpty(),
-                type = row.int(Phone.TYPE),
-                label = row.string(Phone.LABEL),
+            PhoneRow(
+                phone = PhoneModel(
+                    number = row.string(Phone.NUMBER).orEmpty(),
+                    type = row.int(Phone.TYPE),
+                    label = row.string(Phone.LABEL),
+                ),
+                normalizedNumber = row.string(Phone.NORMALIZED_NUMBER),
             )
         },
         contentSource.observeAll(
@@ -113,7 +121,7 @@ class ContactRepositoryImpl @Inject constructor(
         fun dataOf(mimeType: String) =
             rows.filter { it.mimeType == mimeType }.mapNotNull { it.value }
         ContactDetails(
-            phones = phones.distinctBy { it.number },
+            phones = distinctPhones(phones),
             emails = dataOf(Email.CONTENT_ITEM_TYPE).distinct(),
             organization = dataOf(Organization.CONTENT_ITEM_TYPE).firstOrNull(),
             chats = chatsOf(rows),
@@ -243,6 +251,8 @@ class ContactRepositoryImpl @Inject constructor(
 
     internal data class DataRow(val id: Long, val mimeType: String?, val value: String?)
 
+    internal data class PhoneRow(val phone: PhoneModel, val normalizedNumber: String?)
+
     companion object {
         private val CHAT_MIME_TYPES = mapOf(
             ChatApp.WHATSAPP to "vnd.android.cursor.item/vnd.com.whatsapp.profile",
@@ -279,5 +289,9 @@ class ContactRepositoryImpl @Inject constructor(
         internal fun chatsOf(rows: List<DataRow>): List<Chat> = ChatApp.entries.mapNotNull { app ->
             rows.firstOrNull { it.mimeType == CHAT_MIME_TYPES[app] }?.let { Chat(app, it.id) }
         }
+
+        internal fun distinctPhones(rows: List<PhoneRow>): List<PhoneModel> =
+            rows.distinctBy { it.normalizedNumber?.takeIf(String::isNotBlank) ?: it.phone.number }
+                .map { it.phone }
     }
 }
