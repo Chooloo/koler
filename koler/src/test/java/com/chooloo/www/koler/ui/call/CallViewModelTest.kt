@@ -53,6 +53,8 @@ class CallViewModelTest {
         capabilities = setOf(CallCapability.MUTE, CallCapability.HOLD),
     )
 
+    private val scheduler get() = mainDispatcherRule.dispatcher.scheduler
+
     private fun runSubscribed(block: suspend () -> Unit) = runTest(mainDispatcherRule.dispatcher) {
         viewModel.uiState.launchIn(backgroundScope)
         block()
@@ -135,14 +137,41 @@ class CallViewModelTest {
     }
 
     @Test
-    fun `keypad keys play dtmf on the primary call and build the keypad text`() = runSubscribed {
+    fun `keypad key plays a dtmf tone for the tone length and builds the keypad text`() =
+        runSubscribed {
+            callRepository.calls.value = listOf(activeCall())
+
+            viewModel.onKeypadKeyClick('5')
+            scheduler.advanceTimeBy(149)
+            assertEquals("5", viewModel.uiState.value.keypadValue)
+            assertEquals(listOf("dtmf start c1 5"), callRepository.actions)
+
+            scheduler.advanceTimeBy(2)
+            assertEquals(listOf("dtmf start c1 5", "dtmf stop c1"), callRepository.actions)
+        }
+
+    @Test
+    fun `fast keypad keys play in order with a gap between tones`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall())
 
         viewModel.onKeypadKeyClick('5')
-        viewModel.onKeypadKeyClick('#')
+        viewModel.onKeypadKeyClick('5')
+        scheduler.advanceTimeBy(219)
+        assertEquals(listOf("dtmf start c1 5", "dtmf stop c1"), callRepository.actions)
 
-        assertEquals("5#", viewModel.uiState.value.keypadValue)
-        assertEquals(listOf("dtmf c1 5", "dtmf c1 #"), callRepository.actions)
+        scheduler.advanceTimeBy(2)
+        assertEquals(
+            listOf("dtmf start c1 5", "dtmf stop c1", "dtmf start c1 5"),
+            callRepository.actions,
+        )
+    }
+
+    @Test
+    fun `keypad key without a call plays no dtmf`() = runSubscribed {
+        viewModel.onKeypadKeyClick('5')
+        scheduler.advanceTimeBy(1_000)
+
+        assertTrue(callRepository.actions.isEmpty())
     }
 
     @Test

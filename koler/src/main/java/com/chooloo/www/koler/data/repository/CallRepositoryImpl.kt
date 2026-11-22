@@ -73,10 +73,9 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
 
     override fun separate(callId: String) = withCall(callId) { splitFromConference() }
 
-    override fun playDtmf(callId: String, key: Char) = withCall(callId) {
-        playDtmfTone(key)
-        stopDtmfTone()
-    }
+    override fun startDtmf(callId: String, key: Char) = withCall(callId) { playDtmfTone(key) }
+
+    override fun stopDtmf(callId: String) = withCall(callId) { stopDtmfTone() }
 
     override fun selectPhoneAccount(callId: String, accountId: String) = withCall(callId) {
         val handle = callMapper.availablePhoneAccounts(this)

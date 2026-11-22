@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -77,6 +79,7 @@ class CallViewModel @Inject constructor(
     )
 
     private val localState = MutableStateFlow(LocalState())
+    private val dtmfMutex = Mutex()
 
     private val primaryCall = callRepository.calls.map { getPrimaryCall(it) }
 
@@ -180,7 +183,7 @@ class CallViewModel @Inject constructor(
     fun onManage() = showSheet(Sheet.MANAGE)
 
     fun onKeypadKeyClick(key: Char) {
-        uiState.value.call?.id?.let { callRepository.playDtmf(it, key) }
+        uiState.value.call?.id?.let { playDtmf(it, key) }
         localState.update { it.copy(keypadValue = it.keypadValue + key) }
         viewModelScope.launch {
             if (preferenceRepository.settings.first().isDialpadVibrateEnabled) {
@@ -229,6 +232,20 @@ class CallViewModel @Inject constructor(
     }
 
     fun onMessageShown() = localState.update { it.copy(message = null) }
+
+    private fun playDtmf(callId: String, key: Char) {
+        viewModelScope.launch {
+            dtmfMutex.withLock {
+                callRepository.startDtmf(callId, key)
+                try {
+                    delay(DTMF_TONE_MS)
+                } finally {
+                    callRepository.stopDtmf(callId)
+                }
+                delay(DTMF_GAP_MS)
+            }
+        }
+    }
 
     private fun closeAddCallWhenCallAdded() {
         viewModelScope.launch {
@@ -287,5 +304,7 @@ class CallViewModel @Inject constructor(
 
     private companion object {
         const val TAG = "CallViewModel"
+        const val DTMF_TONE_MS = 150L
+        const val DTMF_GAP_MS = 70L
     }
 }

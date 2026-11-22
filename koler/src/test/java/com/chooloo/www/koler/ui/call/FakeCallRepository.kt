@@ -22,7 +22,8 @@ class FakeCallRepository : CallRepository {
     override fun swap(callId: String) = record("swap $callId")
     override fun merge(callId: String) = record("merge $callId")
     override fun separate(callId: String) = record("separate $callId")
-    override fun playDtmf(callId: String, key: Char) = record("dtmf $callId $key")
+    override fun startDtmf(callId: String, key: Char) = record("dtmf start $callId $key")
+    override fun stopDtmf(callId: String) = record("dtmf stop $callId")
     override fun selectPhoneAccount(callId: String, accountId: String) =
         record("account $callId $accountId")
     override fun setMuted(isMuted: Boolean) = record("muted $isMuted")
