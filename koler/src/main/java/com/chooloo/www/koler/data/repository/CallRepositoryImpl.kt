@@ -38,12 +38,14 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
     private val _calls = MutableStateFlow<List<Call>>(emptyList())
     private val _audio = MutableStateFlow(CallAudio())
     private val _canAddCall = MutableStateFlow(false)
+    private val _canSwap = MutableStateFlow(false)
     private val _hasPendingOutgoing = MutableStateFlow(false)
     private val _isCallScreenShown = MutableStateFlow(false)
 
     override val calls: StateFlow<List<Call>> = _calls.asStateFlow()
     override val audio: StateFlow<CallAudio> = _audio.asStateFlow()
     override val canAddCall: StateFlow<Boolean> = _canAddCall.asStateFlow()
+    override val canSwap: StateFlow<Boolean> = _canSwap.asStateFlow()
     override val hasPendingOutgoing: StateFlow<Boolean> = _hasPendingOutgoing.asStateFlow()
     override val isCallScreenShown: StateFlow<Boolean> = _isCallScreenShown.asStateFlow()
 
@@ -65,7 +67,11 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
 
     override fun unhold(callId: String) = withCall(callId) { unhold() }
 
-    override fun swap(callId: String) = withCall(callId) { swapConference() }
+    override fun swap() {
+        conferenceToSwap()?.swapConference()
+            ?: callToUnhold()?.unhold()
+            ?: Log.e(TAG, "Cannot swap, no swappable conference or held call")
+    }
 
     override fun merge(callId: String) = withCall(callId) {
         conferenceableCalls.firstOrNull()?.conference(this) ?: mergeConference()
@@ -110,6 +116,7 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
         _calls.value = emptyList()
         _audio.value = CallAudio()
         _canAddCall.value = false
+        _canSwap.value = false
         _hasPendingOutgoing.value = false
         _isCallScreenShown.value = false
     }
@@ -144,6 +151,19 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
 
     private fun publishCalls() {
         _calls.value = telecomCalls.map { (id, call) -> callMapper.toCall(call, id) }
+        _canSwap.value = conferenceToSwap() != null || callToUnhold() != null
+    }
+
+    private fun conferenceToSwap(): TelecomCall? = telecomCalls.values.firstOrNull {
+        it.parent == null && it.details.can(TelecomCall.Details.CAPABILITY_SWAP_CONFERENCE)
+    }
+
+    private fun callToUnhold(): TelecomCall? = topLevelCall(TelecomCall.STATE_HOLDING)?.takeIf {
+        topLevelCall(TelecomCall.STATE_ACTIVE) != null
+    }
+
+    private fun topLevelCall(state: Int): TelecomCall? = telecomCalls.values.firstOrNull {
+        it.parent == null && callMapper.telecomState(it) == state
     }
 
     private inline fun withService(action: InCallService.() -> Unit) {

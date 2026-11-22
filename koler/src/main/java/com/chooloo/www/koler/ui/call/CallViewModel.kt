@@ -109,10 +109,15 @@ class CallViewModel @Inject constructor(
     val uiState: StateFlow<UiState> = combine(
         callRepository.calls,
         callRepository.audio,
-        combine(callRepository.hasPendingOutgoing, callRepository.canAddCall, ::Pair),
+        combine(
+            callRepository.hasPendingOutgoing,
+            callRepository.canAddCall,
+            callRepository.canSwap,
+            ::Triple,
+        ),
         combine(caller, elapsedSeconds, ::Pair),
         localState,
-    ) { calls, audio, (hasPendingOutgoing, canAddCall), (caller, elapsed), local ->
+    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), (caller, elapsed), local ->
         val call = getPrimaryCall(calls)
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
@@ -122,7 +127,7 @@ class CallViewModel @Inject constructor(
             callsState = state,
             elapsedSeconds = elapsed,
             audio = audio,
-            actions = actions(state, call, audio, canAddCall),
+            actions = actions(state, call, audio, canAddCall, canSwap),
             keypadValue = local.keypadValue,
             sheet = local.sheet,
             addCallSearch = local.addCallSearch,
@@ -138,7 +143,7 @@ class CallViewModel @Inject constructor(
         val state = uiState.value
         val callId = state.call?.id
         when (type) {
-            CallActionType.SWAP -> callId?.let(callRepository::swap)
+            CallActionType.SWAP -> callRepository.swap()
 
             CallActionType.MERGE -> callId?.let(callRepository::merge)
 
@@ -284,6 +289,7 @@ class CallViewModel @Inject constructor(
         call: Call?,
         audio: CallAudio,
         canAddCall: Boolean,
+        canSwap: Boolean,
     ): List<CallAction> {
         if (call == null) return emptyList()
         val common = listOf(
@@ -302,7 +308,7 @@ class CallViewModel @Inject constructor(
         )
         return if (state == CallsState.ACTIVE_MULTI) {
             listOf(
-                CallAction(CallActionType.SWAP, isEnabled = call.can(CallCapability.SWAP)),
+                CallAction(CallActionType.SWAP, isEnabled = canSwap),
                 CallAction(CallActionType.MERGE, isEnabled = call.can(CallCapability.MERGE)),
             ) + common
         } else {

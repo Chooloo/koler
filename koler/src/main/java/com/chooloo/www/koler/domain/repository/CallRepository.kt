@@ -9,6 +9,7 @@ interface CallRepository {
     val calls: StateFlow<List<Call>>
     val audio: StateFlow<CallAudio>
     val canAddCall: StateFlow<Boolean>
+    val canSwap: StateFlow<Boolean>
     val hasPendingOutgoing: StateFlow<Boolean>
     val isCallScreenShown: StateFlow<Boolean>
 
@@ -16,7 +17,7 @@ interface CallRepository {
     fun decline(callId: String)
     fun hold(callId: String)
     fun unhold(callId: String)
-    fun swap(callId: String)
+    fun swap()
     fun merge(callId: String)
     fun separate(callId: String)
     fun startDtmf(callId: String, key: Char)

@@ -10,6 +10,7 @@ class FakeCallRepository : CallRepository {
     override val calls = MutableStateFlow<List<Call>>(emptyList())
     override val audio = MutableStateFlow(CallAudio())
     override val canAddCall = MutableStateFlow(true)
+    override val canSwap = MutableStateFlow(false)
     override val hasPendingOutgoing = MutableStateFlow(false)
     override val isCallScreenShown = MutableStateFlow(false)
 
@@ -19,7 +20,7 @@ class FakeCallRepository : CallRepository {
     override fun decline(callId: String) = record("decline $callId")
     override fun hold(callId: String) = record("hold $callId")
     override fun unhold(callId: String) = record("unhold $callId")
-    override fun swap(callId: String) = record("swap $callId")
+    override fun swap() = record("swap")
     override fun merge(callId: String) = record("merge $callId")
     override fun separate(callId: String) = record("separate $callId")
     override fun startDtmf(callId: String, key: Char) = record("dtmf start $callId $key")

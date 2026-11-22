@@ -138,6 +138,27 @@ class CallViewModelTest {
     }
 
     @Test
+    fun `swap is enabled when the repository can swap and tapping it swaps`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING))
+        callRepository.canSwap.value = true
+
+        val swap = viewModel.uiState.value.actions.first { it.type == CallActionType.SWAP }
+        viewModel.onCallActionClick(CallActionType.SWAP)
+
+        assertTrue(swap.isEnabled)
+        assertEquals(listOf("swap"), callRepository.actions)
+    }
+
+    @Test
+    fun `swap is disabled when the repository cannot swap`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING))
+
+        val swap = viewModel.uiState.value.actions.first { it.type == CallActionType.SWAP }
+
+        assertEquals(false, swap.isEnabled)
+    }
+
+    @Test
     fun `a merged call shows speaker instead of swap and merge`() = runSubscribed {
         callRepository.calls.value = listOf(
             activeCall("conf").copy(isConference = true),
