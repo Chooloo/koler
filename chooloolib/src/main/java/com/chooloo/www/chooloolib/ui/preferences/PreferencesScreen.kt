@@ -26,6 +26,7 @@ fun PreferencesScreen(
     val bugReportUrl = stringResource(R.string.app_bug_reporting_url)
     val donationUrl = stringResource(R.string.donation_link)
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val contactAccounts by viewModel.contactAccounts.collectAsStateWithLifecycle()
     MessageToast(message = message, onShown = viewModel::onMessageShown)
     val settings = viewModel.settings.collectAsStateWithLifecycle().value ?: return
     var isClearConfirming by rememberSaveable { mutableStateOf(false) }
@@ -46,6 +47,8 @@ fun PreferencesScreen(
             defaultPage = settings.defaultPage,
             themeMode = settings.themeMode,
             contactOrder = settings.contactOrder,
+            isContactFilterCustom = settings.isContactFilterCustom,
+            contactAccounts = contactAccounts,
             isGroupRecentsEnabled = settings.isGroupRecentsEnabled,
             isDialpadTonesEnabled = settings.isDialpadTonesEnabled,
             isDialpadVibrateEnabled = settings.isDialpadVibrateEnabled,
@@ -54,6 +57,8 @@ fun PreferencesScreen(
             onDefaultPage = viewModel::onDefaultPage,
             onThemeMode = viewModel::onThemeMode,
             onContactOrder = viewModel::onContactOrder,
+            onIsContactFilterCustom = viewModel::onIsContactFilterCustom,
+            onIsContactAccountVisible = viewModel::onIsContactAccountVisible,
             onIsGroupRecentsEnabled = viewModel::onIsGroupRecentsEnabled,
             onIsDialpadTonesEnabled = viewModel::onIsDialpadTonesEnabled,
             onIsDialpadVibrateEnabled = viewModel::onIsDialpadVibrateEnabled,

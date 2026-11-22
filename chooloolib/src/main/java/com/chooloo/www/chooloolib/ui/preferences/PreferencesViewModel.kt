@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
+import com.chooloo.www.chooloolib.domain.model.ContactAccount
 import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
 import com.chooloo.www.chooloolib.ui.common.UserMessage
@@ -16,11 +18,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 class PreferencesViewModel @Inject constructor(
+    private val contactRepository: ContactRepository,
     private val recentRepository: RecentRepository,
     private val preferenceRepository: PreferenceRepository,
 ) : ViewModel() {
@@ -30,6 +34,13 @@ class PreferencesViewModel @Inject constructor(
             SharingStarted.WhileSubscribed(5000),
             null,
         )
+
+    val contactAccounts: StateFlow<List<ContactAccount>> = contactRepository.accounts()
+        .catch {
+            Log.e(TAG, "Failed loading contact accounts", it)
+            emit(emptyList())
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _message = MutableStateFlow<UserMessage?>(null)
     val message: StateFlow<UserMessage?> = _message.asStateFlow()
@@ -49,6 +60,18 @@ class PreferencesViewModel @Inject constructor(
     }
 
     fun onIsNumberHidden(isHidden: Boolean) = update { setIsNumberHidden(isHidden) }
+
+    fun onIsContactFilterCustom(isCustom: Boolean) = update { setIsContactFilterCustom(isCustom) }
+
+    fun onIsContactAccountVisible(account: ContactAccount, isVisible: Boolean) {
+        viewModelScope.launch {
+            runCatching { contactRepository.setIsAccountVisible(account, isVisible) }
+                .onFailure {
+                    Log.e(TAG, "Failed changing contact account visibility", it)
+                    _message.value = UserMessage.CONTACT_ACCOUNT_VISIBILITY_FAILED
+                }
+        }
+    }
 
     fun onClearRecentsClick() {
         viewModelScope.launch {

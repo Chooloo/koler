@@ -85,6 +85,11 @@
     <string name="pref_title_report_bugs">Report Bugs</string>
     <string name="pref_title_theme_mode">Theme Mode</string>
     <string name="pref_title_contact_order">Sort Contacts By</string>
+    <string name="pref_title_contact_filter">Contacts to Show</string>
+    <string name="contact_filter_all">All contacts</string>
+    <string name="contact_filter_custom">Custom</string>
+    <string name="contact_account_device">Device</string>
+    <string name="contact_account_label" translatable="false">%1$s (%2$s)</string>
     <string name="pref_title_default_page">Default Page</string>
     <string name="pref_title_group_recents">Group recents</string>
     <string name="pref_title_dialpad_tones">Play dialpad tones</string>
@@ -157,6 +162,7 @@
     <string name="action_unblock">Unblock</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
     <string name="recent_calls">History</string>
     <string name="show_all">Show all</string>
     <string name="show_less">Show less</string>
@@ -173,6 +179,7 @@
     </plurals>
     <string name="confirm_delete_recents">This can\'t be undone.</string>
     <string name="error_delete_recents_failed">Couldn\'t delete from call history</string>
+    <string name="error_contact_account_visibility_failed">Couldn\'t change which contacts are shown</string>
     <string name="action_more">More</string>
     <string name="pref_section_appearance">Appearance</string>
     <string name="pref_section_dialer">Dialer</string>

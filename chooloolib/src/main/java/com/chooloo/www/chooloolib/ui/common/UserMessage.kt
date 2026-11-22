@@ -10,4 +10,5 @@ enum class UserMessage(@StringRes val textRes: Int) {
     CONTACT_BLOCK_CHANGE_FAILED(R.string.error_contact_block_change_failed),
     CLEAR_RECENTS_FAILED(R.string.error_clear_recents_failed),
     DELETE_RECENTS_FAILED(R.string.error_delete_recents_failed),
+    CONTACT_ACCOUNT_VISIBILITY_FAILED(R.string.error_contact_account_visibility_failed),
 }

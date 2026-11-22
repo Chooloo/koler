@@ -9,7 +9,9 @@ import android.provider.ContactsContract.CommonDataKinds.Organization
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.provider.ContactsContract.Contacts
 import android.provider.ContactsContract.Data
+import android.provider.ContactsContract.Groups
 import android.provider.ContactsContract.RawContacts
+import android.provider.ContactsContract.Settings
 import androidx.core.net.toUri
 import com.chooloo.www.chooloolib.data.source.ContentException
 import com.chooloo.www.chooloolib.data.source.ContentQuery
@@ -20,6 +22,7 @@ import com.chooloo.www.chooloolib.domain.enum.ChatApp
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.model.Chat
 import com.chooloo.www.chooloolib.domain.model.Contact
+import com.chooloo.www.chooloolib.domain.model.ContactAccount
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.model.Phone as PhoneModel
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
@@ -38,24 +41,30 @@ class ContactRepositoryImpl @Inject constructor(
     private val contentSource: ContentSource,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ContactRepository {
-    override fun contacts(filter: String, order: ContactOrder): Flow<List<Contact>> =
-        contentSource.observeAll(
-            ContentQuery(
-                uri = if (filter.isEmpty()) {
-                    Contacts.CONTENT_URI
-                } else {
-                    Uri.withAppendedPath(Contacts.CONTENT_FILTER_URI, Uri.encode(filter))
-                },
-                projection = PROJECTION,
-                selection = "${order.nameColumn} IS NOT NULL",
-                sortOrder = "${order.sortKeyColumn} ASC",
-            ),
-        ) { row -> toContact(row, order.nameColumn) }
-            .map { contacts ->
-                val numbers = primaryNumbers()
-                contacts.map { it.copy(number = numbers[it.id]) }
-            }
-            .flowOn(ioDispatcher)
+    override fun contacts(
+        filter: String,
+        order: ContactOrder,
+        isCustom: Boolean,
+    ): Flow<List<Contact>> = contentSource.observeAll(
+        ContentQuery(
+            uri = if (filter.isEmpty()) {
+                Contacts.CONTENT_URI
+            } else {
+                Uri.withAppendedPath(Contacts.CONTENT_FILTER_URI, Uri.encode(filter))
+            },
+            projection = PROJECTION,
+            selection = listOfNotNull(
+                "${order.nameColumn} IS NOT NULL",
+                "${Contacts.IN_VISIBLE_GROUP} = 1".takeIf { isCustom },
+            ).joinToString(" AND "),
+            sortOrder = "${order.sortKeyColumn} ASC",
+        ),
+    ) { row -> toContact(row, order.nameColumn) }
+        .map { contacts ->
+            val numbers = primaryNumbers()
+            contacts.map { it.copy(number = numbers[it.id]) }
+        }
+        .flowOn(ioDispatcher)
 
     override fun contact(contactId: Long): Flow<Contact?> = contentSource.observeAll(
         ContentQuery(
@@ -111,6 +120,33 @@ class ContactRepositoryImpl @Inject constructor(
         )
     }.flowOn(ioDispatcher)
 
+    override fun accounts(): Flow<List<ContactAccount>> = contentSource.observeAll(
+        ContentQuery(
+            uri = Settings.CONTENT_URI,
+            projection = arrayOf(
+                Settings.ACCOUNT_TYPE,
+                Settings.ACCOUNT_NAME,
+                Settings.UNGROUPED_VISIBLE,
+            ),
+        ),
+    ) { row ->
+        ContactAccount(
+            type = row.string(Settings.ACCOUNT_TYPE),
+            name = row.string(Settings.ACCOUNT_NAME),
+            isVisible = row.int(Settings.UNGROUPED_VISIBLE) == 1,
+        )
+    }
+        .map { accounts ->
+            val withVisibleGroups = accountsWithVisibleGroups()
+            accounts
+                .map { account ->
+                    val hasVisibleGroup = (account.type to account.name) in withVisibleGroups
+                    account.copy(isVisible = account.isVisible || hasVisibleGroup)
+                }
+                .sortedWith(compareBy({ it.type }, { it.name }))
+        }
+        .flowOn(ioDispatcher)
+
     override suspend fun contactIdOf(link: String): Long? = withContext(ioDispatcher) {
         val uri = link.toUri()
         val lookupUri = if (contentResolver.getType(uri) == RawContacts.CONTENT_ITEM_TYPE) {
@@ -145,6 +181,33 @@ class ContactRepositoryImpl @Inject constructor(
         if (updated == 0) throw ContentException.RowNotChanged(Contacts.CONTENT_URI, contactId)
     }
 
+    override suspend fun setIsAccountVisible(account: ContactAccount, isVisible: Boolean) {
+        val flag = if (isVisible) 1 else 0
+        val columns = listOf(
+            Settings.ACCOUNT_TYPE to account.type,
+            Settings.ACCOUNT_NAME to account.name,
+        )
+        val selection = columns.joinToString(" AND ") { (column, value) ->
+            if (value == null) "$column IS NULL" else "$column = ?"
+        }
+        val selectionArgs = columns.mapNotNull { it.second }.toTypedArray()
+        withContext(ioDispatcher) {
+            val updated = contentResolver.update(
+                Settings.CONTENT_URI,
+                ContentValues().apply { put(Settings.UNGROUPED_VISIBLE, flag) },
+                selection,
+                selectionArgs,
+            )
+            check(updated > 0) { "No contact settings row for account $account" }
+            contentResolver.update(
+                Groups.CONTENT_URI,
+                ContentValues().apply { put(Groups.GROUP_VISIBLE, flag) },
+                selection,
+                selectionArgs,
+            )
+        }
+    }
+
     private fun primaryNumbers(contactId: Long? = null): Map<Long, String> = contentSource.queryAll(
         ContentQuery(
             uri = Phone.CONTENT_URI,
@@ -157,6 +220,14 @@ class ContactRepositoryImpl @Inject constructor(
         .filter { it.second != null }
         .distinctBy { it.first }
         .associate { it.first to it.second!! }
+
+    private fun accountsWithVisibleGroups(): Set<Pair<String?, String?>> = contentSource.queryAll(
+        ContentQuery(
+            uri = Groups.CONTENT_URI,
+            projection = arrayOf(Groups.ACCOUNT_TYPE, Groups.ACCOUNT_NAME),
+            selection = "${Groups.GROUP_VISIBLE} = 1 AND ${Groups.DELETED} = 0",
+        ),
+    ) { it.string(Groups.ACCOUNT_TYPE) to it.string(Groups.ACCOUNT_NAME) }.toSet()
 
     private fun toContact(row: CursorRow, nameColumn: String = Contacts.DISPLAY_NAME_PRIMARY) =
         Contact(

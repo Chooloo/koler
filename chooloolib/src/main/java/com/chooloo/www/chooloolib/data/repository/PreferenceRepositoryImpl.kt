@@ -35,6 +35,8 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
                 isDialpadVibrateEnabled =
                     preferences[DIALPAD_VIBRATE] ?: defaults.isDialpadVibrateEnabled,
                 isNumberHidden = preferences[NUMBER_HIDDEN] ?: defaults.isNumberHidden,
+                isContactFilterCustom =
+                    preferences[CONTACT_FILTER_CUSTOM] ?: defaults.isContactFilterCustom,
             )
         }
         .distinctUntilChanged()
@@ -58,6 +60,9 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
 
     override suspend fun setIsNumberHidden(isHidden: Boolean) = set(NUMBER_HIDDEN, isHidden)
 
+    override suspend fun setIsContactFilterCustom(isCustom: Boolean) =
+        set(CONTACT_FILTER_CUSTOM, isCustom)
+
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         dataStore.edit { it[key] = value }
     }
@@ -76,6 +81,7 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
         val DIALPAD_TONES = booleanPreferencesKey("dialpad_tones")
         val DIALPAD_VIBRATE = booleanPreferencesKey("dialpad_vibrate")
         val NUMBER_HIDDEN = booleanPreferencesKey("number_hidden")
+        val CONTACT_FILTER_CUSTOM = booleanPreferencesKey("contact_filter_custom")
 
         val PAGE_KEYS = mapOf(
             Page.DIALER to "dialer",

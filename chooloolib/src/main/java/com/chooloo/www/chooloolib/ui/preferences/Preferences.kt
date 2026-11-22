@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.ManageAccounts
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SortByAlpha
@@ -22,6 +23,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
+import com.chooloo.www.chooloolib.domain.model.ContactAccount
 import com.chooloo.www.chooloolib.ui.common.Labels
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
 
@@ -44,6 +46,11 @@ private enum class PreferenceItem(
         PreferenceSection.APPEARANCE,
         Icons.Rounded.SortByAlpha,
         R.string.pref_title_contact_order,
+    ),
+    CONTACT_FILTER(
+        PreferenceSection.APPEARANCE,
+        Icons.Rounded.ManageAccounts,
+        R.string.pref_title_contact_filter,
     ),
     DEFAULT_PAGE(
         PreferenceSection.DIALER,
@@ -100,6 +107,8 @@ fun Preferences(
     defaultPage: Page,
     themeMode: ThemeMode,
     contactOrder: ContactOrder,
+    isContactFilterCustom: Boolean,
+    contactAccounts: List<ContactAccount>,
     isGroupRecentsEnabled: Boolean,
     isDialpadTonesEnabled: Boolean,
     isDialpadVibrateEnabled: Boolean,
@@ -108,6 +117,8 @@ fun Preferences(
     onDefaultPage: (Page) -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
     onContactOrder: (ContactOrder) -> Unit,
+    onIsContactFilterCustom: (Boolean) -> Unit,
+    onIsContactAccountVisible: (ContactAccount, Boolean) -> Unit,
     onIsGroupRecentsEnabled: (Boolean) -> Unit,
     onIsDialpadTonesEnabled: (Boolean) -> Unit,
     onIsDialpadVibrateEnabled: (Boolean) -> Unit,
@@ -148,6 +159,15 @@ fun Preferences(
                     selectedValue = contactOrder,
                     label = { stringResource(Labels.titleRes(it)) },
                     onValueSelected = onContactOrder,
+                )
+
+                PreferenceItem.CONTACT_FILTER -> ContactFilterPreferenceListItem(
+                    icon = icon,
+                    title = title,
+                    isCustom = isContactFilterCustom,
+                    accounts = contactAccounts,
+                    onIsCustom = onIsContactFilterCustom,
+                    onIsAccountVisible = onIsContactAccountVisible,
                 )
 
                 PreferenceItem.DEFAULT_PAGE -> ChoicePreferenceListItem(

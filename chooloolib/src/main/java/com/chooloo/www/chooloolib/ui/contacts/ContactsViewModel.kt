@@ -26,12 +26,13 @@ class ContactsViewModel @Inject constructor(
 ) : ViewModel() {
     private val filter = MutableStateFlow("")
     private val order = preferenceRepository.settings.map { it.contactOrder }.distinctUntilChanged()
+    private val isCustom =
+        preferenceRepository.settings.map { it.isContactFilterCustom }.distinctUntilChanged()
 
-    val uiState: StateFlow<ListUiState<Contact>> = combine(filter, order, ::Pair)
-        .flatMapLatest { (filter, order) ->
-            ListUiState.from(contactRepository.contacts(filter, order), TAG)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListUiState())
+    val uiState: StateFlow<ListUiState<Contact>> =
+        combine(filter, order, isCustom, contactRepository::contacts)
+            .flatMapLatest { ListUiState.from(it, TAG) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListUiState())
 
     fun onFilterChanged(filter: String) {
         this.filter.value = filter
