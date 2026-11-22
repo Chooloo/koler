@@ -89,6 +89,16 @@ class DialpadViewModelTest {
     }
 
     @Test
+    fun `open clears the typed number`() {
+        val viewModel = viewModel()
+        viewModel.onKeyClick('5')
+
+        viewModel.onOpen()
+
+        assertEquals(DialpadInput(), viewModel.uiState.value.input)
+    }
+
+    @Test
     fun `call with a number places the call`() {
         val viewModel = viewModel()
         viewModel.setNumber("123")

@@ -79,7 +79,11 @@ class DialpadViewModel @Inject constructor(
     }
 
     fun onDeleteLongClick() {
-        _uiState.update { it.copy(input = DialpadInput()) }
+        clear()
+    }
+
+    fun onOpen() {
+        clear()
     }
 
     fun onKeyClick(key: Char) {
@@ -113,6 +117,10 @@ class DialpadViewModel @Inject constructor(
                 _uiState.update { it.copy(message = UserMessage.CALL_FAILED) }
             }
         }
+    }
+
+    private fun clear() {
+        _uiState.update { it.copy(input = DialpadInput()) }
     }
 
     private companion object {

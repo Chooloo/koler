@@ -64,7 +64,10 @@ fun MainScreen(viewModel: MainViewModel, dialpadViewModel: DialpadViewModel) {
             MainNavigationBar(
                 selectedTab = tab,
                 onTabSelected = viewModel::onTabSelected,
-                onDialpadClick = viewModel::onDialpadOpen,
+                onDialpadClick = {
+                    dialpadViewModel.onOpen()
+                    viewModel.onDialpadOpen()
+                },
                 modifier = Modifier.align(Alignment.Center),
             )
         },
