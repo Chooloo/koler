@@ -73,6 +73,8 @@
 
     <!--region Account Type Labels-->
     <string name="type_label_whatsapp">WhatsApp</string>
+    <string name="type_label_signal">Signal</string>
+    <string name="type_label_telegram">Telegram</string>
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->

@@ -35,7 +35,7 @@ fun CallerScreen(
         state = uiState,
         onCall = viewModel::onCall,
         onMessage = externalActions::openSms,
-        onWhatsapp = externalActions::openWhatsapp,
+        onChat = externalActions::openChat,
         onEmail = externalActions::sendEmail,
         onCopy = externalActions::copyToClipboard,
         onToggleFavorite = viewModel::onToggleFavorite,

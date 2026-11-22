@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.model.Chat
 
 @Composable
 fun rememberExternalActions(): ExternalActions {
@@ -39,7 +40,12 @@ class ExternalActions(private val context: Context) {
         Intent(Intent.ACTION_SENDTO, "smsto:${PhoneNumberUtils.normalizeNumber(number)}".toUri()),
     )
 
-    fun openWhatsapp(number: String) = openUrl("https://api.whatsapp.com/send?phone=$number")
+    fun openChat(chat: Chat) = launch(
+        Intent(
+            Intent.ACTION_VIEW,
+            ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, chat.dataId),
+        ),
+    )
 
     fun openManageBlockedNumbers() = launch(
         context.getSystemService(TelecomManager::class.java).createManageBlockedNumbersIntent(),

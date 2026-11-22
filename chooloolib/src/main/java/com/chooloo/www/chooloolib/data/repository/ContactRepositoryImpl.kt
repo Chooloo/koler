@@ -16,7 +16,9 @@ import com.chooloo.www.chooloolib.data.source.ContentQuery
 import com.chooloo.www.chooloolib.data.source.ContentSource
 import com.chooloo.www.chooloolib.data.source.CursorRow
 import com.chooloo.www.chooloolib.di.IoDispatcher
+import com.chooloo.www.chooloolib.domain.enum.ChatApp
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
+import com.chooloo.www.chooloolib.domain.model.Chat
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.model.Phone as PhoneModel
@@ -86,25 +88,26 @@ class ContactRepositoryImpl @Inject constructor(
         contentSource.observeAll(
             ContentQuery(
                 uri = Data.CONTENT_URI,
-                projection = arrayOf(Data.MIMETYPE, Data.DATA1),
-                selection = "${Data.CONTACT_ID} = ? AND ${Data.MIMETYPE} IN (?, ?, ?)",
-                selectionArgs = arrayOf(
-                    contactId.toString(),
-                    Email.CONTENT_ITEM_TYPE,
-                    Organization.CONTENT_ITEM_TYPE,
-                    WHATSAPP_MIME_TYPE,
-                ),
+                projection = arrayOf(Data._ID, Data.MIMETYPE, Data.DATA1),
+                selection = "${Data.CONTACT_ID} = ? AND ${Data.MIMETYPE} IN " +
+                    DETAIL_MIME_TYPES.joinToString(prefix = "(", postfix = ")") { "?" },
+                selectionArgs = arrayOf(contactId.toString()) + DETAIL_MIME_TYPES,
             ),
         ) { row ->
-            row.string(Data.MIMETYPE) to row.string(Data.DATA1)?.takeIf(String::isNotBlank)
+            DataRow(
+                id = row.long(Data._ID),
+                mimeType = row.string(Data.MIMETYPE),
+                value = row.string(Data.DATA1)?.takeIf(String::isNotBlank),
+            )
         },
     ) { phones, rows ->
-        fun dataOf(mimeType: String) = rows.filter { it.first == mimeType }.mapNotNull { it.second }
+        fun dataOf(mimeType: String) =
+            rows.filter { it.mimeType == mimeType }.mapNotNull { it.value }
         ContactDetails(
             phones = phones.distinctBy { it.number },
             emails = dataOf(Email.CONTENT_ITEM_TYPE).distinct(),
             organization = dataOf(Organization.CONTENT_ITEM_TYPE).firstOrNull(),
-            whatsappNumber = dataOf(WHATSAPP_MIME_TYPE).firstOrNull()?.let(::whatsappNumberOf),
+            chats = chatsOf(rows),
         )
     }.flowOn(ioDispatcher)
 
@@ -163,8 +166,19 @@ class ContactRepositoryImpl @Inject constructor(
             isFavorite = row.int(Contacts.STARRED) == 1,
         )
 
+    internal data class DataRow(val id: Long, val mimeType: String?, val value: String?)
+
     companion object {
-        private const val WHATSAPP_MIME_TYPE = "vnd.android.cursor.item/vnd.com.whatsapp.profile"
+        private val CHAT_MIME_TYPES = mapOf(
+            ChatApp.WHATSAPP to "vnd.android.cursor.item/vnd.com.whatsapp.profile",
+            ChatApp.SIGNAL to "vnd.android.cursor.item/vnd.org.thoughtcrime.securesms.contact",
+            ChatApp.TELEGRAM to
+                "vnd.android.cursor.item/vnd.org.telegram.messenger.android.profile",
+        )
+        private val DETAIL_MIME_TYPES = arrayOf(
+            Email.CONTENT_ITEM_TYPE,
+            Organization.CONTENT_ITEM_TYPE,
+        ) + CHAT_MIME_TYPES.values
         private const val PRIMARY_FIRST = "${Phone.IS_SUPER_PRIMARY} DESC, ${Phone.IS_PRIMARY} DESC"
         private val PROJECTION = arrayOf(
             Contacts._ID,
@@ -187,7 +201,8 @@ class ContactRepositoryImpl @Inject constructor(
                 ContactOrder.LAST_NAME -> Contacts.SORT_KEY_ALTERNATIVE
             }
 
-        fun whatsappNumberOf(data: String): String? =
-            data.substringBefore('@').filter(Char::isDigit).takeIf(String::isNotEmpty)
+        internal fun chatsOf(rows: List<DataRow>): List<Chat> = ChatApp.entries.mapNotNull { app ->
+            rows.firstOrNull { it.mimeType == CHAT_MIME_TYPES[app] }?.let { Chat(app, it.id) }
+        }
     }
 }

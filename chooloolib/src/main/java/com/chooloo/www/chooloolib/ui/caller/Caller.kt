@@ -46,6 +46,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.enum.ChatApp
+import com.chooloo.www.chooloolib.domain.model.Chat
 import com.chooloo.www.chooloolib.domain.model.Phone
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.ui.common.LoadingState
@@ -66,7 +68,7 @@ fun Caller(
     state: CallerViewModel.UiState,
     onCall: (String) -> Unit,
     onMessage: (String) -> Unit,
-    onWhatsapp: (String) -> Unit,
+    onChat: (Chat) -> Unit,
     onEmail: (String) -> Unit,
     onCopy: (String) -> Unit,
     onToggleFavorite: () -> Unit,
@@ -92,7 +94,7 @@ fun Caller(
             state,
             onCall,
             onMessage,
-            onWhatsapp,
+            onChat,
             onEdit,
             onAddContact,
             onToggleBlocked,
@@ -194,7 +196,7 @@ private fun Actions(
     state: CallerViewModel.UiState,
     onCall: (String) -> Unit,
     onMessage: (String) -> Unit,
-    onWhatsapp: (String) -> Unit,
+    onChat: (Chat) -> Unit,
     onEdit: (Long) -> Unit,
     onAddContact: (String?) -> Unit,
     onToggleBlocked: () -> Unit,
@@ -224,12 +226,13 @@ private fun Actions(
                 },
             )
         }
-        state.details.whatsappNumber?.let {
-            add(
-                CallerAction(Icons.Rounded.Chat, stringResource(R.string.type_label_whatsapp)) {
-                    onWhatsapp(it)
-                },
-            )
+        state.details.chats.forEach { chat ->
+            val label = when (chat.app) {
+                ChatApp.WHATSAPP -> R.string.type_label_whatsapp
+                ChatApp.SIGNAL -> R.string.type_label_signal
+                ChatApp.TELEGRAM -> R.string.type_label_telegram
+            }
+            add(CallerAction(Icons.Rounded.Chat, stringResource(label)) { onChat(chat) })
         }
         if (contact != null) {
             add(
