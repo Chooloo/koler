@@ -25,8 +25,10 @@ fun DialpadScreen(dialpadViewModel: DialpadViewModel = hiltViewModel()) {
     ) {
         Dialpad(
             input = uiState.input,
+            isHiddenCallOffered = uiState.isHiddenCallOffered,
             onInputChange = dialpadViewModel::onInputChange,
             onCallClick = dialpadViewModel::onCallClick,
+            onCallHiddenClick = dialpadViewModel::onCallHiddenClick,
             onDeleteClick = dialpadViewModel::onDeleteClick,
             onAddContactClick = { externalActions.createContact(uiState.input.text) },
             onDeleteLongClick = dialpadViewModel::onDeleteLongClick,

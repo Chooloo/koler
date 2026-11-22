@@ -11,8 +11,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,8 +35,10 @@ import com.chooloo.www.chooloolib.ui.theme.Spacing
 fun Dialpad(
     modifier: Modifier = Modifier,
     input: DialpadInput,
+    isHiddenCallOffered: Boolean,
     onInputChange: (DialpadInput) -> Unit,
     onCallClick: () -> Unit,
+    onCallHiddenClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onDeleteLongClick: () -> Unit,
     onAddContactClick: () -> Unit,
@@ -65,13 +74,10 @@ fun Dialpad(
                         size = Sizes.Button,
                     )
                 }
-                FloatingBubble(
-                    icon = Icons.Rounded.Call,
-                    contentDescription = stringResource(R.string.cd_call),
-                    onClick = onCallClick,
-                    size = Sizes.ButtonLarge,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                CallBubble(
+                    isHiddenCallOffered = isHiddenCallOffered,
+                    onCallClick = onCallClick,
+                    onCallHiddenClick = onCallHiddenClick,
                     modifier = Modifier.zIndex(1f),
                 )
                 Reveal(
@@ -88,6 +94,40 @@ fun Dialpad(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CallBubble(
+    isHiddenCallOffered: Boolean,
+    onCallClick: () -> Unit,
+    onCallHiddenClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var isMenuOpen by rememberSaveable { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        FloatingBubble(
+            icon = Icons.Rounded.Call,
+            contentDescription = stringResource(R.string.cd_call),
+            onClick = onCallClick,
+            onLongClick = if (isHiddenCallOffered) ({ isMenuOpen = true }) else null,
+            size = Sizes.ButtonLarge,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        )
+        DropdownMenu(
+            expanded = isMenuOpen,
+            onDismissRequest = { isMenuOpen = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_call_number_hidden)) },
+                onClick = {
+                    isMenuOpen = false
+                    onCallHiddenClick()
+                },
+            )
         }
     }
 }

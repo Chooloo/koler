@@ -6,9 +6,12 @@ import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.model.Phone
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.model.Recent
+import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeBlockedRepository
 import com.chooloo.www.chooloolib.testing.FakeContactRepository
 import com.chooloo.www.chooloolib.testing.FakePhoneRepository
+import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
@@ -29,6 +32,8 @@ class CallerViewModelTest {
     private val contact = Contact(id = 7, name = "Dana", number = number)
     private val recent = Recent(id = 1, number = number, dateMillis = 0, type = RecentType.BLOCKED)
     private val blocked = FakeBlockedRepository(initial = setOf(number))
+    private val telecom = FakeTelecomRepository(defaultDialer = true)
+    private val preferences = FakePreferenceRepository(Settings(isNumberHidden = true))
 
     private fun viewModel(isDefaultDialer: Boolean) = CallerViewModel(
         CallerTarget.RecentTarget(recent.id),
@@ -37,6 +42,7 @@ class CallerViewModelTest {
         blocked,
         FakeContactRepository(),
         FakeTelecomRepository(defaultDialer = isDefaultDialer),
+        CallNumber(FakeTelecomRepository(), FakePreferenceRepository()),
     )
 
     @Test
@@ -105,6 +111,15 @@ class CallerViewModelTest {
             assertEquals(setOf(number, secondNumber), blocked.blocked)
         }
 
+    @Test
+    fun `call follows the hide number setting`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = contactViewModel(blocked)
+
+        viewModel.onCall(number)
+
+        assertEquals(listOf(number), telecom.hiddenCalledNumbers)
+    }
+
     private fun contactViewModel(
         blocked: FakeBlockedRepository,
         target: CallerTarget = CallerTarget.ContactTarget(contact.id),
@@ -121,6 +136,7 @@ class CallerViewModelTest {
                 ),
             ),
         ),
-        FakeTelecomRepository(defaultDialer = true),
+        telecom,
+        CallNumber(telecom, preferences),
     )
 }

@@ -11,6 +11,7 @@ import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
 import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.LoadingState
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import dagger.assisted.Assisted
@@ -44,6 +45,7 @@ class CallerViewModel @AssistedInject constructor(
     private val blockedRepository: BlockedRepository,
     private val contactRepository: ContactRepository,
     private val telecomRepository: TelecomRepository,
+    private val callNumber: CallNumber,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -146,7 +148,7 @@ class CallerViewModel @AssistedInject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
     fun onCall(number: String) = launch(UserMessage.CALL_FAILED) {
-        telecomRepository.callNumber(number)
+        callNumber(number)
     }
 
     fun onDeleteConfirmed() = launch(UserMessage.CONTACT_DELETION_FAILED) {

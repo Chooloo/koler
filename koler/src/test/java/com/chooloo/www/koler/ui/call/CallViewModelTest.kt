@@ -2,6 +2,7 @@ package com.chooloo.www.koler.ui.call
 
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
 import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
@@ -30,14 +31,15 @@ class CallViewModelTest {
 
     private val callRepository = FakeCallRepository()
     private val telecomRepository = FakeTelecomRepository()
+    private val preferenceRepository = FakePreferenceRepository()
     private val lookup = PhoneLookup(contactId = 1, name = "Dana")
     private val viewModel by lazy {
         CallViewModel(
             callRepository,
             FakePhoneRepository(mapOf("111" to lookup)),
             FakeAudioRepository(),
-            FakePreferenceRepository(),
-            telecomRepository,
+            preferenceRepository,
+            CallNumber(telecomRepository, preferenceRepository),
             GetPrimaryCall(),
             GetCallsState(),
             SetSpeaker(callRepository),
@@ -205,6 +207,15 @@ class CallViewModelTest {
 
         assertEquals(listOf("222"), telecomRepository.calledNumbers)
         assertEquals(null, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `picking a contact follows the hide number setting`() = runSubscribed {
+        preferenceRepository.setIsNumberHidden(true)
+
+        viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
+
+        assertEquals(listOf("222"), telecomRepository.hiddenCalledNumbers)
     }
 
     @Test

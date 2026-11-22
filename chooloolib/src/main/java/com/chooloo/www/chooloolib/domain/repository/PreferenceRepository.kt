@@ -15,4 +15,5 @@ interface PreferenceRepository {
     suspend fun setIsGroupRecentsEnabled(isEnabled: Boolean)
     suspend fun setIsDialpadTonesEnabled(isEnabled: Boolean)
     suspend fun setIsDialpadVibrateEnabled(isEnabled: Boolean)
+    suspend fun setIsNumberHidden(isHidden: Boolean)
 }

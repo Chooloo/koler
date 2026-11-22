@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
+import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import androidx.annotation.RequiresPermission
 import com.chooloo.www.chooloolib.di.IoDispatcher
@@ -28,13 +29,19 @@ class TelecomRepositoryImpl @Inject constructor(
         context.packageName == telecomManager.defaultDialerPackage
 
     @RequiresPermission(CALL_PHONE)
-    override suspend fun callNumber(number: String) {
-        val scheme = if (number.contains("@") || number.contains("%40")) {
-            PhoneAccount.SCHEME_SIP
-        } else {
-            PhoneAccount.SCHEME_TEL
+    override suspend fun callNumber(number: String, hidden: Boolean) {
+        val isSip = number.contains("@") || number.contains("%40")
+        val scheme = if (isSip) PhoneAccount.SCHEME_SIP else PhoneAccount.SCHEME_TEL
+        withContext(ioDispatcher) {
+            val dialed = if (hidden && !isSip) {
+                hiddenNumber(number) {
+                    telephonyManager.isEmergencyNumber(PhoneNumberUtils.extractNetworkPortion(it))
+                }
+            } else {
+                number
+            }
+            telecomManager.placeCall(Uri.fromParts(scheme, dialed, null), Bundle())
         }
-        telecomManager.placeCall(Uri.fromParts(scheme, number, null), Bundle())
     }
 
     @RequiresPermission(CALL_PHONE)
@@ -52,5 +59,14 @@ class TelecomRepositoryImpl @Inject constructor(
     @SuppressLint("MissingPermission")
     override suspend fun cancelMissedCallsNotification() = withContext(ioDispatcher) {
         if (isDefaultDialer()) telecomManager.cancelMissedCallsNotification()
+    }
+
+    internal companion object {
+        private const val HIDE_NUMBER_PREFIX = "#31#"
+
+        fun hiddenNumber(number: String, isEmergencyNumber: (String) -> Boolean): String {
+            val isCode = number.startsWith("*") || number.startsWith("#")
+            return if (isCode || isEmergencyNumber(number)) number else "$HIDE_NUMBER_PREFIX$number"
+        }
     }
 }

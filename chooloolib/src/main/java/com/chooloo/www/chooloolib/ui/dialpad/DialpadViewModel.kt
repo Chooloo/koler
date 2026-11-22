@@ -7,6 +7,7 @@ import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
 import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -24,11 +25,26 @@ class DialpadViewModel @Inject constructor(
     private val recentRepository: RecentRepository,
     private val telecomRepository: TelecomRepository,
     private val preferenceRepository: PreferenceRepository,
+    private val callNumber: CallNumber,
 ) : ViewModel() {
-    data class UiState(val input: DialpadInput = DialpadInput(), val message: UserMessage? = null)
+    data class UiState(
+        val input: DialpadInput = DialpadInput(),
+        val isNumberHidden: Boolean = false,
+        val message: UserMessage? = null,
+    ) {
+        val isHiddenCallOffered: Boolean get() = !isNumberHidden && input.text.isNotEmpty()
+    }
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            preferenceRepository.settings.collect { settings ->
+                _uiState.update { it.copy(isNumberHidden = settings.isNumberHidden) }
+            }
+        }
+    }
 
     fun setNumber(number: String) {
         onInputChange(DialpadInput(number))
@@ -45,11 +61,17 @@ class DialpadViewModel @Inject constructor(
         val value = _uiState.value.input.text
         launchCatching {
             if (value.isNotEmpty()) {
-                telecomRepository.callNumber(value)
+                callNumber(value)
             } else {
                 recentRepository.lastOutgoingNumber()?.let(::setNumber)
             }
         }
+    }
+
+    fun onCallHiddenClick() {
+        val value = _uiState.value.input.text
+        if (value.isEmpty()) return
+        launchCatching { telecomRepository.callNumber(value, hidden = true) }
     }
 
     fun onDeleteClick() {

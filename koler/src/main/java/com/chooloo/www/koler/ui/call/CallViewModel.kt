@@ -8,7 +8,7 @@ import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
-import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallCapability
@@ -48,7 +48,7 @@ class CallViewModel @Inject constructor(
     private val phoneRepository: PhoneRepository,
     private val audioRepository: AudioRepository,
     private val preferenceRepository: PreferenceRepository,
-    private val telecomRepository: TelecomRepository,
+    private val callNumber: CallNumber,
     private val getPrimaryCall: GetPrimaryCall,
     private val getCallsState: GetCallsState,
     private val setSpeaker: SetSpeaker,
@@ -220,7 +220,7 @@ class CallViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching {
                 val number = checkNotNull(contact.number) { "Contact has no number" }
-                telecomRepository.callNumber(number)
+                callNumber(number)
             }.onFailure { error ->
                 Log.e(TAG, "Add call failed", error)
                 localState.update { it.copy(message = UserMessage.CALL_FAILED) }

@@ -1,6 +1,7 @@
 package com.chooloo.www.chooloolib.ui.dialpad
 
 import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
@@ -20,8 +21,16 @@ class DialpadViewModelTest {
     private val telecom = FakeTelecomRepository()
     private val recents = FakeRecentRepository(lastOutgoingNumber = "0501234567")
 
-    private fun viewModel(settings: Settings = Settings()) =
-        DialpadViewModel(audio, recents, telecom, FakePreferenceRepository(settings))
+    private fun viewModel(settings: Settings = Settings()): DialpadViewModel {
+        val preferences = FakePreferenceRepository(settings)
+        return DialpadViewModel(
+            audio,
+            recents,
+            telecom,
+            preferences,
+            CallNumber(telecom, preferences),
+        )
+    }
 
     @Test
     fun `set number keeps only dialable characters`() {
@@ -87,6 +96,32 @@ class DialpadViewModelTest {
         viewModel.onCallClick()
 
         assertEquals(listOf("123"), telecom.calledNumbers)
+        assertEquals(emptyList<String>(), telecom.hiddenCalledNumbers)
+    }
+
+    @Test
+    fun `call follows the hide number setting`() {
+        val viewModel = viewModel(Settings(isNumberHidden = true))
+        viewModel.setNumber("123")
+
+        viewModel.onCallClick()
+
+        assertEquals(false, viewModel.uiState.value.isHiddenCallOffered)
+        assertEquals(listOf("123"), telecom.hiddenCalledNumbers)
+    }
+
+    @Test
+    fun `hidden call hides the number once and ignores an empty number`() {
+        val viewModel = viewModel()
+
+        assertEquals(false, viewModel.uiState.value.isHiddenCallOffered)
+        viewModel.onCallHiddenClick()
+        viewModel.setNumber("123")
+        assertEquals(true, viewModel.uiState.value.isHiddenCallOffered)
+        viewModel.onCallHiddenClick()
+
+        assertEquals(listOf("123"), telecom.calledNumbers)
+        assertEquals(listOf("123"), telecom.hiddenCalledNumbers)
     }
 
     @Test

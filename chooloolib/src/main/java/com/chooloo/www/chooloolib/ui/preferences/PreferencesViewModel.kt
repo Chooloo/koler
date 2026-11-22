@@ -48,6 +48,8 @@ class PreferencesViewModel @Inject constructor(
         setIsDialpadVibrateEnabled(isEnabled)
     }
 
+    fun onIsNumberHidden(isHidden: Boolean) = update { setIsNumberHidden(isHidden) }
+
     fun onClearRecentsClick() {
         viewModelScope.launch {
             runCatching { recentRepository.deleteAllRecents() }

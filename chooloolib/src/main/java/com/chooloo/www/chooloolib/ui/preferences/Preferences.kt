@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -68,6 +69,13 @@ private enum class PreferenceItem(
         R.string.pref_title_dialpad_vibrate,
         isDialerOnly = true,
     ),
+    NUMBER_HIDDEN(
+        PreferenceSection.DIALER,
+        Icons.Rounded.VisibilityOff,
+        R.string.pref_title_hide_number,
+        R.string.explain_hide_number,
+        isDialerOnly = true,
+    ),
     CLEAR_RECENTS(
         PreferenceSection.DIALER,
         Icons.Rounded.DeleteSweep,
@@ -95,6 +103,7 @@ fun Preferences(
     isGroupRecentsEnabled: Boolean,
     isDialpadTonesEnabled: Boolean,
     isDialpadVibrateEnabled: Boolean,
+    isNumberHidden: Boolean,
     showDialerPreferences: Boolean,
     onDefaultPage: (Page) -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
@@ -102,6 +111,7 @@ fun Preferences(
     onIsGroupRecentsEnabled: (Boolean) -> Unit,
     onIsDialpadTonesEnabled: (Boolean) -> Unit,
     onIsDialpadVibrateEnabled: (Boolean) -> Unit,
+    onIsNumberHidden: (Boolean) -> Unit,
     onManageBlockedClick: () -> Unit,
     onClearRecentsClick: () -> Unit,
     onRateClick: () -> Unit,
@@ -171,6 +181,15 @@ fun Preferences(
                         title,
                         isDialpadVibrateEnabled,
                         onIsDialpadVibrateEnabled,
+                    )
+
+                PreferenceItem.NUMBER_HIDDEN ->
+                    SwitchPreferenceListItem(
+                        icon,
+                        title,
+                        isNumberHidden,
+                        onIsNumberHidden,
+                        description,
                     )
 
                 PreferenceItem.MANAGE_BLOCKED -> ActionPreferenceListItem(
