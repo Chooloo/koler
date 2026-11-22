@@ -137,6 +137,21 @@ class CallViewModelTest {
     }
 
     @Test
+    fun `a merged call shows speaker instead of swap and merge`() = runSubscribed {
+        callRepository.calls.value = listOf(
+            activeCall("conf").copy(isConference = true),
+            activeCall("c1", CallState.CONFERENCED),
+            activeCall("c2", CallState.CONFERENCED),
+        )
+
+        val state = viewModel.uiState.value
+        val types = state.actions.map { it.type }
+        assertEquals(CallsState.CONFERENCE, state.callsState)
+        assertTrue(CallActionType.SPEAKER in types)
+        assertTrue(CallActionType.SWAP !in types && CallActionType.MERGE !in types)
+    }
+
+    @Test
     fun `keypad key plays a dtmf tone for the tone length and builds the keypad text`() =
         runSubscribed {
             callRepository.calls.value = listOf(activeCall())

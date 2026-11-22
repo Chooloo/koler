@@ -51,7 +51,7 @@ fun CallContent(
             CallerHeader(callerName, avatarName, status, phoneAccountLabel, callerPhotoUri)
         }
         val buttons = @Composable {
-            if (callsState.showsActions) {
+            if (callsState.hasActions) {
                 CallActions(actions = actions, onActionClick = onActionClick)
             }
             if (!callsState.isEnded) CallControls(callsState, onAccept, onHangup, onManage)
@@ -136,7 +136,7 @@ private fun CallControls(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
     ) {
-        if (callsState == CallsState.ACTIVE_MULTI) {
+        if (callsState.canManage) {
             FloatingBubble(
                 icon = Icons.Rounded.PeopleAlt,
                 contentDescription = stringResource(R.string.cd_manage_call),
