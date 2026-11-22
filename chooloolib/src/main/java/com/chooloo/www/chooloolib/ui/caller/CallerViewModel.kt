@@ -1,11 +1,14 @@
 package com.chooloo.www.chooloolib.ui.caller
 
+import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Recent
+import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
 import com.chooloo.www.chooloolib.domain.repository.BlockedRepository
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
@@ -123,9 +126,13 @@ class CallerViewModel @AssistedInject constructor(
     }
         .mapLatest { numbers ->
             if (numbers.isEmpty() || !telecomRepository.isDefaultDialer()) return@mapLatest null
-            runCatching { numbers.all { blockedRepository.isBlocked(it) } }
-                .onFailure { Log.e(TAG, "Failed reading blocked state", it) }
-                .getOrNull()
+            try {
+                numbers.all { blockedRepository.isBlocked(it) }
+            } catch (error: SecurityException) {
+                blockedStateUnknown(error)
+            } catch (error: IllegalArgumentException) {
+                blockedStateUnknown(error)
+            }
         }
 
     val uiState: StateFlow<UiState> = combine(caller, details, history, isBlocked, message) {
@@ -192,11 +199,30 @@ class CallerViewModel @AssistedInject constructor(
 
     private fun launch(errorMessage: UserMessage, action: suspend () -> Unit) {
         viewModelScope.launch {
-            runCatching { action() }.onFailure { error ->
-                Log.e(TAG, "Caller action failed", error)
-                message.value = errorMessage
+            try {
+                action()
+            } catch (error: SecurityException) {
+                onActionFailed(errorMessage, error)
+            } catch (error: IllegalArgumentException) {
+                onActionFailed(errorMessage, error)
+            } catch (error: SQLiteException) {
+                onActionFailed(errorMessage, error)
+            } catch (error: ContentException) {
+                onActionFailed(errorMessage, error)
+            } catch (error: TelephonyUnavailableException) {
+                onActionFailed(errorMessage, error)
             }
         }
+    }
+
+    private fun onActionFailed(errorMessage: UserMessage, error: Exception) {
+        Log.e(TAG, "Caller action failed", error)
+        message.value = errorMessage
+    }
+
+    private fun blockedStateUnknown(error: Exception): Boolean? {
+        Log.e(TAG, "Failed reading blocked state", error)
+        return null
     }
 
     private companion object {

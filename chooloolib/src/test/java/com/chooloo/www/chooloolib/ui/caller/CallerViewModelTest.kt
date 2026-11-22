@@ -15,6 +15,8 @@ import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
+import com.chooloo.www.chooloolib.ui.common.UserMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -118,6 +120,28 @@ class CallerViewModelTest {
         viewModel.onCall(number)
 
         assertEquals(listOf(number), telecom.hiddenCalledNumbers)
+    }
+
+    @Test
+    fun `failed call shows call failed`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = contactViewModel(blocked)
+        viewModel.uiState.launchIn(backgroundScope)
+        telecom.callError = SecurityException("no CALL_PHONE")
+
+        viewModel.onCall(number)
+
+        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `cancelled call shows no message`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = contactViewModel(blocked)
+        viewModel.uiState.launchIn(backgroundScope)
+        telecom.callError = CancellationException("screen closed")
+
+        viewModel.onCall(number)
+
+        assertNull(viewModel.uiState.value.message)
     }
 
     private fun contactViewModel(

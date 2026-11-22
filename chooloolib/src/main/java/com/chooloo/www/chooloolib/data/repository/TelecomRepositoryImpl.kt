@@ -11,6 +11,7 @@ import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import androidx.annotation.RequiresPermission
 import com.chooloo.www.chooloolib.di.IoDispatcher
+import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
 import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -66,7 +67,20 @@ class TelecomRepositoryImpl @Inject constructor(
 
         fun hiddenNumber(number: String, isEmergencyNumber: (String) -> Boolean): String {
             val isCode = number.startsWith("*") || number.startsWith("#")
-            return if (isCode || isEmergencyNumber(number)) number else "$HIDE_NUMBER_PREFIX$number"
+            return if (isCode || isEmergency(number, isEmergencyNumber)) {
+                number
+            } else {
+                "$HIDE_NUMBER_PREFIX$number"
+            }
         }
+
+        private fun isEmergency(number: String, isEmergencyNumber: (String) -> Boolean): Boolean =
+            try {
+                isEmergencyNumber(number)
+            } catch (error: UnsupportedOperationException) {
+                throw TelephonyUnavailableException(error)
+            } catch (error: IllegalStateException) {
+                throw TelephonyUnavailableException(error)
+            }
     }
 }

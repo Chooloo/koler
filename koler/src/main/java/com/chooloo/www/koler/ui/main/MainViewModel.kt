@@ -1,5 +1,6 @@
 package com.chooloo.www.koler.ui.main
 
+import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -116,9 +117,15 @@ class MainViewModel @Inject constructor(
         search.close()
         transientState.value = TransientState()
         viewModelScope.launch(NonCancellable) {
-            runCatching {
+            try {
                 clearMissedCalls()
-            }.onFailure { Log.e(TAG, "Failed clearing missed calls", it) }
+            } catch (error: SecurityException) {
+                onClearMissedCallsFailed(error)
+            } catch (error: IllegalArgumentException) {
+                onClearMissedCallsFailed(error)
+            } catch (error: SQLiteException) {
+                onClearMissedCallsFailed(error)
+            }
         }
     }
 
@@ -161,6 +168,10 @@ class MainViewModel @Inject constructor(
                     onCallerDismiss()
                 }
         }
+    }
+
+    private fun onClearMissedCallsFailed(error: Exception) {
+        Log.e(TAG, "Failed clearing missed calls", error)
     }
 
     private companion object {

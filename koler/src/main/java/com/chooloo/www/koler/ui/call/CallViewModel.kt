@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
+import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
@@ -220,18 +221,29 @@ class CallViewModel @Inject constructor(
     fun onAddCallSearchClose() = localState.update { it.copy(addCallSearch = null) }
 
     fun onAddCallContactClick(contact: Contact) {
+        val number = contact.number
+        if (number == null) {
+            Log.e(TAG, "Add call failed: contact ${contact.id} has no number")
+            localState.update { it.copy(message = UserMessage.CALL_FAILED) }
+            return
+        }
         viewModelScope.launch {
-            runCatching {
-                val number = checkNotNull(contact.number) { "Contact has no number" }
+            try {
                 callNumber(number)
-            }.onFailure { error ->
-                Log.e(TAG, "Add call failed", error)
-                localState.update { it.copy(message = UserMessage.CALL_FAILED) }
+            } catch (error: SecurityException) {
+                onAddCallFailed(error)
+            } catch (error: TelephonyUnavailableException) {
+                onAddCallFailed(error)
             }
         }
     }
 
     fun onMessageShown() = localState.update { it.copy(message = null) }
+
+    private fun onAddCallFailed(error: Exception) {
+        Log.e(TAG, "Add call failed", error)
+        localState.update { it.copy(message = UserMessage.CALL_FAILED) }
+    }
 
     private fun playDtmf(callId: String, key: Char) {
         viewModelScope.launch {

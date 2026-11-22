@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.ui.preferences
 
+import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,7 @@ import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.ContactAccount
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
@@ -65,26 +67,46 @@ class PreferencesViewModel @Inject constructor(
 
     fun onIsContactAccountVisible(account: ContactAccount, isVisible: Boolean) {
         viewModelScope.launch {
-            runCatching { contactRepository.setIsAccountVisible(account, isVisible) }
-                .onFailure {
-                    Log.e(TAG, "Failed changing contact account visibility", it)
-                    _message.value = UserMessage.CONTACT_ACCOUNT_VISIBILITY_FAILED
-                }
+            try {
+                contactRepository.setIsAccountVisible(account, isVisible)
+            } catch (error: SecurityException) {
+                onAccountVisibilityFailed(error)
+            } catch (error: IllegalArgumentException) {
+                onAccountVisibilityFailed(error)
+            } catch (error: SQLiteException) {
+                onAccountVisibilityFailed(error)
+            } catch (error: ContentException) {
+                onAccountVisibilityFailed(error)
+            }
         }
     }
 
     fun onClearRecentsClick() {
         viewModelScope.launch {
-            runCatching { recentRepository.deleteAllRecents() }
-                .onFailure {
-                    Log.e(TAG, "Failed clearing recents", it)
-                    _message.value = UserMessage.CLEAR_RECENTS_FAILED
-                }
+            try {
+                recentRepository.deleteAllRecents()
+            } catch (error: SecurityException) {
+                onClearRecentsFailed(error)
+            } catch (error: IllegalArgumentException) {
+                onClearRecentsFailed(error)
+            } catch (error: SQLiteException) {
+                onClearRecentsFailed(error)
+            }
         }
     }
 
     fun onMessageShown() {
         _message.value = null
+    }
+
+    private fun onAccountVisibilityFailed(error: Exception) {
+        Log.e(TAG, "Failed changing contact account visibility", error)
+        _message.value = UserMessage.CONTACT_ACCOUNT_VISIBILITY_FAILED
+    }
+
+    private fun onClearRecentsFailed(error: Exception) {
+        Log.e(TAG, "Failed clearing recents", error)
+        _message.value = UserMessage.CLEAR_RECENTS_FAILED
     }
 
     private fun update(change: suspend PreferenceRepository.() -> Unit) {

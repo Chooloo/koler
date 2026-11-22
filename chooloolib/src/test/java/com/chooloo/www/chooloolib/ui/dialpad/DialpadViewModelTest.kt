@@ -8,6 +8,7 @@ import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
 import com.chooloo.www.chooloolib.ui.common.UserMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -144,6 +145,17 @@ class DialpadViewModelTest {
         assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
 
         viewModel.onMessageShown()
+        assertEquals(null, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `cancelled call shows no message`() {
+        val viewModel = viewModel()
+        telecom.callError = CancellationException("screen closed")
+        viewModel.setNumber("123")
+
+        viewModel.onCallClick()
+
         assertEquals(null, viewModel.uiState.value.message)
     }
 

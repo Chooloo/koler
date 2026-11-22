@@ -18,6 +18,7 @@ import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.usecase.GetCallsState
 import com.chooloo.www.koler.domain.usecase.GetPrimaryCall
 import com.chooloo.www.koler.domain.usecase.SetSpeaker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -272,11 +273,20 @@ class CallViewModelTest {
 
     @Test
     fun `a failed contact call shows call failed`() = runSubscribed {
-        telecomRepository.callError = IllegalStateException("no permission")
+        telecomRepository.callError = SecurityException("no CALL_PHONE")
 
         viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
 
         assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `a cancelled contact call shows no message`() = runSubscribed {
+        telecomRepository.callError = CancellationException("screen closed")
+
+        viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
+
+        assertEquals(null, viewModel.uiState.value.message)
     }
 
     @Test

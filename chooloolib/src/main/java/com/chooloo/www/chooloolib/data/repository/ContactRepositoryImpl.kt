@@ -13,7 +13,6 @@ import android.provider.ContactsContract.Groups
 import android.provider.ContactsContract.RawContacts
 import android.provider.ContactsContract.Settings
 import androidx.core.net.toUri
-import com.chooloo.www.chooloolib.data.source.ContentException
 import com.chooloo.www.chooloolib.data.source.ContentQuery
 import com.chooloo.www.chooloolib.data.source.ContentSource
 import com.chooloo.www.chooloolib.data.source.CursorRow
@@ -24,6 +23,7 @@ import com.chooloo.www.chooloolib.domain.model.Chat
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContactAccount
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Phone as PhoneModel
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import javax.inject.Inject
@@ -165,7 +165,9 @@ class ContactRepositoryImpl @Inject constructor(
                 null,
             )
         }
-        if (deleted == 0) throw ContentException.RowNotChanged(Contacts.CONTENT_URI, contactId)
+        if (deleted == 0) {
+            throw ContentException.RowNotChanged(Contacts.CONTENT_URI.toString(), contactId)
+        }
     }
 
     override suspend fun setFavorite(contactId: Long, isFavorite: Boolean) {
@@ -178,7 +180,9 @@ class ContactRepositoryImpl @Inject constructor(
                 null,
             )
         }
-        if (updated == 0) throw ContentException.RowNotChanged(Contacts.CONTENT_URI, contactId)
+        if (updated == 0) {
+            throw ContentException.RowNotChanged(Contacts.CONTENT_URI.toString(), contactId)
+        }
     }
 
     override suspend fun setIsAccountVisible(account: ContactAccount, isVisible: Boolean) {
@@ -198,7 +202,7 @@ class ContactRepositoryImpl @Inject constructor(
                 selection,
                 selectionArgs,
             )
-            check(updated > 0) { "No contact settings row for account $account" }
+            if (updated == 0) throw ContentException.NoMatchingRow(Settings.CONTENT_URI.toString())
             contentResolver.update(
                 Groups.CONTENT_URI,
                 ContentValues().apply { put(Groups.GROUP_VISIBLE, flag) },
