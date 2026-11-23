@@ -103,7 +103,7 @@ fun CallScreen(
     CallContent(
         callerName = call?.let { CallLabels.title(it, context) }
             ?: stringResource(R.string.caller_unknown),
-        company = caller?.company?.takeUnless { call?.isConference == true },
+        company = call?.caller?.company?.takeUnless { call?.isConference == true },
         status = callStatus(
             uiState.elapsedSeconds,
             call?.state?.let { stringResource(CallLabels.labelRes(it)) },
