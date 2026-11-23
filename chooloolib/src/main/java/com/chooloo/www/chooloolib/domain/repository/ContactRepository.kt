@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface ContactRepository {
     fun contacts(filter: String, order: ContactOrder, isCustom: Boolean): Flow<List<Contact>>
+    fun phoneContacts(isCustom: Boolean): Flow<List<Contact>>
     fun contact(contactId: Long): Flow<Contact?>
     fun details(contactId: Long): Flow<ContactDetails>
     fun accounts(): Flow<List<ContactAccount>>

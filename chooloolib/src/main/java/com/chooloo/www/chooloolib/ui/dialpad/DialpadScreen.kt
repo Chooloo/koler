@@ -16,6 +16,7 @@ import com.chooloo.www.chooloolib.ui.components.Permissioned
 fun DialpadScreen(dialpadViewModel: DialpadViewModel = hiltViewModel()) {
     val externalActions = rememberExternalActions()
     val uiState by dialpadViewModel.uiState.collectAsStateWithLifecycle()
+    val suggestions by dialpadViewModel.suggestions.collectAsStateWithLifecycle()
 
     MessageToast(message = uiState.message, onShown = dialpadViewModel::onMessageShown)
 
@@ -26,6 +27,8 @@ fun DialpadScreen(dialpadViewModel: DialpadViewModel = hiltViewModel()) {
         Dialpad(
             input = uiState.input,
             isHiddenCallOffered = uiState.isHiddenCallOffered,
+            suggestions = suggestions,
+            onSuggestionClick = dialpadViewModel::onSuggestionClick,
             onInputChange = dialpadViewModel::onInputChange,
             onCallClick = dialpadViewModel::onCallClick,
             onCallHiddenClick = dialpadViewModel::onCallHiddenClick,

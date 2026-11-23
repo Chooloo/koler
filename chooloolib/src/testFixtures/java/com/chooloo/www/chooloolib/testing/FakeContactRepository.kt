@@ -11,12 +11,20 @@ import kotlinx.coroutines.flow.flowOf
 class FakeContactRepository(
     private val contacts: List<Contact> = emptyList(),
     private val details: Map<Long, ContactDetails> = emptyMap(),
+    private val phoneContacts: List<Contact> = emptyList(),
 ) : ContactRepository {
+    val phoneContactsQueries = mutableListOf<Boolean>()
+
     override fun contacts(
         filter: String,
         order: ContactOrder,
         isCustom: Boolean,
     ): Flow<List<Contact>> = flowOf(contacts)
+
+    override fun phoneContacts(isCustom: Boolean): Flow<List<Contact>> {
+        phoneContactsQueries += isCustom
+        return flowOf(phoneContacts)
+    }
 
     override fun contact(contactId: Long): Flow<Contact?> =
         flowOf(contacts.firstOrNull { it.id == contactId })

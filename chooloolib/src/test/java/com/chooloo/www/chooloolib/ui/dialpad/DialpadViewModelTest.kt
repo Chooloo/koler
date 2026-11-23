@@ -1,14 +1,17 @@
 package com.chooloo.www.chooloolib.ui.dialpad
 
+import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
+import com.chooloo.www.chooloolib.testing.FakeContactRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -22,16 +25,94 @@ class DialpadViewModelTest {
     private val telecom = FakeTelecomRepository()
     private val recents = FakeRecentRepository(lastOutgoingNumber = "0501234567")
 
-    private fun viewModel(settings: Settings = Settings()): DialpadViewModel {
+    private fun viewModel(
+        settings: Settings = Settings(),
+        phoneContacts: List<Contact> = emptyList(),
+        contactRepository: FakeContactRepository =
+            FakeContactRepository(phoneContacts = phoneContacts),
+    ): DialpadViewModel {
         val preferences = FakePreferenceRepository(settings)
         return DialpadViewModel(
             audio,
+            contactRepository,
             recents,
             telecom,
             preferences,
             CallNumber(telecom, preferences),
         )
     }
+
+    @Test
+    fun `suggestions respect the custom contact filter`() = runTest(mainDispatcherRule.dispatcher) {
+        val contactRepository = FakeContactRepository()
+        val viewModel = viewModel(
+            Settings(isContactFilterCustom = true),
+            contactRepository = contactRepository,
+        )
+        viewModel.suggestions.launchIn(backgroundScope)
+
+        assertEquals(listOf(true), contactRepository.phoneContactsQueries)
+    }
+
+    @Test
+    fun `keypad digits suggest contacts by the start of any name word`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = viewModel(phoneContacts = listOf(JOHN, JOSE, MARIA))
+            viewModel.suggestions.launchIn(backgroundScope)
+
+            viewModel.setNumber("5646")
+            assertEquals(listOf(JOHN), viewModel.suggestions.value)
+
+            viewModel.setNumber("76484")
+            assertEquals(listOf(JOHN), viewModel.suggestions.value)
+
+            viewModel.setNumber("5673")
+            assertEquals(listOf(JOSE), viewModel.suggestions.value)
+        }
+
+    @Test
+    fun `digits inside a name word do not suggest it`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = viewModel(phoneContacts = listOf(JOHN))
+        viewModel.suggestions.launchIn(backgroundScope)
+
+        viewModel.setNumber("646")
+
+        assertEquals(emptyList<Contact>(), viewModel.suggestions.value)
+    }
+
+    @Test
+    fun `digits inside a number suggest the contact`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = viewModel(phoneContacts = listOf(JOHN, MARIA))
+        viewModel.suggestions.launchIn(backgroundScope)
+
+        viewModel.setNumber("+97252")
+
+        assertEquals(listOf(MARIA), viewModel.suggestions.value)
+    }
+
+    @Test
+    fun `digits inside another form of the number suggest the contact`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val maria = MARIA.copy(otherNumbers = listOf("+972522222222", "0522222222"))
+            val viewModel = viewModel(phoneContacts = listOf(JOHN, maria))
+            viewModel.suggestions.launchIn(backgroundScope)
+
+            viewModel.setNumber("0522")
+
+            assertEquals(listOf(maria), viewModel.suggestions.value)
+        }
+
+    @Test
+    fun `empty input suggests nothing and a click fills the number`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = viewModel(phoneContacts = listOf(JOHN))
+            viewModel.suggestions.launchIn(backgroundScope)
+
+            assertEquals(emptyList<Contact>(), viewModel.suggestions.value)
+
+            viewModel.onSuggestionClick(JOHN)
+            assertEquals("0501111111", viewModel.uiState.value.input.text)
+        }
 
     @Test
     fun `set number keeps only dialable characters`() {
@@ -246,5 +327,11 @@ class DialpadViewModelTest {
         viewModel.onKeyClick('9')
 
         assertEquals(DialpadInput("195", 2), viewModel.uiState.value.input)
+    }
+
+    private companion object {
+        val JOHN = Contact(id = 1, name = "John Smith", number = "050-111-1111")
+        val JOSE = Contact(id = 2, name = "José", number = "0503333333")
+        val MARIA = Contact(id = 3, name = "Maria", number = "+972 52 222 2222")
     }
 }

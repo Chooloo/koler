@@ -1,8 +1,11 @@
 package com.chooloo.www.chooloolib.data.repository
 
+import android.Manifest.permission.READ_CONTACTS
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.Context
+import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Organization
@@ -12,6 +15,8 @@ import android.provider.ContactsContract.Data
 import android.provider.ContactsContract.Groups
 import android.provider.ContactsContract.RawContacts
 import android.provider.ContactsContract.Settings
+import android.telephony.PhoneNumberUtils
+import android.telephony.TelephonyManager
 import androidx.core.net.toUri
 import com.chooloo.www.chooloolib.data.source.ContentQuery
 import com.chooloo.www.chooloolib.data.source.ContentSource
@@ -26,19 +31,24 @@ import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Phone as PhoneModel
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 @Singleton
 class ContactRepositoryImpl @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val contentResolver: ContentResolver,
     private val contentSource: ContentSource,
+    private val telephonyManager: TelephonyManager,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ContactRepository {
     override fun contacts(
@@ -65,6 +75,49 @@ class ContactRepositoryImpl @Inject constructor(
             contacts.map { it.copy(number = numbers[it.id]) }
         }
         .flowOn(ioDispatcher)
+
+    override fun phoneContacts(isCustom: Boolean): Flow<List<Contact>> = flow {
+        if (context.checkSelfPermission(READ_CONTACTS) != PERMISSION_GRANTED) {
+            emit(emptyList())
+            return@flow
+        }
+        emitAll(
+            contentSource.observeAll(
+                ContentQuery(
+                    uri = Phone.CONTENT_URI,
+                    projection = arrayOf(
+                        Phone.CONTACT_ID,
+                        Phone.DISPLAY_NAME_PRIMARY,
+                        Phone.NUMBER,
+                        Phone.NORMALIZED_NUMBER,
+                        Phone.PHOTO_THUMBNAIL_URI,
+                        Phone.STARRED,
+                    ),
+                    selection = listOfNotNull(
+                        "${Phone.NUMBER} IS NOT NULL",
+                        "${Phone.IN_VISIBLE_GROUP} = 1".takeIf { isCustom },
+                    ).joinToString(" AND "),
+                    sortOrder = "${Phone.STARRED} DESC, ${Phone.SORT_KEY_PRIMARY} ASC",
+                ),
+            ) { row ->
+                PhoneContactRow(
+                    contact = Contact(
+                        id = row.long(Phone.CONTACT_ID),
+                        name = row.string(Phone.DISPLAY_NAME_PRIMARY),
+                        photoUri = row.string(Phone.PHOTO_THUMBNAIL_URI),
+                        number = row.string(Phone.NUMBER),
+                        isFavorite = row.int(Phone.STARRED) == 1,
+                    ),
+                    normalizedNumber = row.string(Phone.NORMALIZED_NUMBER),
+                )
+            }.map { rows ->
+                val countryIso = telephonyManager.simCountryIso
+                distinctPhoneContacts(rows) {
+                    PhoneNumberUtils.formatNumberToE164(it, countryIso)
+                }
+            },
+        )
+    }.flowOn(ioDispatcher)
 
     override fun contact(contactId: Long): Flow<Contact?> = contentSource.observeAll(
         ContentQuery(
@@ -253,6 +306,8 @@ class ContactRepositoryImpl @Inject constructor(
 
     internal data class PhoneRow(val phone: PhoneModel, val normalizedNumber: String?)
 
+    internal data class PhoneContactRow(val contact: Contact, val normalizedNumber: String?)
+
     companion object {
         private val CHAT_MIME_TYPES = mapOf(
             ChatApp.WHATSAPP to "vnd.android.cursor.item/vnd.com.whatsapp.profile",
@@ -260,6 +315,8 @@ class ContactRepositoryImpl @Inject constructor(
             ChatApp.TELEGRAM to
                 "vnd.android.cursor.item/vnd.org.telegram.messenger.android.profile",
         )
+        private val COUNTRY_CODE_LENGTHS = 1..3
+        private const val TRUNK_PREFIX = "0"
         private val DETAIL_MIME_TYPES = arrayOf(
             Email.CONTENT_ITEM_TYPE,
             Organization.CONTENT_ITEM_TYPE,
@@ -286,6 +343,29 @@ class ContactRepositoryImpl @Inject constructor(
                 ContactOrder.LAST_NAME -> Contacts.SORT_KEY_ALTERNATIVE
             }
 
+        internal fun distinctPhoneContacts(
+            rows: List<PhoneContactRow>,
+            toE164: (String) -> String?,
+        ): List<Contact> = rows
+            .distinctBy { row ->
+                val number = row.normalizedNumber?.takeIf(String::isNotBlank)
+                    ?: row.contact.number?.filter(Char::isDigit)
+                row.contact.id to number
+            }
+            .groupBy { it.contact.id to it.contact.number }
+            .values
+            .map { sameNumberRows ->
+                val normalizedNumber = sameNumberRows.firstNotNullOfOrNull { row ->
+                    row.normalizedNumber?.takeIf(String::isNotBlank)
+                }
+                sameNumberRows.first().contact.copy(
+                    otherNumbers = listOfNotNull(
+                        normalizedNumber,
+                        normalizedNumber?.let { localNumber(it, toE164) },
+                    ),
+                )
+            }
+
         internal fun chatsOf(rows: List<DataRow>): List<Chat> = ChatApp.entries.mapNotNull { app ->
             rows.firstOrNull { it.mimeType == CHAT_MIME_TYPES[app] }?.let { Chat(app, it.id) }
         }
@@ -293,5 +373,10 @@ class ContactRepositoryImpl @Inject constructor(
         internal fun distinctPhones(rows: List<PhoneRow>): List<PhoneModel> =
             rows.distinctBy { it.normalizedNumber?.takeIf(String::isNotBlank) ?: it.phone.number }
                 .map { it.phone }
+
+        private fun localNumber(e164: String, toE164: (String) -> String?): String? =
+            COUNTRY_CODE_LENGTHS
+                .map { TRUNK_PREFIX + e164.removePrefix("+").drop(it) }
+                .firstOrNull { toE164(it) == e164 }
     }
 }

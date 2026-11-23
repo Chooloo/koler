@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Call
@@ -25,9 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.zIndex
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.components.Keypad
 import com.chooloo.www.chooloolib.ui.components.Reveal
+import com.chooloo.www.chooloolib.ui.contacts.ContactListItem
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 
@@ -36,6 +40,8 @@ fun Dialpad(
     modifier: Modifier = Modifier,
     input: DialpadInput,
     isHiddenCallOffered: Boolean,
+    suggestions: List<Contact>,
+    onSuggestionClick: (Contact) -> Unit,
     onInputChange: (DialpadInput) -> Unit,
     onCallClick: () -> Unit,
     onCallHiddenClick: () -> Unit,
@@ -49,6 +55,15 @@ fun Dialpad(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Bottom,
     ) {
+        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            items(suggestions, key = { "${it.id}_${it.number}" }) { contact ->
+                ContactListItem(
+                    contact = contact,
+                    onClick = { onSuggestionClick(contact) },
+                    onLongClick = null,
+                )
+            }
+        }
         DialpadField(input = input, onInputChange = onInputChange)
         Keypad(
             onKeyClick = onKeyClick,

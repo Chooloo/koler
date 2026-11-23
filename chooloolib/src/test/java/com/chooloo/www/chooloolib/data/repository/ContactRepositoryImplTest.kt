@@ -1,11 +1,14 @@
 package com.chooloo.www.chooloolib.data.repository
 
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.Companion.chatsOf
+import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.Companion.distinctPhoneContacts
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.Companion.distinctPhones
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.DataRow
+import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.PhoneContactRow
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.PhoneRow
 import com.chooloo.www.chooloolib.domain.enum.ChatApp
 import com.chooloo.www.chooloolib.domain.model.Chat
+import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.Phone
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -42,6 +45,29 @@ class ContactRepositoryImplTest {
     }
 
     @Test
+    fun `phone contacts keep one row per contact and number`() {
+        val local = Contact(id = 1, name = "John", number = "050-111-1111")
+        val international = local.copy(number = "+972 50 111 1111")
+        val work = local.copy(number = "0502222222")
+        val home = local.copy(number = "03-333-3333")
+        val other = Contact(id = 2, name = "Dana", number = "050-111-1111")
+        val rows = listOf(
+            PhoneContactRow(local, "+972501111111"),
+            PhoneContactRow(international, "+972501111111"),
+            PhoneContactRow(work, null),
+            PhoneContactRow(work, "+972502222222"),
+            PhoneContactRow(home, null),
+            PhoneContactRow(home.copy(number = "033333333"), null),
+            PhoneContactRow(other, "+972501111111"),
+        )
+
+        assertEquals(
+            listOf(local, work, home, other),
+            distinctPhoneContacts(rows) { null }.map { it.copy(otherNumbers = emptyList()) },
+        )
+    }
+
+    @Test
     fun `phones with a missing or blank normalized number fall back to the exact number`() {
         val first = Phone("*100", MOBILE, null)
         val second = Phone("*101", MOBILE, null)
@@ -50,6 +76,32 @@ class ContactRepositoryImplTest {
             distinctPhones(
                 listOf(PhoneRow(first, null), PhoneRow(first, ""), PhoneRow(second, "")),
             ),
+        )
+    }
+
+    @Test
+    fun `phone contacts carry the international and local forms of their number`() {
+        val national = Contact(id = 1, name = "John", number = "050-111-1111")
+        val international = Contact(id = 2, name = "Dana", number = "+972 52 222 2222")
+        val foreign = Contact(id = 3, name = "Jane", number = "+1 415 555 0100")
+        val rows = listOf(
+            PhoneContactRow(national, null),
+            PhoneContactRow(national, "+972501111111"),
+            PhoneContactRow(international, "+972522222222"),
+            PhoneContactRow(foreign, "+14155550100"),
+        )
+        val e164Numbers = mapOf(
+            "0501111111" to "+972501111111",
+            "0522222222" to "+972522222222",
+        )
+
+        assertEquals(
+            listOf(
+                listOf("+972501111111", "0501111111"),
+                listOf("+972522222222", "0522222222"),
+                listOf("+14155550100"),
+            ),
+            distinctPhoneContacts(rows, e164Numbers::get).map { it.otherNumbers },
         )
     }
 
