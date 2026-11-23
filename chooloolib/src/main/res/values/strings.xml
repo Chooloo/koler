@@ -163,6 +163,7 @@
     <string name="cd_search">Search</string>
     <string name="cd_close_search">Close search</string>
     <string name="cd_dialpad">Dialpad</string>
+    <string name="voicemail">Voicemail</string>
     <string name="action_message">Message</string>
     <string name="action_edit">Edit</string>
     <string name="action_block">Block</string>

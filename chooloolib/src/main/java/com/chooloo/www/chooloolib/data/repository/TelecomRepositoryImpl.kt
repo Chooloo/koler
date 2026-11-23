@@ -46,7 +46,7 @@ class TelecomRepositoryImpl @Inject constructor(
     }
 
     @RequiresPermission(CALL_PHONE)
-    override suspend fun callVoicemail() {
+    override suspend fun callVoicemail() = withContext(ioDispatcher) {
         telecomManager.placeCall(Uri.fromParts(PhoneAccount.SCHEME_VOICEMAIL, "", null), Bundle())
     }
 

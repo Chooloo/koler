@@ -11,6 +11,7 @@ import com.chooloo.www.chooloolib.domain.repository.RecentRepository
 import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.UserMessage
+import com.chooloo.www.chooloolib.ui.theme.Layout
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,8 +107,8 @@ class DialpadViewModel @Inject constructor(
 
     fun onKeyLongClick(key: Char) {
         when (key) {
-            '0' -> _uiState.update { it.copy(input = it.input.replaceSelection("+")) }
-            '1' -> launchCatching { telecomRepository.callVoicemail() }
+            Layout.PLUS_KEY -> _uiState.update { it.copy(input = it.input.replaceSelection("+")) }
+            Layout.VOICEMAIL_KEY -> launchCatching { telecomRepository.callVoicemail() }
         }
     }
 

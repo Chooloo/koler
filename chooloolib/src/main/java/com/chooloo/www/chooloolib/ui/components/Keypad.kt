@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Voicemail
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,11 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.min
+import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.theme.Layout
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
@@ -31,6 +37,7 @@ fun Keypad(
     modifier: Modifier = Modifier,
     onKeyClick: (key: Char) -> Unit,
     onKeyLongClick: ((key: Char) -> Unit)? = null,
+    showVoicemailHint: Boolean = false,
 ) {
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
@@ -44,11 +51,15 @@ fun Keypad(
                 Layout.KEYPAD_ROWS.forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
                         row.forEach { key ->
+                            val isVoicemail = showVoicemailHint && key == Layout.VOICEMAIL_KEY
                             KeypadKey(
                                 key = key,
                                 size = keySize,
+                                hintIcon = if (isVoicemail) Icons.Rounded.Voicemail else null,
                                 onClick = { onKeyClick(key) },
                                 onLongClick = onKeyLongClick?.let { { it(key) } },
+                                onLongClickLabel =
+                                    if (isVoicemail) stringResource(R.string.voicemail) else null,
                             )
                         }
                     }
@@ -59,7 +70,14 @@ fun Keypad(
 }
 
 @Composable
-private fun KeypadKey(key: Char, size: Dp, onClick: () -> Unit, onLongClick: (() -> Unit)?) {
+private fun KeypadKey(
+    key: Char,
+    size: Dp,
+    hintIcon: ImageVector?,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    onLongClickLabel: String?,
+) {
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -71,9 +89,21 @@ private fun KeypadKey(key: Char, size: Dp, onClick: () -> Unit, onLongClick: (()
                 role = Role.Button,
                 onClick = onClick,
                 onLongClick = onLongClick,
+                onLongClickLabel = onLongClickLabel,
             ),
         ) {
             Text(text = key.toString(), style = MaterialTheme.typography.headlineLarge)
+            if (hintIcon != null) {
+                Icon(
+                    imageVector = hintIcon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = Spacing.ExtraSmall)
+                        .size(Sizes.KeypadHintIcon),
+                )
+            }
         }
     }
 }

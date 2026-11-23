@@ -50,7 +50,11 @@ fun Dialpad(
         verticalArrangement = Arrangement.Bottom,
     ) {
         DialpadField(input = input, onInputChange = onInputChange)
-        Keypad(onKeyClick = onKeyClick, onKeyLongClick = onKeyLongClick)
+        Keypad(
+            onKeyClick = onKeyClick,
+            onKeyLongClick = onKeyLongClick,
+            showVoicemailHint = true,
+        )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
