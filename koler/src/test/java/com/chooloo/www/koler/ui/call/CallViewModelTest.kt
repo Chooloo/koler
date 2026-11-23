@@ -1,10 +1,8 @@
 package com.chooloo.www.koler.ui.call
 
 import com.chooloo.www.chooloolib.domain.model.Contact
-import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
-import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
@@ -33,11 +31,9 @@ class CallViewModelTest {
     private val callRepository = FakeCallRepository()
     private val telecomRepository = FakeTelecomRepository()
     private val preferenceRepository = FakePreferenceRepository()
-    private val lookup = PhoneLookup(contactId = 1, name = "Dana")
     private val viewModel by lazy {
         CallViewModel(
             callRepository,
-            FakePhoneRepository(mapOf("111" to lookup)),
             FakeAudioRepository(),
             preferenceRepository,
             CallNumber(telecomRepository, preferenceRepository),
@@ -62,13 +58,12 @@ class CallViewModelTest {
     }
 
     @Test
-    fun `state follows the primary call and looks up the caller`() = runSubscribed {
+    fun `state follows the primary call`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall())
 
         val state = viewModel.uiState.value
         assertEquals("c1", state.call?.id)
         assertEquals(CallsState.ACTIVE, state.callsState)
-        assertEquals(lookup, state.caller)
     }
 
     @Test

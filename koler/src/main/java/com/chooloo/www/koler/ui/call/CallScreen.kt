@@ -27,7 +27,6 @@ fun CallScreen(
     val context = LocalContext.current
     val uiState by callViewModel.uiState.collectAsStateWithLifecycle()
     val call = uiState.call
-    val caller = uiState.caller
 
     MessageToast(message = uiState.message, onShown = callViewModel::onMessageShown)
 
@@ -102,7 +101,7 @@ fun CallScreen(
     }
 
     CallContent(
-        callerName = call?.let { CallLabels.title(it, context, caller) }
+        callerName = call?.let { CallLabels.title(it, context) }
             ?: stringResource(R.string.caller_unknown),
         company = caller?.company?.takeUnless { call?.isConference == true },
         status = callStatus(
@@ -110,8 +109,8 @@ fun CallScreen(
             call?.state?.let { stringResource(CallLabels.labelRes(it)) },
         ),
         phoneAccountLabel = call?.phoneAccount?.label,
-        avatarName = caller?.name?.takeUnless { call?.isConference == true },
-        callerPhotoUri = caller?.photoUri,
+        avatarName = call?.caller?.name?.takeUnless { call.isConference },
+        callerPhotoUri = call?.caller?.photoUri,
         callsState = uiState.callsState,
         actions = uiState.actions,
         onActionClick = { type ->

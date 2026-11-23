@@ -30,18 +30,17 @@ fun CallsList(
         emptyIcon = Icons.Rounded.CallIcon,
         item = { item ->
             ListItem(
-                title = CallLabels.title(item, LocalContext.current, null),
+                title = CallLabels.title(item, LocalContext.current),
                 subtitle = stringResource(CallLabels.labelRes(item.state)),
                 endContainer = {
                     Row {
-                        IconButton(
-                            onClick = { onSeparateCallClick(item) },
-                            enabled = item.can(CallCapability.SEPARATE),
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.CallSplit,
-                                stringResource(R.string.cd_split_call),
-                            )
+                        if (item.can(CallCapability.SEPARATE)) {
+                            IconButton(onClick = { onSeparateCallClick(item) }) {
+                                Icon(
+                                    Icons.AutoMirrored.Rounded.CallSplit,
+                                    stringResource(R.string.cd_split_call),
+                                )
+                            }
                         }
 
                         IconButton(onClick = { onHangupCallClick(item) }) {

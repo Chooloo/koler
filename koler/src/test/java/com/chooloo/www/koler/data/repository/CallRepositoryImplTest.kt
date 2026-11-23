@@ -1,8 +1,10 @@
 package com.chooloo.www.koler.data.repository
 
 import android.telecom.TelecomManager
+import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.koler.data.mapper.CallMapper
 import com.chooloo.www.koler.domain.enum.AudioRoute
+import kotlinx.coroutines.test.TestScope
 import org.junit.Test
 
 class CallRepositoryImplTest {
@@ -12,6 +14,8 @@ class CallRepositoryImplTest {
                 isAccessible = true
             }.newInstance(),
         ),
+        FakePhoneRepository(),
+        TestScope(),
     )
 
     @Test

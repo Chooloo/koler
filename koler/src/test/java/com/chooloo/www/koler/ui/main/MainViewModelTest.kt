@@ -2,9 +2,7 @@ package com.chooloo.www.koler.ui.main
 
 import androidx.lifecycle.SavedStateHandle
 import com.chooloo.www.chooloolib.domain.enum.Page
-import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.model.Settings
-import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
@@ -30,14 +28,12 @@ class MainViewModelTest {
     private val callRepository = FakeCallRepository()
     private val telecomRepository = FakeTelecomRepository()
     private val recentRepository = FakeRecentRepository()
-    private val lookup = PhoneLookup(contactId = 1, name = "Dana")
     private val viewModel by lazy {
         MainViewModel(
             SavedStateHandle(),
             FakePreferenceRepository(),
             callRepository,
             ClearMissedCalls(telecomRepository, recentRepository),
-            FakePhoneRepository(mapOf("111" to lookup)),
             GetPrimaryCall(),
         )
     }
@@ -49,22 +45,13 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `ongoing call follows the primary call and its caller`() = runSubscribed {
+    fun `ongoing call follows the primary call`() = runSubscribed {
         val held = Call(id = "c1", state = CallState.HOLDING, number = "222")
         val active = Call(id = "c2", state = CallState.ACTIVE, number = "111")
 
         callRepository.calls.value = listOf(held, active)
 
-        assertEquals(MainViewModel.OngoingCall(active, lookup), viewModel.ongoingCall.value)
-    }
-
-    @Test
-    fun `ongoing call without a number has no caller`() = runSubscribed {
-        val call = Call(id = "c1", state = CallState.ACTIVE, number = null)
-
-        callRepository.calls.value = listOf(call)
-
-        assertEquals(MainViewModel.OngoingCall(call, null), viewModel.ongoingCall.value)
+        assertEquals(active, viewModel.ongoingCall.value)
     }
 
     @Test
@@ -117,7 +104,6 @@ class MainViewModelTest {
                 FakePreferenceRepository(Settings(defaultPage = Page.DIALER)),
                 callRepository,
                 ClearMissedCalls(telecomRepository, recentRepository),
-                FakePhoneRepository(),
                 GetPrimaryCall(),
             )
             viewModel.uiState.launchIn(backgroundScope)

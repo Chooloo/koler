@@ -4,10 +4,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Contact
-import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
-import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.UserMessage
@@ -36,8 +34,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,7 +44,6 @@ import kotlinx.coroutines.sync.withLock
 @HiltViewModel
 class CallViewModel @Inject constructor(
     private val callRepository: CallRepository,
-    private val phoneRepository: PhoneRepository,
     private val audioRepository: AudioRepository,
     private val preferenceRepository: PreferenceRepository,
     private val callNumber: CallNumber,
@@ -61,7 +56,6 @@ class CallViewModel @Inject constructor(
     data class UiState(
         val call: Call? = null,
         val calls: List<Call> = emptyList(),
-        val caller: PhoneLookup? = null,
         val callsState: CallsState = CallsState.NO_CALLS,
         val elapsedSeconds: Long? = null,
         val audio: CallAudio = CallAudio(),
@@ -83,11 +77,6 @@ class CallViewModel @Inject constructor(
     private val dtmfMutex = Mutex()
 
     private val primaryCall = callRepository.calls.map { getPrimaryCall(it) }
-
-    private val caller = primaryCall.map { it?.number }
-        .distinctUntilChanged()
-        .mapLatest { number -> number?.let { phoneRepository.lookup(it) } }
-        .onStart { emit(null) }
 
     private val elapsedSeconds = primaryCall.map { call ->
         call?.connectTimeMillis?.takeIf { call.hasStarted }
@@ -115,15 +104,14 @@ class CallViewModel @Inject constructor(
             callRepository.canSwap,
             ::Triple,
         ),
-        combine(caller, elapsedSeconds, ::Pair),
+        elapsedSeconds,
         localState,
-    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), (caller, elapsed), local ->
+    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), elapsed, local ->
         val call = getPrimaryCall(calls)
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
             call = call,
             calls = calls,
-            caller = caller,
             callsState = state,
             elapsedSeconds = elapsed,
             audio = audio,

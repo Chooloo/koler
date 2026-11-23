@@ -3,7 +3,6 @@ package com.chooloo.www.koler.ui.common
 import android.content.Context
 import androidx.annotation.StringRes
 import com.chooloo.www.chooloolib.R
-import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallState
@@ -33,11 +32,11 @@ object CallLabels {
         AudioRoute.WIRED_OR_EARPIECE -> R.string.audio_route_wired_or_earpiece
     }
 
-    fun title(call: Call, context: Context, caller: PhoneLookup?): String = when {
+    fun title(call: Call, context: Context): String = when {
         call.isConference -> context.getString(R.string.conference)
 
         else ->
-            caller?.name ?: call.displayName ?: call.number?.forceLtr()
+            call.caller?.name ?: call.displayName ?: call.number?.forceLtr()
                 ?: context.getString(R.string.caller_unknown)
     }
 }

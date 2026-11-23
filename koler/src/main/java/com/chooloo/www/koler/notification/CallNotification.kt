@@ -17,7 +17,6 @@ import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
 import com.chooloo.www.chooloolib.R as LibR
 import com.chooloo.www.chooloolib.di.ApplicationScope
-import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.koler.AppConstants
 import com.chooloo.www.koler.R
 import com.chooloo.www.koler.domain.enum.AudioRoute
@@ -47,7 +46,6 @@ class CallNotification @Inject constructor(
     @ApplicationContext private val context: Context,
     @ApplicationScope private val applicationScope: CoroutineScope,
     private val callRepository: CallRepository,
-    private val phoneRepository: PhoneRepository,
     private val notificationManager: NotificationManagerCompat,
     private val getPrimaryCall: GetPrimaryCall,
     private val getCallAlert: GetCallAlert,
@@ -86,15 +84,9 @@ class CallNotification @Inject constructor(
         ServiceCompat.stopForeground(service, ServiceCompat.STOP_FOREGROUND_REMOVE)
     }
 
-    private suspend fun build(
-        call: Call,
-        audio: CallAudio,
-        isCallScreenShown: Boolean,
-    ): Notification {
+    private fun build(call: Call, audio: CallAudio, isCallScreenShown: Boolean): Notification {
         val caller = Person.Builder()
-            .setName(
-                CallLabels.title(call, context, call.number?.let { phoneRepository.lookup(it) }),
-            )
+            .setName(CallLabels.title(call, context))
             .setImportant(true)
             .setUri(
                 call.number

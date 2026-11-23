@@ -1,6 +1,7 @@
 package com.chooloo.www.koler.ui.common
 
 import android.content.ContextWrapper
+import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.model.Call
 import org.junit.Assert.assertEquals
@@ -11,6 +12,18 @@ class CallLabelsTest {
     fun `no caller leaves the phone number, kept left to right, as the title`() {
         val call = Call(id = "c1", state = CallState.INCOMING, number = "111")
 
-        assertEquals("\u2066111\u2069", CallLabels.title(call, ContextWrapper(null), null))
+        assertEquals("\u2066111\u2069", CallLabels.title(call, ContextWrapper(null)))
+    }
+
+    @Test
+    fun `the contact name is the title`() {
+        val call = Call(
+            id = "c1",
+            state = CallState.HOLDING,
+            number = "111",
+            caller = PhoneLookup(contactId = 1, name = "Dana"),
+        )
+
+        assertEquals("Dana", CallLabels.title(call, ContextWrapper(null)))
     }
 }

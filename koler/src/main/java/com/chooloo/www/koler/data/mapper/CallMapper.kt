@@ -45,7 +45,9 @@ class CallMapper @Inject constructor(private val telecomManager: TelecomManager)
             capabilities = buildSet {
                 if (details.can(Details.CAPABILITY_MUTE)) add(CallCapability.MUTE)
                 if (details.can(Details.CAPABILITY_HOLD)) add(CallCapability.HOLD)
-                if (details.can(Details.CAPABILITY_SEPARATE_FROM_CONFERENCE)) {
+                if (call.parent != null &&
+                    details.can(Details.CAPABILITY_SEPARATE_FROM_CONFERENCE)
+                ) {
                     add(CallCapability.SEPARATE)
                 }
                 if (call.conferenceableCalls.isNotEmpty() ||

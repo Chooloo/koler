@@ -74,7 +74,7 @@ fun MainScreen(viewModel: MainViewModel, dialpadViewModel: DialpadViewModel) {
     ) { listPadding ->
         ongoingCall?.let {
             OngoingCallBanner(
-                ongoingCall = it,
+                call = it,
                 onClick = { context.startActivity(Intent(context, CallActivity::class.java)) },
             )
         }

@@ -5,6 +5,8 @@ import android.telecom.Call as TelecomCall
 import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.util.Log
+import com.chooloo.www.chooloolib.di.ApplicationScope
+import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.koler.data.mapper.CallMapper
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.model.Call
@@ -13,13 +15,20 @@ import com.chooloo.www.koler.domain.repository.CallRepository
 import java.util.IdentityHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.launch
 
 @Singleton
-class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper) :
-    CallRepository {
+class CallRepositoryImpl @Inject constructor(
+    private val callMapper: CallMapper,
+    private val phoneRepository: PhoneRepository,
+    @ApplicationScope private val applicationScope: CoroutineScope,
+) : CallRepository {
     private var service: InCallService? = null
     private var nextCallId = 0
     private val telecomCalls = LinkedHashMap<String, TelecomCall>()
@@ -150,8 +159,19 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
     }
 
     private fun publishCalls() {
-        _calls.value = telecomCalls.map { (id, call) -> callMapper.toCall(call, id) }
+        val calls = _calls.updateAndGet { previous ->
+            telecomCalls.map { (id, telecomCall) ->
+                val call = callMapper.toCall(telecomCall, id)
+                call.copy(
+                    caller = previous.firstOrNull { it.id == id && it.number == call.number }
+                        ?.caller,
+                )
+            }
+        }
         _canSwap.value = conferenceToSwap() != null || callToUnhold() != null
+        calls.filter { it.caller == null }.forEach { call ->
+            call.number?.takeIf { it.isNotBlank() }?.let { lookupCaller(call.id, it) }
+        }
     }
 
     private fun conferenceToSwap(): TelecomCall? = telecomCalls.values.firstOrNull {
@@ -164,6 +184,17 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
 
     private fun topLevelCall(state: Int): TelecomCall? = telecomCalls.values.firstOrNull {
         it.parent == null && callMapper.telecomState(it) == state
+    }
+
+    private fun lookupCaller(callId: String, number: String) {
+        applicationScope.launch {
+            val caller = phoneRepository.lookup(number) ?: return@launch
+            _calls.update { calls ->
+                calls.map {
+                    if (it.id == callId && it.number == number) it.copy(caller = caller) else it
+                }
+            }
+        }
     }
 
     private inline fun withService(action: InCallService.() -> Unit) {
