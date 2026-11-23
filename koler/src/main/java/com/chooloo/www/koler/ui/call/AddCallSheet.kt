@@ -5,8 +5,11 @@ import android.app.KeyguardManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.components.FloatingBottomBar
@@ -24,20 +27,22 @@ fun AddCallSheet(
     val activity = checkNotNull(LocalActivity.current) { "AddCallSheet needs an activity" }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onSearchClose() }
 
-    Column {
-        FloatingBottomBar(
-            isSearching = search != null,
-            searchText = search.orEmpty(),
-            searchHintRes = R.string.hint_search_contacts,
-            onSearchOpen = { runUnlocked(activity, onSearchOpen) },
-            onSearchTextChange = onSearchChange,
-            onSearchClose = onSearchClose,
-            content = {},
-        )
-        if (search == null) {
-            DialpadScreen()
-        } else {
-            ContactsScreen(filter = search, withFavorites = false, onItemClick = onContactClick)
+    CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
+        Column {
+            FloatingBottomBar(
+                isSearching = search != null,
+                searchText = search.orEmpty(),
+                searchHintRes = R.string.hint_search_contacts,
+                onSearchOpen = { runUnlocked(activity, onSearchOpen) },
+                onSearchTextChange = onSearchChange,
+                onSearchClose = onSearchClose,
+                content = {},
+            )
+            if (search == null) {
+                DialpadScreen()
+            } else {
+                ContactsScreen(filter = search, withFavorites = false, onItemClick = onContactClick)
+            }
         }
     }
 }
