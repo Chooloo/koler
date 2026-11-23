@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.RecentGroup
+import com.chooloo.www.chooloolib.ui.common.rememberExternalActions
 import com.chooloo.www.chooloolib.ui.components.ConfirmDialog
 import com.chooloo.www.chooloolib.ui.components.MessageToast
 import com.chooloo.www.chooloolib.ui.components.Permissioned
@@ -33,6 +34,7 @@ fun RecentsScreen(
         optionalPermissions = listOf(Manifest.permission.WRITE_CALL_LOG),
         rationaleRes = R.string.permission_rationale_call_log,
     ) {
+        val externalActions = rememberExternalActions()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         var deleteIds by rememberSaveable { mutableStateOf<LongArray?>(null) }
         LaunchedEffect(key1 = filter) {
@@ -45,6 +47,7 @@ fun RecentsScreen(
             items = uiState.items,
             groupSimilar = uiState.isGroupRecentsEnabled && filter.isEmpty(),
             onItemClick = onItemClick,
+            onCopyClick = externalActions::copyToClipboard,
             onDeleteClick = { deleteIds = it.recents.map(Recent::id).toLongArray() },
             loadingState = uiState.loadingState,
         )

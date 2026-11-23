@@ -10,6 +10,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.model.Contact
+import com.chooloo.www.chooloolib.ui.common.rememberExternalActions
 import com.chooloo.www.chooloolib.ui.components.Permissioned
 
 @Composable
@@ -19,7 +20,6 @@ fun ContactsScreen(
     filter: String,
     withFavorites: Boolean = true,
     onItemClick: (Contact) -> Unit,
-    onItemLongClick: ((Contact) -> Unit)? = null,
     viewModel: ContactsViewModel = hiltViewModel(),
 ) {
     Permissioned(
@@ -27,6 +27,7 @@ fun ContactsScreen(
         optionalPermissions = listOf(Manifest.permission.WRITE_CONTACTS),
         rationaleRes = R.string.permission_rationale_contacts,
     ) {
+        val externalActions = rememberExternalActions()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         LaunchedEffect(key1 = filter) {
             viewModel.onFilterChanged(filter)
@@ -37,7 +38,7 @@ fun ContactsScreen(
             items = uiState.items,
             withFavorites = withFavorites && filter.isEmpty(),
             onItemClick = onItemClick,
-            onItemLongClick = onItemLongClick,
+            onCopyClick = externalActions::copyToClipboard,
             loadingState = uiState.loadingState,
         )
     }

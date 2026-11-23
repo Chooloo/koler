@@ -9,13 +9,14 @@ import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.chooloolib.ui.components.Avatar
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
+import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 
 @Composable
 fun ContactListItem(
     contact: Contact,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)?,
+    menuItems: List<ListMenuItem>,
     modifier: Modifier = Modifier,
 ) {
     ListItem(
@@ -23,7 +24,7 @@ fun ContactListItem(
         subtitle = contact.number?.forceLtr(),
         title = contact.name ?: stringResource(id = R.string.contact_unknown_name),
         onClick = onClick,
-        onLongClick = onLongClick,
+        menuItems = menuItems,
         startContainer = {
             Avatar(name = contact.name, photoUri = contact.photoUri, size = Sizes.AvatarSmall)
         },

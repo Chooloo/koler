@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,6 +59,7 @@ import com.chooloo.www.chooloolib.ui.components.Loading
 import com.chooloo.www.chooloolib.ui.components.RoundAction
 import com.chooloo.www.chooloolib.ui.components.list.HeaderListItem
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
+import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 import com.chooloo.www.chooloolib.ui.recents.RecentTypeIcon
 import com.chooloo.www.chooloolib.ui.theme.Layout
 import com.chooloo.www.chooloolib.ui.theme.Sizes
@@ -102,7 +104,9 @@ fun Caller(
         )
         if (state.details.phones.size > 1) {
             Section(R.string.phones) {
-                state.details.phones.forEach { phone -> PhoneRow(phone, onCall, onMessage, onCopy) }
+                state.details.phones.forEach { phone ->
+                    key(phone.number) { PhoneRow(phone, onCall, onMessage, onCopy) }
+                }
             }
         }
         if (state.details.emails.isNotEmpty()) {
@@ -145,8 +149,16 @@ private fun Header(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (state.name != null && state.hasNumber) {
-                state.number?.let { NumberChip(it, state.details.phones, onCopy) }
+            state.number?.takeIf { state.hasNumber }?.let { number ->
+                if (state.name != null) {
+                    NumberChip(number, state.details.phones, onCopy)
+                } else {
+                    CopyChip(
+                        label = stringResource(R.string.action_copy_number),
+                        iconDescription = null,
+                        onClick = { onCopy(number) },
+                    )
+                }
             }
         }
         state.contact?.let { contact ->
@@ -171,13 +183,22 @@ private fun NumberChip(number: String, phones: List<Phone>, onCopy: (String) -> 
     val resources = LocalResources.current
     val typeLabel = phones.firstOrNull { it.number == number }
         ?.let { PhoneContract.getTypeLabel(resources, it.type, it.label).toString() }
-    AssistChip(
+    CopyChip(
+        label = listOfNotNull(number.forceLtr(), typeLabel).joinToString(" · "),
+        iconDescription = stringResource(R.string.cd_copy_number),
         onClick = { onCopy(number) },
-        label = { Text(listOfNotNull(number.forceLtr(), typeLabel).joinToString(" · ")) },
+    )
+}
+
+@Composable
+private fun CopyChip(label: String, iconDescription: String?, onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
         trailingIcon = {
             Icon(
                 imageVector = Icons.Rounded.ContentCopy,
-                contentDescription = stringResource(R.string.cd_copy_number),
+                contentDescription = iconDescription,
                 modifier = Modifier.size(AssistChipDefaults.IconSize),
             )
         },
@@ -311,7 +332,9 @@ private fun PhoneRow(
         title = phone.number.forceLtr(),
         subtitle = PhoneContract.getTypeLabel(resources, phone.type, phone.label).toString(),
         onClick = { onCall(phone.number) },
-        onLongClick = { onCopy(phone.number) },
+        menuItems = listOf(
+            ListMenuItem(R.string.action_copy_number) { onCopy(phone.number) },
+        ),
         endContainer = {
             IconButton(onClick = { onMessage(phone.number) }) {
                 Icon(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.action_message))
@@ -336,14 +359,22 @@ private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (St
             )
             val duration =
                 recent.durationSeconds.takeIf { it > 0 }?.let(DateUtils::formatElapsedTime)
-            ListItem(
-                title = listOfNotNull(time, duration).joinToString(" · "),
-                onClick = { onCall(recent.number) },
-                onLongClick = { onCopy(recent.number) },
-                endContainer = {
-                    RecentTypeIcon(type = recent.type)
-                },
-            )
+            key(recent.id) {
+                ListItem(
+                    title = listOfNotNull(time, duration).joinToString(" · "),
+                    onClick = { onCall(recent.number) },
+                    menuItems = if (recent.number.isEmpty()) {
+                        emptyList()
+                    } else {
+                        listOf(
+                            ListMenuItem(R.string.action_copy_number) { onCopy(recent.number) },
+                        )
+                    },
+                    endContainer = {
+                        RecentTypeIcon(type = recent.type)
+                    },
+                )
+            }
         }
         if (history.size > Layout.COLLAPSED_HISTORY_SIZE) {
             TextButton(

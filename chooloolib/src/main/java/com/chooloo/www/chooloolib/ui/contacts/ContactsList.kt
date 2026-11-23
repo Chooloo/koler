@@ -10,6 +10,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.common.LoadingState
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
+import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 
 private data class ContactRow(val contact: Contact, val isFavorite: Boolean)
 
@@ -20,7 +21,7 @@ fun ContactsList(
     items: List<Contact>,
     withFavorites: Boolean = false,
     onItemClick: (Contact) -> Unit,
-    onItemLongClick: ((Contact) -> Unit)?,
+    onCopyClick: (String) -> Unit,
     loadingState: LoadingState,
 ) {
     val rows = remember(items, withFavorites) {
@@ -48,7 +49,9 @@ fun ContactsList(
             ContactListItem(
                 contact = row.contact,
                 onClick = { onItemClick(row.contact) },
-                onLongClick = onItemLongClick?.let { { it(row.contact) } },
+                menuItems = row.contact.number?.takeIf(String::isNotEmpty)?.let { number ->
+                    listOf(ListMenuItem(R.string.action_copy_number) { onCopyClick(number) })
+                }.orEmpty(),
             )
         },
     )

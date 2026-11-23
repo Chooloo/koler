@@ -14,6 +14,7 @@ import com.chooloo.www.chooloolib.ui.common.Labels
 import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.chooloolib.ui.components.Avatar
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
+import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 
 @Composable
@@ -21,7 +22,7 @@ fun RecentListItem(
     modifier: Modifier = Modifier,
     group: RecentGroup,
     onClick: () -> Unit = {},
-    onLongClick: (() -> Unit)? = null,
+    menuItems: List<ListMenuItem> = emptyList(),
 ) {
     val context = LocalContext.current
     val recent = group.latest
@@ -43,7 +44,7 @@ fun RecentListItem(
             ?: recent.number.takeIf { it.isNotEmpty() }?.forceLtr()
             ?: stringResource(R.string.caller_unknown),
         onClick = onClick,
-        onLongClick = onLongClick,
+        menuItems = menuItems,
         startContainer = {
             Avatar(name = recent.name, photoUri = recent.photoUri, size = Sizes.AvatarSmall)
         },

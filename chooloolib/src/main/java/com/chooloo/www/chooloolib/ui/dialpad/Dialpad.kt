@@ -60,7 +60,7 @@ fun Dialpad(
                 ContactListItem(
                     contact = contact,
                     onClick = { onSuggestionClick(contact) },
-                    onLongClick = null,
+                    menuItems = emptyList(),
                 )
             }
         }
