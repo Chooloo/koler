@@ -4,7 +4,9 @@ import android.Manifest.permission.READ_CONTACTS
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
+import android.provider.ContactsContract.CommonDataKinds.Organization
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.ContactsContract.Data
 import android.provider.ContactsContract.PhoneLookup as PhoneLookupContract
 import android.telephony.PhoneNumberUtils
 import android.util.Log
@@ -52,7 +54,7 @@ class PhoneRepositoryImpl @Inject constructor(
                     type = row.int(PhoneLookupContract.TYPE),
                     photoUri = row.string(PhoneLookupContract.PHOTO_URI),
                 )
-            }.firstOrNull()
+            }.firstOrNull()?.let { it.copy(company = companyOf(it.contactId)) }
         }.onFailure { Log.e(TAG, "Contact lookup failed", it) }.getOrNull()
     }
 
@@ -96,6 +98,15 @@ class PhoneRepositoryImpl @Inject constructor(
                 }.toMap()
             }.onFailure { Log.e(TAG, "Bulk contact lookup failed", it) }.getOrDefault(emptyMap())
         }
+
+    private fun companyOf(contactId: Long): String? = contentSource.queryAll(
+        ContentQuery(
+            uri = Data.CONTENT_URI,
+            projection = arrayOf(Organization.COMPANY),
+            selection = "${Data.CONTACT_ID} = ? AND ${Data.MIMETYPE} = ?",
+            selectionArgs = arrayOf(contactId.toString(), Organization.CONTENT_ITEM_TYPE),
+        ),
+    ) { row -> row.string(Organization.COMPANY) }.firstOrNull { !it.isNullOrBlank() }
 
     private companion object {
         const val TAG = "PhoneRepository"
