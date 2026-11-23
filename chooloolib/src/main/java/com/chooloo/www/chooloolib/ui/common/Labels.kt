@@ -5,6 +5,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.enum.RecentPresentation
+import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 
 object Labels {
@@ -34,5 +35,16 @@ object Labels {
         RecentPresentation.RESTRICTED -> R.string.caller_restricted
         RecentPresentation.PAYPHONE -> R.string.caller_payphone
         RecentPresentation.UNKNOWN -> R.string.caller_unknown
+    }
+
+    @StringRes
+    fun descriptionRes(type: RecentType): Int = when (type) {
+        RecentType.INCOMING -> R.string.cd_recent_incoming
+        RecentType.OUTGOING -> R.string.cd_recent_outgoing
+        RecentType.MISSED -> R.string.cd_recent_missed
+        RecentType.VOICEMAIL -> R.string.cd_recent_voicemail
+        RecentType.REJECTED -> R.string.cd_recent_rejected
+        RecentType.BLOCKED -> R.string.cd_recent_blocked
+        RecentType.UNKNOWN -> R.string.cd_recent_unknown
     }
 }

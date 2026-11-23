@@ -12,10 +12,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.chooloo.www.chooloolib.domain.enum.RecentType
+import com.chooloo.www.chooloolib.ui.common.Labels
 
 @Composable
-fun RecentTypeIcon(type: RecentType, contentDescription: String?, modifier: Modifier = Modifier) {
+fun RecentTypeIcon(type: RecentType, modifier: Modifier = Modifier) {
     val icon = when (type) {
         RecentType.BLOCKED -> Icons.Rounded.Block
         RecentType.REJECTED -> Icons.Rounded.CallEnd
@@ -33,7 +35,7 @@ fun RecentTypeIcon(type: RecentType, contentDescription: String?, modifier: Modi
     }
     Icon(
         imageVector = icon,
-        contentDescription = contentDescription,
+        contentDescription = stringResource(Labels.descriptionRes(type)),
         tint = tint,
         modifier = modifier,
     )

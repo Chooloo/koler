@@ -32,6 +32,7 @@ fun RecentListItem(
         DateUtils.formatDateTime(context, recent.dateMillis, DateUtils.FORMAT_SHOW_TIME),
         group.recents.size.takeIf { it > 1 }?.let { "($it)" },
         typeLabel,
+        recent.number.takeIf { recent.name != null && it.isNotEmpty() }?.forceLtr(),
     ).joinToString(" · ")
 
     ListItem(
@@ -47,7 +48,7 @@ fun RecentListItem(
             Avatar(name = recent.name, photoUri = recent.photoUri, size = Sizes.AvatarSmall)
         },
         endContainer = {
-            RecentTypeIcon(type = recent.type, contentDescription = typeLabel)
+            RecentTypeIcon(type = recent.type)
         },
     )
 }

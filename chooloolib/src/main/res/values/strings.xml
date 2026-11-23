@@ -150,6 +150,13 @@
     <string name="cd_hangup_call">Hangup Call</string>
     <string name="cd_manage_call">Manage Call</string>
     <string name="cd_favorite_star">Favorite star</string>
+    <string name="cd_recent_incoming">Incoming call</string>
+    <string name="cd_recent_outgoing">Outgoing call</string>
+    <string name="cd_recent_missed">Missed call</string>
+    <string name="cd_recent_voicemail">Voicemail</string>
+    <string name="cd_recent_rejected">Rejected call</string>
+    <string name="cd_recent_blocked">Blocked call</string>
+    <string name="cd_recent_unknown">Unknown call type</string>
     <!--endregion-->
 
     <string name="settings">Settings</string>

@@ -341,7 +341,7 @@ private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (St
                 onClick = { onCall(recent.number) },
                 onLongClick = { onCopy(recent.number) },
                 endContainer = {
-                    RecentTypeIcon(type = recent.type, contentDescription = null)
+                    RecentTypeIcon(type = recent.type)
                 },
             )
         }
