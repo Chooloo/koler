@@ -48,6 +48,7 @@ fun RecentsScreen(
             groupSimilar = uiState.isGroupRecentsEnabled && filter.isEmpty(),
             onItemClick = onItemClick,
             onCopyClick = externalActions::copyToClipboard,
+            onSpamClick = viewModel::onSpamToggled,
             onDeleteClick = { deleteIds = it.recents.map(Recent::id).toLongArray() },
             loadingState = uiState.loadingState,
         )

@@ -22,6 +22,7 @@ fun RecentsList(
     groupSimilar: Boolean = false,
     onItemClick: (item: RecentGroup) -> Unit,
     onCopyClick: (String) -> Unit,
+    onSpamClick: (Recent) -> Unit,
     onDeleteClick: (RecentGroup) -> Unit,
     loadingState: LoadingState,
 ) {
@@ -50,13 +51,17 @@ fun RecentsList(
             ).toString()
         },
         item = { group ->
+            val latest = group.latest
+            val spamLabel =
+                if (latest.isSpam) R.string.action_unmark_spam else R.string.action_mark_spam
             RecentListItem(
                 group = group,
                 onClick = { onItemClick(group) },
                 menuItems = buildList {
-                    val number = group.latest.number
+                    val number = latest.number
                     if (number.isNotEmpty()) {
                         add(ListMenuItem(R.string.action_copy_number) { onCopyClick(number) })
+                        add(ListMenuItem(spamLabel) { onSpamClick(latest) })
                     }
                     add(ListMenuItem(R.string.action_delete) { onDeleteClick(group) })
                 },

@@ -17,9 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.components.Avatar
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
@@ -33,6 +35,7 @@ fun CallContent(
     status: String?,
     phoneAccountLabel: String?,
     callerPhotoUri: String?,
+    isSpam: Boolean,
     callsState: CallsState,
     actions: List<CallAction>,
     onActionClick: (CallActionType) -> Unit,
@@ -49,6 +52,7 @@ fun CallContent(
                 status,
                 phoneAccountLabel,
                 callerPhotoUri,
+                isSpam,
             )
         }
         val buttons = @Composable {
@@ -97,6 +101,7 @@ private fun CallerHeader(
     status: String?,
     phoneAccountLabel: String?,
     photoUri: String?,
+    isSpam: Boolean,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,6 +123,13 @@ private fun CallerHeader(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (isSpam) {
+            Text(
+                text = stringResource(R.string.label_spam),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.error,
             )
         }
         status?.let {

@@ -30,6 +30,7 @@ fun RecentListItem(
         Phone.getTypeLabel(LocalResources.current, it, recent.numberLabel).toString()
     }
     val subtitle = listOfNotNull(
+        stringResource(R.string.label_spam).takeIf { recent.isSpam },
         DateUtils.formatDateTime(context, recent.dateMillis, DateUtils.FORMAT_SHOW_TIME),
         group.recents.size.takeIf { it > 1 }?.let { "($it)" },
         typeLabel,

@@ -11,18 +11,25 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import com.chooloo.www.chooloolib.di.ApplicationScope
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
+import com.chooloo.www.chooloolib.domain.repository.SpamRepository
 import com.chooloo.www.koler.data.mapper.CallMapper
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.repository.CallRepository
+import java.io.IOException
 import java.util.IdentityHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -31,6 +38,7 @@ import kotlinx.coroutines.launch
 class CallRepositoryImpl @Inject constructor(
     private val callMapper: CallMapper,
     private val phoneRepository: PhoneRepository,
+    private val spamRepository: SpamRepository,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) : CallRepository {
     private var service: InCallService? = null
@@ -64,6 +72,10 @@ class CallRepositoryImpl @Inject constructor(
     override val canSwap: StateFlow<Boolean> = _canSwap.asStateFlow()
     override val hasPendingOutgoing: StateFlow<Boolean> = _hasPendingOutgoing.asStateFlow()
     override val isCallScreenShown: StateFlow<Boolean> = _isCallScreenShown.asStateFlow()
+
+    init {
+        applicationScope.launch { observeSpam() }
+    }
 
     override fun answer(callId: String) = withCall(callId) { answer(details.videoState) }
 
@@ -203,6 +215,21 @@ class CallRepositoryImpl @Inject constructor(
         publishAudio()
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun observeSpam() {
+        _calls.map { calls -> calls.associate { it.id to it.number } }
+            .distinctUntilChanged()
+            .flatMapLatest { numbersById ->
+                spamRepository.spamOf(numbersById.values.filterNotNull().toSet()).catch { error ->
+                    if (error !is IOException) throw error
+                    Log.e(TAG, "Failed loading spam numbers", error)
+                }
+            }
+            .collect { spam ->
+                _calls.update { calls -> calls.map { it.copy(isSpam = it.number in spam) } }
+            }
+    }
+
     private fun publishAudio() {
         val audioState = audioState ?: return
         _audio.value = callMapper.toCallAudio(audioState, bluetoothEndpoints, activeEndpoint)
@@ -212,10 +239,8 @@ class CallRepositoryImpl @Inject constructor(
         val calls = _calls.updateAndGet { previous ->
             telecomCalls.map { (id, telecomCall) ->
                 val call = callMapper.toCall(telecomCall, id)
-                call.copy(
-                    caller = previous.firstOrNull { it.id == id && it.number == call.number }
-                        ?.caller,
-                )
+                val known = previous.firstOrNull { it.id == id && it.number == call.number }
+                call.copy(caller = known?.caller, isSpam = known?.isSpam ?: false)
             }
         }
         _canSwap.value = conferenceToSwap() != null || callToUnhold() != null

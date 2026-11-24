@@ -16,12 +16,14 @@ import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
+import com.chooloo.www.chooloolib.domain.repository.SpamRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -35,6 +37,7 @@ class RecentRepositoryImpl @Inject constructor(
     private val contentResolver: ContentResolver,
     private val contentSource: ContentSource,
     private val phoneRepository: PhoneRepository,
+    private val spamRepository: SpamRepository,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : RecentRepository {
     override fun recents(filter: String): Flow<List<Recent>> {
@@ -148,6 +151,10 @@ class RecentRepositoryImpl @Inject constructor(
                     else -> RecentPresentation.ALLOWED
                 },
             )
+        }.flatMapLatest { recents ->
+            spamRepository.spamOf(recents.mapTo(mutableSetOf()) { it.number }).map { spam ->
+                recents.map { it.copy(isSpam = it.number in spam) }
+            }
         }
 
     private companion object {

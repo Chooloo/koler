@@ -120,6 +120,7 @@
     <string name="error_contact_deletion_failed">Contact deletion failed</string>
     <string name="error_contact_favorite_change_failed">Contact favorite change failed</string>
     <string name="error_contact_block_change_failed">Failed to change contact block status</string>
+    <string name="error_spam_change_failed">Failed to change spam status</string>
     <!--endregion-->
 
     <!--region Notifications-->
@@ -168,6 +169,9 @@
     <string name="action_edit">Edit</string>
     <string name="action_block">Block</string>
     <string name="action_unblock">Unblock</string>
+    <string name="action_mark_spam">Mark as spam</string>
+    <string name="action_unmark_spam">Not spam</string>
+    <string name="label_spam">Spam</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_done">Done</string>

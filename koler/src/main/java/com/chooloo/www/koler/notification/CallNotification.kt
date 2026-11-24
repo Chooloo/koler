@@ -125,7 +125,12 @@ class CallNotification @Inject constructor(
             .setCategory(Notification.CATEGORY_CALL)
             .setSmallIcon(R.drawable.ic_call)
             .setContentIntent(callScreenIntent())
-            .setContentText(context.getString(CallLabels.labelRes(call.state)))
+            .setContentText(
+                listOfNotNull(
+                    context.getString(LibR.string.label_spam).takeIf { call.isSpam },
+                    context.getString(CallLabels.labelRes(call.state)),
+                ).joinToString(" · "),
+            )
             .apply {
                 if (alert == CallAlert.RING) {
                     setFullScreenIntent(callScreenIntent(), true)

@@ -112,6 +112,7 @@ fun CallScreen(
         phoneAccountLabel = call?.phoneAccount?.label,
         avatarName = call?.caller?.name?.takeUnless { call.isConference },
         callerPhotoUri = call?.caller?.photoUri,
+        isSpam = call?.isSpam == true,
         callsState = uiState.callsState,
         actions = uiState.actions,
         onActionClick = { type ->

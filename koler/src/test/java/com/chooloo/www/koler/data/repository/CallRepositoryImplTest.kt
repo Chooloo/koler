@@ -2,6 +2,7 @@ package com.chooloo.www.koler.data.repository
 
 import android.telecom.TelecomManager
 import com.chooloo.www.chooloolib.testing.FakePhoneRepository
+import com.chooloo.www.chooloolib.testing.FakeSpamRepository
 import com.chooloo.www.koler.data.mapper.CallMapper
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import kotlinx.coroutines.test.TestScope
@@ -15,6 +16,7 @@ class CallRepositoryImplTest {
             }.newInstance(),
         ),
         FakePhoneRepository(),
+        FakeSpamRepository(),
         TestScope(),
     )
 

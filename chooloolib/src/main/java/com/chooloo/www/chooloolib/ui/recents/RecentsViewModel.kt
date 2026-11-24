@@ -7,10 +7,12 @@ import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
+import com.chooloo.www.chooloolib.domain.repository.SpamRepository
 import com.chooloo.www.chooloolib.ui.common.ListUiState
 import com.chooloo.www.chooloolib.ui.common.LoadingState
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +28,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RecentsViewModel @Inject constructor(
     private val recentRepository: RecentRepository,
+    private val spamRepository: SpamRepository,
     preferenceRepository: PreferenceRepository,
 ) : ViewModel() {
     data class UiState(
@@ -48,6 +51,21 @@ class RecentsViewModel @Inject constructor(
 
     fun onFilterChanged(filter: String) {
         this.filter.value = filter
+    }
+
+    fun onSpamToggled(recent: Recent) {
+        viewModelScope.launch {
+            try {
+                if (recent.isSpam) {
+                    spamRepository.unmark(recent.number)
+                } else {
+                    spamRepository.mark(recent.number)
+                }
+            } catch (error: IOException) {
+                Log.e(TAG, "Failed changing spam status", error)
+                message.value = UserMessage.SPAM_CHANGE_FAILED
+            }
+        }
     }
 
     fun onDeleteConfirmed(recentIds: List<Long>) {

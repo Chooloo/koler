@@ -15,6 +15,7 @@ data class Call(
     val phoneAccounts: List<PhoneAccount> = emptyList(),
     val phoneAccount: PhoneAccount? = null,
     val caller: PhoneLookup? = null,
+    val isSpam: Boolean = false,
 ) {
     val hasStarted: Boolean
         get() = connectTimeMillis > 0 && state !in NOT_STARTED_STATES

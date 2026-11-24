@@ -8,6 +8,7 @@ data class Recent(
     val number: String,
     val dateMillis: Long,
     val type: RecentType,
+    val isSpam: Boolean = false,
     val durationSeconds: Long = 0,
     val name: String? = null,
     val photoUri: String? = null,
