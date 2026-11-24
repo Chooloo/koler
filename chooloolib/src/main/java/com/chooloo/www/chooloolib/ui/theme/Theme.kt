@@ -3,10 +3,7 @@ package com.chooloo.www.chooloolib.ui.theme
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -55,13 +52,7 @@ fun ChoolooTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable (
         shapes = ChoolooShapes,
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Box(
-                modifier = Modifier
-                    .safeDrawingPadding()
-                    .padding(start = Spacing.Page, end = Spacing.Page, top = Spacing.Medium),
-            ) {
-                content()
-            }
+            content()
         }
     }
 }

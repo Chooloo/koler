@@ -6,5 +6,6 @@ data class PhoneLookup(
     val label: String? = null,
     val type: Int = 0,
     val photoUri: String? = null,
+    val largePhotoUri: String? = null,
     val company: String? = null,
 )

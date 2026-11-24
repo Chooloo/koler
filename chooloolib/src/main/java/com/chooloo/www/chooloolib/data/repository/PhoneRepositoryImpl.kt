@@ -44,16 +44,21 @@ class PhoneRepositoryImpl @Inject constructor(
                         PhoneLookupContract.LABEL,
                         PhoneLookupContract.PHOTO_URI,
                         PhoneLookupContract.CONTACT_ID,
+                        PhoneLookupContract.PHOTO_FILE_ID,
                         PhoneLookupContract.DISPLAY_NAME,
                     ),
                 ),
             ) { row ->
+                val photoUri = row.string(PhoneLookupContract.PHOTO_URI)
                 PhoneLookup(
                     contactId = row.long(PhoneLookupContract.CONTACT_ID),
                     name = row.string(PhoneLookupContract.DISPLAY_NAME),
                     label = row.string(PhoneLookupContract.LABEL),
                     type = row.int(PhoneLookupContract.TYPE),
-                    photoUri = row.string(PhoneLookupContract.PHOTO_URI),
+                    photoUri = photoUri,
+                    largePhotoUri = photoUri.takeIf {
+                        row.string(PhoneLookupContract.PHOTO_FILE_ID) != null
+                    },
                 )
             }.firstOrNull()?.let { it.copy(company = companyOf(it.contactId)) }
         }.onFailure { Log.e(TAG, "Contact lookup failed", it) }.getOrNull()

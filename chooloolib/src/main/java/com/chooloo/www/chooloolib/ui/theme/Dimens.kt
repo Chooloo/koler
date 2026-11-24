@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.ui.theme
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 
 object Spacing {
@@ -9,6 +10,7 @@ object Spacing {
     val Large = 24.dp
     val ExtraLarge = 32.dp
     val Page = 12.dp
+    val Screen = PaddingValues(start = Page, end = Page, top = Medium)
 }
 
 object Sizes {

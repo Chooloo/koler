@@ -12,5 +12,6 @@ data class Settings(
     val isDialpadTonesEnabled: Boolean = true,
     val isDialpadVibrateEnabled: Boolean = true,
     val isNumberHidden: Boolean = false,
+    val isCallerPhotoFullScreen: Boolean = false,
     val isContactFilterCustom: Boolean = false,
 )

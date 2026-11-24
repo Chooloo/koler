@@ -3,6 +3,7 @@ package com.chooloo.www.chooloolib.ui.preferences
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ViewList
+import androidx.compose.material.icons.rounded.AccountBox
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.DeleteSweep
@@ -83,6 +84,12 @@ private enum class PreferenceItem(
         R.string.explain_hide_number,
         isDialerOnly = true,
     ),
+    CALLER_PHOTO_FULL_SCREEN(
+        PreferenceSection.DIALER,
+        Icons.Rounded.AccountBox,
+        R.string.pref_title_caller_photo_full_screen,
+        isDialerOnly = true,
+    ),
     CLEAR_RECENTS(
         PreferenceSection.DIALER,
         Icons.Rounded.DeleteSweep,
@@ -113,6 +120,7 @@ fun Preferences(
     isDialpadTonesEnabled: Boolean,
     isDialpadVibrateEnabled: Boolean,
     isNumberHidden: Boolean,
+    isCallerPhotoFullScreen: Boolean,
     showDialerPreferences: Boolean,
     onDefaultPage: (Page) -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
@@ -123,6 +131,7 @@ fun Preferences(
     onIsDialpadTonesEnabled: (Boolean) -> Unit,
     onIsDialpadVibrateEnabled: (Boolean) -> Unit,
     onIsNumberHidden: (Boolean) -> Unit,
+    onIsCallerPhotoFullScreen: (Boolean) -> Unit,
     onManageBlockedClick: () -> Unit,
     onClearRecentsClick: () -> Unit,
     onRateClick: () -> Unit,
@@ -210,6 +219,14 @@ fun Preferences(
                         isNumberHidden,
                         onIsNumberHidden,
                         description,
+                    )
+
+                PreferenceItem.CALLER_PHOTO_FULL_SCREEN ->
+                    SwitchPreferenceListItem(
+                        icon,
+                        title,
+                        isCallerPhotoFullScreen,
+                        onIsCallerPhotoFullScreen,
                     )
 
                 PreferenceItem.MANAGE_BLOCKED -> ActionPreferenceListItem(

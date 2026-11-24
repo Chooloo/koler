@@ -38,6 +38,9 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
     override suspend fun setIsNumberHidden(isHidden: Boolean) =
         state.update { it.copy(isNumberHidden = isHidden) }
 
+    override suspend fun setIsCallerPhotoFullScreen(isFullScreen: Boolean) =
+        state.update { it.copy(isCallerPhotoFullScreen = isFullScreen) }
+
     override suspend fun setIsContactFilterCustom(isCustom: Boolean) = state.update {
         it.copy(isContactFilterCustom = isCustom)
     }

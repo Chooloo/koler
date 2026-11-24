@@ -10,11 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,6 +41,7 @@ fun CallContent(
     phoneAccountLabel: String?,
     callerPhotoUri: String?,
     isSpam: Boolean,
+    fullScreenPhotoUri: String?,
     callsState: CallsState,
     actions: List<CallAction>,
     onActionClick: (CallActionType) -> Unit,
@@ -43,37 +49,54 @@ fun CallContent(
     onHangup: () -> Unit,
     onManage: () -> Unit,
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val header = @Composable {
-            CallerHeader(
-                callerName,
-                company,
-                avatarName,
-                status,
-                phoneAccountLabel,
-                callerPhotoUri,
-                isSpam,
-            )
-        }
-        val buttons = @Composable {
-            if (callsState.hasActions) {
-                CallActions(actions = actions, onActionClick = onActionClick)
-            }
-            if (!callsState.isEnded) CallControls(callsState, onAccept, onHangup, onManage)
-        }
+    var isPhotoLoaded by remember(fullScreenPhotoUri) { mutableStateOf(false) }
 
-        val height = maxHeight
-        if (maxWidth > height) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
-                    header()
-                }
-                ScrollingColumn(minHeight = height, modifier = Modifier.weight(1f)) { buttons() }
+    Box(modifier = Modifier.fillMaxSize()) {
+        fullScreenPhotoUri?.let { CallerPhotoBackground(it, onLoaded = { isPhotoLoaded = true }) }
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(Spacing.Screen),
+        ) {
+            val header = @Composable {
+                CallerHeader(
+                    callerName,
+                    company,
+                    avatarName,
+                    status,
+                    phoneAccountLabel,
+                    callerPhotoUri,
+                    isSpam,
+                    isAvatarShown = !isPhotoLoaded,
+                )
             }
-        } else {
-            ScrollingColumn(minHeight = height, modifier = Modifier.fillMaxWidth()) {
-                Box(modifier = Modifier.padding(top = Spacing.ExtraLarge)) { header() }
-                buttons()
+            val buttons = @Composable {
+                if (callsState.hasActions) {
+                    CallActions(actions = actions, onActionClick = onActionClick)
+                }
+                if (!callsState.isEnded) CallControls(callsState, onAccept, onHangup, onManage)
+            }
+
+            val height = maxHeight
+            if (maxWidth > height) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
+                        header()
+                    }
+                    ScrollingColumn(minHeight = height, modifier = Modifier.weight(1f)) {
+                        buttons()
+                    }
+                }
+            } else {
+                ScrollingColumn(minHeight = height, modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.padding(top = Spacing.ExtraLarge)) { header() }
+                    buttons()
+                }
             }
         }
     }
@@ -102,12 +125,15 @@ private fun CallerHeader(
     phoneAccountLabel: String?,
     photoUri: String?,
     isSpam: Boolean,
+    isAvatarShown: Boolean,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
-        Avatar(name = avatarName, photoUri = photoUri, size = Sizes.AvatarLarge)
+        if (isAvatarShown) {
+            Avatar(name = avatarName, photoUri = photoUri, size = Sizes.AvatarLarge)
+        }
         Text(
             text = name,
             style = MaterialTheme.typography.headlineMedium,

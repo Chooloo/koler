@@ -35,6 +35,8 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
                 isDialpadVibrateEnabled =
                     preferences[DIALPAD_VIBRATE] ?: defaults.isDialpadVibrateEnabled,
                 isNumberHidden = preferences[NUMBER_HIDDEN] ?: defaults.isNumberHidden,
+                isCallerPhotoFullScreen =
+                    preferences[CALLER_PHOTO_FULL_SCREEN] ?: defaults.isCallerPhotoFullScreen,
                 isContactFilterCustom =
                     preferences[CONTACT_FILTER_CUSTOM] ?: defaults.isContactFilterCustom,
             )
@@ -60,6 +62,9 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
 
     override suspend fun setIsNumberHidden(isHidden: Boolean) = set(NUMBER_HIDDEN, isHidden)
 
+    override suspend fun setIsCallerPhotoFullScreen(isFullScreen: Boolean) =
+        set(CALLER_PHOTO_FULL_SCREEN, isFullScreen)
+
     override suspend fun setIsContactFilterCustom(isCustom: Boolean) =
         set(CONTACT_FILTER_CUSTOM, isCustom)
 
@@ -81,6 +86,7 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
         val DIALPAD_TONES = booleanPreferencesKey("dialpad_tones")
         val DIALPAD_VIBRATE = booleanPreferencesKey("dialpad_vibrate")
         val NUMBER_HIDDEN = booleanPreferencesKey("number_hidden")
+        val CALLER_PHOTO_FULL_SCREEN = booleanPreferencesKey("caller_photo_full_screen")
         val CONTACT_FILTER_CUSTOM = booleanPreferencesKey("contact_filter_custom")
 
         val PAGE_KEYS = mapOf(

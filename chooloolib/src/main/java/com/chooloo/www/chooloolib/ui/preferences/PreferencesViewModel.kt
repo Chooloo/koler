@@ -63,6 +63,9 @@ class PreferencesViewModel @Inject constructor(
 
     fun onIsNumberHidden(isHidden: Boolean) = update { setIsNumberHidden(isHidden) }
 
+    fun onIsCallerPhotoFullScreen(isFullScreen: Boolean) =
+        update { setIsCallerPhotoFullScreen(isFullScreen) }
+
     fun onIsContactFilterCustom(isCustom: Boolean) = update { setIsContactFilterCustom(isCustom) }
 
     fun onIsContactAccountVisible(account: ContactAccount, isVisible: Boolean) {

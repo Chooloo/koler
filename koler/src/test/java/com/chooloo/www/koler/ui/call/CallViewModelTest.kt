@@ -1,6 +1,7 @@
 package com.chooloo.www.koler.ui.call
 
 import com.chooloo.www.chooloolib.domain.model.Contact
+import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
@@ -22,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -50,6 +52,15 @@ class CallViewModelTest {
         state = state,
         number = "111",
         capabilities = setOf(CallCapability.MUTE, CallCapability.HOLD),
+    )
+
+    private fun photoCall(state: CallState = CallState.INCOMING) = activeCall(state = state).copy(
+        caller = PhoneLookup(
+            contactId = 1,
+            name = "Ann",
+            photoUri = "photo",
+            largePhotoUri = "large",
+        ),
     )
 
     private val scheduler get() = mainDispatcherRule.dispatcher.scheduler
@@ -348,5 +359,47 @@ class CallViewModelTest {
             listOf(activeCall(), activeCall(id = "c2", state = CallState.INCOMING))
 
         assertEquals(CallViewModel.Sheet.KEYPAD, viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `no full-screen photo while the setting is off`() = runSubscribed {
+        callRepository.calls.value = listOf(photoCall())
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `a ringing call shows the large photo full screen`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(photoCall())
+
+        assertEquals("large", viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `no full-screen photo after the call is answered`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(photoCall())
+        callRepository.calls.value = listOf(photoCall(CallState.ACTIVE))
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `no full-screen photo for a thumbnail-only contact`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(
+            photoCall().copy(caller = PhoneLookup(contactId = 1, name = "Ann", photoUri = "photo")),
+        )
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `no full-screen photo for a conference`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(photoCall().copy(isConference = true))
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
     }
 }

@@ -96,6 +96,7 @@
     <string name="pref_title_dialpad_vibrate">Vibrate on dialpad keys</string>
     <string name="pref_title_hide_number">Hide my number</string>
     <string name="explain_hide_number">Adds #31# before numbers you call from Koler. Some carriers ignore it</string>
+    <string name="pref_title_caller_photo_full_screen">Full-screen caller photo</string>
     <string name="pref_title_manage_blocked">Manage Blocked Numbers</string>
     <string name="explain_clear_recents">All call history will be deleted permanently</string>
     <!--endregion-->

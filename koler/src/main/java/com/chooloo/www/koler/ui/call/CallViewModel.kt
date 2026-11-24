@@ -59,6 +59,7 @@ class CallViewModel @Inject constructor(
         val calls: List<Call> = emptyList(),
         val callsState: CallsState = CallsState.NO_CALLS,
         val elapsedSeconds: Long? = null,
+        val fullScreenPhotoUri: String? = null,
         val audio: CallAudio = CallAudio(),
         val actions: List<CallAction> = emptyList(),
         val keypadValue: String = "",
@@ -106,8 +107,8 @@ class CallViewModel @Inject constructor(
             ::Triple,
         ),
         elapsedSeconds,
-        localState,
-    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), elapsed, local ->
+        combine(localState, preferenceRepository.settings, ::Pair),
+    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), elapsed, (local, settings) ->
         val call = getPrimaryCall(calls)
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
@@ -115,6 +116,14 @@ class CallViewModel @Inject constructor(
             calls = calls,
             callsState = state,
             elapsedSeconds = elapsed,
+            fullScreenPhotoUri = call
+                ?.takeIf {
+                    settings.isCallerPhotoFullScreen &&
+                        it.state == CallState.INCOMING &&
+                        !it.isConference
+                }
+                ?.caller
+                ?.largePhotoUri,
             audio = audio,
             actions = actions(state, call, audio, canAddCall, canSwap),
             keypadValue = local.keypadValue,
