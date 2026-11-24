@@ -47,14 +47,13 @@ class RecentRepositoryImpl @Inject constructor(
             selectionArgs = pattern?.let { arrayOf(it, it) },
         ).mapLatest { recents ->
             val lookups = phoneRepository.lookupAll(
-                recents.filter { it.name == null && it.number.isNotEmpty() }
-                    .mapTo(mutableSetOf()) { it.number },
+                recents.map { it.number }.filterTo(mutableSetOf()) { it.isNotEmpty() },
             )
             recents.map { recent ->
                 val lookup = lookups[recent.number] ?: return@map recent
                 recent.copy(
-                    name = lookup.name,
-                    photoUri = lookup.photoUri ?: recent.photoUri,
+                    name = lookup.name ?: recent.name,
+                    photoUri = lookup.photoUri,
                     numberType = lookup.type,
                     numberLabel = lookup.label,
                 )

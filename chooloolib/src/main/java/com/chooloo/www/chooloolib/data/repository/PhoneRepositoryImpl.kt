@@ -18,6 +18,7 @@ import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -91,8 +92,12 @@ class PhoneRepositoryImpl @Inject constructor(
                     PhoneNumberUtils.toCallerIDMinMatch(number)
                         .takeIf { it.isNotEmpty() }
                         ?.let { phonesByMinMatch[it] }
-                        ?.firstOrNull { (phone, _) ->
-                            PhoneNumberUtils.compare(context, phone, number)
+                        ?.filter { (phone, _) -> PhoneNumberUtils.compare(context, phone, number) }
+                        ?.minByOrNull { (phone, _) ->
+                            abs(
+                                PhoneNumberUtils.normalizeNumber(phone).length -
+                                    PhoneNumberUtils.normalizeNumber(number).length,
+                            )
                         }
                         ?.let { (_, lookup) -> number to lookup }
                 }.toMap()
