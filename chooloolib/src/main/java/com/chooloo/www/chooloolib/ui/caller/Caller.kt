@@ -151,7 +151,7 @@ private fun Header(
             }
             state.number?.takeIf { state.hasNumber }?.let { number ->
                 if (state.name != null) {
-                    NumberChip(number, state.details.phones, onCopy)
+                    NumberChip(number, state.savedPhone, onCopy)
                 } else {
                     CopyChip(
                         label = stringResource(R.string.action_copy_number),
@@ -179,10 +179,11 @@ private fun Header(
 }
 
 @Composable
-private fun NumberChip(number: String, phones: List<Phone>, onCopy: (String) -> Unit) {
+private fun NumberChip(number: String, savedPhone: Phone?, onCopy: (String) -> Unit) {
     val resources = LocalResources.current
-    val typeLabel = phones.firstOrNull { it.number == number }
-        ?.let { PhoneContract.getTypeLabel(resources, it.type, it.label).toString() }
+    val typeLabel = savedPhone?.let {
+        PhoneContract.getTypeLabel(resources, it.type, it.label).toString()
+    }
     CopyChip(
         label = listOfNotNull(number.forceLtr(), typeLabel).joinToString(" · "),
         iconDescription = stringResource(R.string.cd_copy_number),

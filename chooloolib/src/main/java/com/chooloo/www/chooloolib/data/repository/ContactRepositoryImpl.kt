@@ -321,7 +321,8 @@ class ContactRepositoryImpl @Inject constructor(
             Email.CONTENT_ITEM_TYPE,
             Organization.CONTENT_ITEM_TYPE,
         ) + CHAT_MIME_TYPES.values
-        private const val PRIMARY_FIRST = "${Phone.IS_SUPER_PRIMARY} DESC, ${Phone.IS_PRIMARY} DESC"
+        private const val PRIMARY_FIRST =
+            "${Phone.IS_SUPER_PRIMARY} DESC, ${Phone.IS_PRIMARY} DESC, ${Phone._ID} ASC"
         private val PROJECTION = arrayOf(
             Contacts._ID,
             Contacts.STARRED,

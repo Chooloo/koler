@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.model.Phone
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
 import com.chooloo.www.chooloolib.domain.repository.BlockedRepository
@@ -59,6 +60,7 @@ class CallerViewModel @AssistedInject constructor(
         val loadingState: LoadingState = LoadingState.LOADING,
         val name: String? = null,
         val number: String? = null,
+        val savedPhone: Phone? = null,
         val contact: Contact? = null,
         val details: ContactDetails = ContactDetails(),
         val history: List<Recent> = emptyList(),
@@ -68,7 +70,12 @@ class CallerViewModel @AssistedInject constructor(
         val hasNumber: Boolean get() = !number.isNullOrEmpty()
     }
 
-    private data class Caller(val name: String?, val number: String?, val contact: Contact?)
+    private data class Caller(
+        val name: String?,
+        val number: String?,
+        val contact: Contact? = null,
+        val savedPhone: Phone? = null,
+    )
 
     private val message = MutableStateFlow<UserMessage?>(null)
     private val blockedRefresh = MutableStateFlow(0)
@@ -83,11 +90,7 @@ class CallerViewModel @AssistedInject constructor(
             .flatMapLatest { recent ->
                 when (recent) {
                     null -> flowOf(null)
-
-                    else -> phoneRepository.lookup(recent.number)?.contactId?.let(::contactCaller)
-                        ?: flowOf(
-                            Caller(name = recent.name, number = recent.number, contact = null),
-                        )
+                    else -> recentCaller(recent)
                 }
             }
     }.catch { error ->
@@ -146,6 +149,8 @@ class CallerViewModel @AssistedInject constructor(
             loadingState = if (caller == null) LoadingState.FAILED else LoadingState.SUCCESS,
             name = caller?.name,
             number = caller?.number,
+            savedPhone = caller?.savedPhone
+                ?: details.phones.firstOrNull { it.number == caller?.number },
             contact = caller?.contact,
             details = details,
             history = history,
@@ -191,6 +196,17 @@ class CallerViewModel @AssistedInject constructor(
             .ifEmpty { listOfNotNull(number) }
             .filter { it.isNotEmpty() }
             .distinct()
+
+    private suspend fun recentCaller(recent: Recent): Flow<Caller?> {
+        val lookup = phoneRepository.lookup(recent.number)
+            ?: return flowOf(Caller(name = recent.name, number = recent.number))
+        return contactCaller(lookup.contactId).map { caller ->
+            caller?.copy(
+                number = recent.number,
+                savedPhone = Phone(recent.number, lookup.type, lookup.label),
+            )
+        }
+    }
 
     private fun contactCaller(contactId: Long): Flow<Caller?> =
         contactRepository.contact(contactId).map { contact ->

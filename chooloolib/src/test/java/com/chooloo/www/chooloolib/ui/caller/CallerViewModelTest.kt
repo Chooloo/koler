@@ -30,6 +30,7 @@ class CallerViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val number = "0551234567"
+    private val internationalNumber = "+972551234567"
     private val secondNumber = "0557654321"
     private val contact = Contact(id = 7, name = "Dana", number = number)
     private val recent = Recent(id = 1, number = number, dateMillis = 0, type = RecentType.BLOCKED)
@@ -144,23 +145,80 @@ class CallerViewModelTest {
         assertNull(viewModel.uiState.value.message)
     }
 
+    @Test
+    fun `recent in another format shows its number with the saved type`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = savedCallViewModel(internationalNumber, MOBILE)
+            viewModel.uiState.launchIn(backgroundScope)
+
+            assertEquals(internationalNumber, viewModel.uiState.value.number)
+            assertEquals(
+                Phone(internationalNumber, MOBILE, null),
+                viewModel.uiState.value.savedPhone,
+            )
+        }
+
+    @Test
+    fun `recent of a second number shows that number with its own type`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = savedCallViewModel(secondNumber, WORK)
+            viewModel.uiState.launchIn(backgroundScope)
+
+            assertEquals(secondNumber, viewModel.uiState.value.number)
+            assertEquals(Phone(secondNumber, WORK, null), viewModel.uiState.value.savedPhone)
+        }
+
+    @Test
+    fun `recent of an unsaved number has no saved phone`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = viewModel(isDefaultDialer = false)
+            viewModel.uiState.launchIn(backgroundScope)
+
+            assertEquals(number, viewModel.uiState.value.number)
+            assertNull(viewModel.uiState.value.savedPhone)
+        }
+
+    @Test
+    fun `contact shows its primary number with its type`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = contactViewModel(blocked)
+            viewModel.uiState.launchIn(backgroundScope)
+
+            assertEquals(number, viewModel.uiState.value.number)
+            assertEquals(Phone(number, MOBILE, null), viewModel.uiState.value.savedPhone)
+        }
+
+    private fun savedCallViewModel(callNumber: String, type: Int) = contactViewModel(
+        blocked,
+        CallerTarget.RecentTarget(recent.id),
+        recent.copy(number = callNumber),
+        PhoneLookup(contact.id, contact.name, type = type),
+    )
+
     private fun contactViewModel(
         blocked: FakeBlockedRepository,
         target: CallerTarget = CallerTarget.ContactTarget(contact.id),
+        recent: Recent = this.recent,
+        lookup: PhoneLookup = PhoneLookup(contact.id, contact.name),
     ) = CallerViewModel(
         target,
-        FakePhoneRepository(lookups = mapOf(number to PhoneLookup(contact.id, contact.name))),
+        FakePhoneRepository(lookups = mapOf(recent.number to lookup)),
         FakeRecentRepository(recents = listOf(recent)),
         blocked,
         FakeContactRepository(
             contacts = listOf(contact),
             details = mapOf(
                 contact.id to ContactDetails(
-                    phones = listOf(Phone(number, 0, null), Phone(secondNumber, 0, null)),
+                    phones = listOf(Phone(number, MOBILE, null), Phone(secondNumber, WORK, null)),
                 ),
             ),
         ),
         telecom,
         CallNumber(telecom, preferences),
     )
+
+    private companion object {
+        const val MOBILE = 2
+        const val WORK = 3
+    }
 }
