@@ -151,10 +151,45 @@
     <string name="recent_calls">История</string>
     <string name="show_all">Показать все</string>
     <string name="show_less">Свернуть</string>
+    <string name="action_call_number_hidden">Позвонить со скрытым номером</string>
+    <string name="action_copy_number">Копировать номер</string>
+    <string name="action_done">Готово</string>
+    <string name="cd_recent_blocked">Заблокированный вызов</string>
+    <string name="cd_recent_incoming">Входящий вызов</string>
+    <string name="cd_recent_missed">Пропущенный вызов</string>
+    <string name="cd_recent_outgoing">Исходящий вызов</string>
+    <string name="cd_recent_rejected">Отклонённый вызов</string>
+    <string name="cd_recent_unknown">Неизвестный тип вызова</string>
+    <string name="cd_recent_voicemail">Голосовая почта</string>
+    <string name="confirm_delete_recents">Это действие нельзя отменить.</string>
+    <string name="contact_account_device">Устройство</string>
+    <string name="contact_filter_all">Все контакты</string>
+    <string name="contact_filter_custom">Выборочно</string>
+    <string name="contact_order_first_name">Имя</string>
+    <string name="contact_order_last_name">Фамилия</string>
+    <string name="error_contact_account_visibility_failed">Не удалось изменить список показываемых контактов</string>
+    <string name="error_delete_recents_failed">Не удалось удалить из истории вызовов</string>
+    <string name="explain_hide_number">Добавляет #31# перед номером. Работает не у всех операторов</string>
+    <string name="pref_title_contact_filter">Показывать контакты</string>
+    <string name="pref_title_contact_order">Сортировка контактов</string>
+    <string name="pref_title_hide_number">Скрывать мой номер</string>
+    <string name="type_label_signal">Signal</string>
+    <string name="type_label_telegram">Telegram</string>
+    <string name="voicemail">Голосовая почта</string>
+    <string name="action_mark_spam">Отметить как спам</string>
+    <string name="action_unmark_spam">Не спам</string>
+    <string name="error_spam_change_failed">Не удалось изменить отметку «спам»</string>
+    <string name="label_spam">Спам</string>
     <plurals name="missed_calls_notification_text">
         <item quantity="one">%d пропущенный вызов</item>
         <item quantity="few">%d пропущенных вызова</item>
         <item quantity="many">%d пропущенных вызовов</item>
         <item quantity="other">%d пропущенного вызова</item>
+    </plurals>
+    <plurals name="confirm_delete_recents_title">
+        <item quantity="one">Удалить %d вызов?</item>
+        <item quantity="few">Удалить %d вызова?</item>
+        <item quantity="many">Удалить %d вызовов?</item>
+        <item quantity="other">Удалить %d вызова?</item>
     </plurals>
 </resources>

@@ -145,9 +145,43 @@
     <string name="show_all">Mostra tutto</string>
     <string name="show_less">Mostra meno</string>
     <string name="type_label_whatsapp">WhatsApp</string>
+    <string name="action_call_number_hidden">Chiama con numero nascosto</string>
+    <string name="action_copy_number">Copia numero</string>
+    <string name="action_done">Fine</string>
+    <string name="cd_recent_blocked">Chiamata bloccata</string>
+    <string name="cd_recent_incoming">Chiamata in arrivo</string>
+    <string name="cd_recent_missed">Chiamata persa</string>
+    <string name="cd_recent_outgoing">Chiamata in uscita</string>
+    <string name="cd_recent_rejected">Chiamata rifiutata</string>
+    <string name="cd_recent_unknown">Tipo di chiamata sconosciuto</string>
+    <string name="cd_recent_voicemail">Segreteria telefonica</string>
+    <string name="confirm_delete_recents">L\'operazione non può essere annullata.</string>
+    <string name="contact_account_device">Dispositivo</string>
+    <string name="contact_filter_all">Tutti i contatti</string>
+    <string name="contact_filter_custom">Personalizzato</string>
+    <string name="contact_order_first_name">Nome</string>
+    <string name="contact_order_last_name">Cognome</string>
+    <string name="error_contact_account_visibility_failed">Impossibile modificare i contatti visualizzati</string>
+    <string name="error_delete_recents_failed">Impossibile eliminare dalla cronologia chiamate</string>
+    <string name="explain_hide_number">Koler antepone #31# ai numeri. Alcuni operatori lo ignorano</string>
+    <string name="pref_title_contact_filter">Contatti da mostrare</string>
+    <string name="pref_title_contact_order">Ordina contatti per</string>
+    <string name="pref_title_hide_number">Nascondi il mio numero</string>
+    <string name="type_label_signal">Signal</string>
+    <string name="type_label_telegram">Telegram</string>
+    <string name="voicemail">Segreteria telefonica</string>
+    <string name="action_mark_spam">Contrassegna come spam</string>
+    <string name="action_unmark_spam">Non è spam</string>
+    <string name="error_spam_change_failed">Impossibile modificare lo stato di spam</string>
+    <string name="label_spam">Spam</string>
     <plurals name="missed_calls_notification_text">
         <item quantity="one">%d chiamata persa</item>
         <item quantity="many">%d chiamate perse</item>
         <item quantity="other">%d chiamate perse</item>
+    </plurals>
+    <plurals name="confirm_delete_recents_title">
+        <item quantity="one">Eliminare questa chiamata?</item>
+        <item quantity="many">Eliminare queste %d chiamate?</item>
+        <item quantity="other">Eliminare queste %d chiamate?</item>
     </plurals>
 </resources>

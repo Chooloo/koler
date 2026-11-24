@@ -6,10 +6,6 @@
           Koler
 </h1>
 
-<a href="https://hosted.weblate.org/engage/koler/">
-<img src="https://hosted.weblate.org/widgets/koler/-/svg-badge.svg" alt="Translation startus" />
-</a>
-
 <p align="center">
          A dialer, but it's simple and looks pretty good honestly!
 </p>
@@ -43,9 +39,7 @@ If you enjoy the app, wish to contribute or simply wish to be with like-minded p
 
 ## Translations
 
-<a href="https://hosted.weblate.org/engage/koler/">
-<img src="https://hosted.weblate.org/widgets/koler/-/multi-auto.svg" alt="Translation status" />
-</a>
+Want to fix or complete a translation? Follow the [translation guide](CONTRIBUTING.md#translations).
 
 ## 👍 Support Availability
 We are aware the app needs more support and updates, due to feature requests and minor bugs.
