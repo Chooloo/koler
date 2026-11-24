@@ -13,7 +13,7 @@ interface ContactRepository {
     fun details(contactId: Long): Flow<ContactDetails>
     fun accounts(): Flow<List<ContactAccount>>
     suspend fun contactIdOf(link: String): Long?
-    suspend fun deleteContact(contactId: Long)
+    suspend fun deleteContacts(contactIds: List<Long>)
     suspend fun setFavorite(contactId: Long, isFavorite: Boolean)
     suspend fun setIsAccountVisible(account: ContactAccount, isVisible: Boolean)
 }

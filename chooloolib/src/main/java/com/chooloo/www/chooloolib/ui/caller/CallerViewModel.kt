@@ -164,7 +164,7 @@ class CallerViewModel @AssistedInject constructor(
     }
 
     fun onDeleteConfirmed() = launch(UserMessage.CONTACT_DELETION_FAILED) {
-        uiState.value.contact?.let { contactRepository.deleteContact(it.id) }
+        uiState.value.contact?.let { contactRepository.deleteContacts(listOf(it.id)) }
     }
 
     fun onToggleFavorite() = launch(UserMessage.CONTACT_FAVORITE_CHANGE_FAILED) {

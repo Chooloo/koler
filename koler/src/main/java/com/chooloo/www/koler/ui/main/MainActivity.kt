@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import com.chooloo.www.chooloolib.ui.common.BaseActivity
+import com.chooloo.www.chooloolib.ui.contacts.ContactsViewModel
 import com.chooloo.www.chooloolib.ui.dialpad.DialpadViewModel
 import com.chooloo.www.koler.AppConstants
 import dagger.hilt.android.AndroidEntryPoint
@@ -11,13 +12,18 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
     private val mainViewModel: MainViewModel by viewModels()
+    private val contactsViewModel: ContactsViewModel by viewModels()
     private val dialpadViewModel: DialpadViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleIntent(intent)
         setChoolooContent {
-            MainScreen(viewModel = mainViewModel, dialpadViewModel = dialpadViewModel)
+            MainScreen(
+                viewModel = mainViewModel,
+                dialpadViewModel = dialpadViewModel,
+                contactsViewModel = contactsViewModel,
+            )
         }
     }
 

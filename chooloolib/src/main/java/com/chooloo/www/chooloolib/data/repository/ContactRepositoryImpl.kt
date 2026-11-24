@@ -1,12 +1,16 @@
 package com.chooloo.www.chooloolib.data.repository
 
 import android.Manifest.permission.READ_CONTACTS
+import android.content.ContentProviderOperation
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.OperationApplicationException
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
+import android.os.RemoteException
+import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Organization
 import android.provider.ContactsContract.CommonDataKinds.Phone
@@ -218,16 +222,20 @@ class ContactRepositoryImpl @Inject constructor(
         lookupUri?.let { Contacts.lookupContact(contentResolver, it) }?.let(ContentUris::parseId)
     }
 
-    override suspend fun deleteContact(contactId: Long) {
-        val deleted = withContext(ioDispatcher) {
-            contentResolver.delete(
-                ContentUris.withAppendedId(Contacts.CONTENT_URI, contactId),
-                null,
-                null,
-            )
-        }
-        if (deleted == 0) {
-            throw ContentException.RowNotChanged(Contacts.CONTENT_URI.toString(), contactId)
+    override suspend fun deleteContacts(contactIds: List<Long>) = withContext(ioDispatcher) {
+        contactIds.chunked(MAX_BATCH_SIZE).forEach { ids ->
+            val operations = ids.mapTo(ArrayList()) {
+                ContentProviderOperation
+                    .newDelete(ContentUris.withAppendedId(Contacts.CONTENT_URI, it))
+                    .build()
+            }
+            try {
+                contentResolver.applyBatch(ContactsContract.AUTHORITY, operations)
+            } catch (error: OperationApplicationException) {
+                throw ContentException.BatchFailed(Contacts.CONTENT_URI.toString(), error)
+            } catch (error: RemoteException) {
+                throw ContentException.BatchFailed(Contacts.CONTENT_URI.toString(), error)
+            }
         }
     }
 
@@ -321,6 +329,7 @@ class ContactRepositoryImpl @Inject constructor(
             Email.CONTENT_ITEM_TYPE,
             Organization.CONTENT_ITEM_TYPE,
         ) + CHAT_MIME_TYPES.values
+        private const val MAX_BATCH_SIZE = 499 // The provider rejects a 500th operation
         private const val PRIMARY_FIRST =
             "${Phone.IS_SUPER_PRIMARY} DESC, ${Phone.IS_PRIMARY} DESC, ${Phone._ID} ASC"
         private val PROJECTION = arrayOf(

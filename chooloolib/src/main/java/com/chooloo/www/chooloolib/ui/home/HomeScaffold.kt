@@ -33,6 +33,7 @@ fun HomeScaffold(
     onSearchTextChange: (String) -> Unit,
     onSearchClose: () -> Unit,
     onSettingsOpen: () -> Unit,
+    selectionContent: @Composable (() -> Unit)?,
     bottomBarContent: @Composable BoxScope.() -> Unit,
     content: @Composable ColumnScope.(listPadding: PaddingValues) -> Unit,
 ) {
@@ -62,6 +63,7 @@ fun HomeScaffold(
             onSearchTextChange = onSearchTextChange,
             onSearchClose = onSearchClose,
             modifier = Modifier.align(Alignment.BottomCenter),
+            selectionContent = selectionContent,
             content = bottomBarContent,
         )
     }

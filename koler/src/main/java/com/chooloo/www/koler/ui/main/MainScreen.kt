@@ -19,6 +19,8 @@ import com.chooloo.www.chooloolib.ui.components.BottomSheet
 import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.components.Reveal
 import com.chooloo.www.chooloolib.ui.contacts.ContactsScreen
+import com.chooloo.www.chooloolib.ui.contacts.ContactsSelectionBar
+import com.chooloo.www.chooloolib.ui.contacts.ContactsViewModel
 import com.chooloo.www.chooloolib.ui.dialpad.DialpadScreen
 import com.chooloo.www.chooloolib.ui.dialpad.DialpadViewModel
 import com.chooloo.www.chooloolib.ui.home.HomeScaffold
@@ -28,10 +30,15 @@ import com.chooloo.www.koler.ui.call.CallActivity
 import com.chooloo.www.koler.ui.main.MainViewModel.Tab
 
 @Composable
-fun MainScreen(viewModel: MainViewModel, dialpadViewModel: DialpadViewModel) {
+fun MainScreen(
+    viewModel: MainViewModel,
+    dialpadViewModel: DialpadViewModel,
+    contactsViewModel: ContactsViewModel,
+) {
     val context = LocalContext.current
     val externalActions = rememberExternalActions()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val selectedIds by contactsViewModel.selectedIds.collectAsStateWithLifecycle()
     val ongoingCall by viewModel.ongoingCall.collectAsStateWithLifecycle()
     val tab = uiState.tab ?: return
 
@@ -50,6 +57,17 @@ fun MainScreen(viewModel: MainViewModel, dialpadViewModel: DialpadViewModel) {
         onSearchTextChange = viewModel.search::changeText,
         onSearchClose = viewModel.search::close,
         onSettingsOpen = viewModel::onSettingsOpen,
+        selectionContent = if (tab == Tab.CONTACTS && selectedIds.isNotEmpty()) {
+            {
+                ContactsSelectionBar(
+                    selectedCount = selectedIds.size,
+                    onClear = contactsViewModel::onSelectionCleared,
+                    onDelete = contactsViewModel::onDeleteConfirmed,
+                )
+            }
+        } else {
+            null
+        },
         bottomBarContent = {
             Reveal(
                 visible = tab == Tab.CONTACTS,
@@ -89,8 +107,10 @@ fun MainScreen(viewModel: MainViewModel, dialpadViewModel: DialpadViewModel) {
 
             Tab.CONTACTS -> ContactsScreen(
                 filter = uiState.searchText,
+                isSelectable = true,
                 contentPadding = listPadding,
                 onItemClick = { viewModel.onCallerSelected(CallerTarget.ContactTarget(it.id)) },
+                viewModel = contactsViewModel,
             )
         }
     }

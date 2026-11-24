@@ -19,8 +19,10 @@ fun ContactsList(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     items: List<Contact>,
+    selectedIds: Set<Long>,
     withFavorites: Boolean = false,
     onItemClick: (Contact) -> Unit,
+    onSelectClick: ((Contact) -> Unit)?,
     onCopyClick: (String) -> Unit,
     loadingState: LoadingState,
 ) {
@@ -48,10 +50,20 @@ fun ContactsList(
         item = { row ->
             ContactListItem(
                 contact = row.contact,
+                isSelected = row.contact.id in selectedIds,
                 onClick = { onItemClick(row.contact) },
-                menuItems = row.contact.number?.takeIf(String::isNotEmpty)?.let { number ->
-                    listOf(ListMenuItem(R.string.action_copy_number) { onCopyClick(number) })
-                }.orEmpty(),
+                menuItems = if (selectedIds.isEmpty()) {
+                    listOfNotNull(
+                        onSelectClick?.let {
+                            ListMenuItem(R.string.action_select) { it(row.contact) }
+                        },
+                        row.contact.number?.takeIf(String::isNotEmpty)?.let {
+                            ListMenuItem(R.string.action_copy_number) { onCopyClick(it) }
+                        },
+                    )
+                } else {
+                    emptyList()
+                },
             )
         },
     )

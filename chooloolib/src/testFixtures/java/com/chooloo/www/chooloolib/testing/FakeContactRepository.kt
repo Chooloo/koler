@@ -6,20 +6,25 @@ import com.chooloo.www.chooloolib.domain.model.ContactAccount
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 class FakeContactRepository(
-    private val contacts: List<Contact> = emptyList(),
+    contacts: List<Contact> = emptyList(),
     private val details: Map<Long, ContactDetails> = emptyMap(),
     private val phoneContacts: List<Contact> = emptyList(),
 ) : ContactRepository {
     val phoneContactsQueries = mutableListOf<Boolean>()
+    val contacts = MutableStateFlow(contacts)
+    var deletedContactIds: List<Long>? = null
+    var deleteError: Throwable? = null
 
     override fun contacts(
         filter: String,
         order: ContactOrder,
         isCustom: Boolean,
-    ): Flow<List<Contact>> = flowOf(contacts)
+    ): Flow<List<Contact>> = contacts
 
     override fun phoneContacts(isCustom: Boolean): Flow<List<Contact>> {
         phoneContactsQueries += isCustom
@@ -27,7 +32,7 @@ class FakeContactRepository(
     }
 
     override fun contact(contactId: Long): Flow<Contact?> =
-        flowOf(contacts.firstOrNull { it.id == contactId })
+        contacts.map { contacts -> contacts.firstOrNull { it.id == contactId } }
 
     override fun details(contactId: Long): Flow<ContactDetails> =
         flowOf(details[contactId] ?: ContactDetails())
@@ -36,7 +41,10 @@ class FakeContactRepository(
 
     override suspend fun contactIdOf(link: String): Long? = null
 
-    override suspend fun deleteContact(contactId: Long) = Unit
+    override suspend fun deleteContacts(contactIds: List<Long>) {
+        deleteError?.let { throw it }
+        deletedContactIds = contactIds
+    }
 
     override suspend fun setFavorite(contactId: Long, isFavorite: Boolean) = Unit
 

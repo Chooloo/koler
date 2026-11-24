@@ -182,10 +182,24 @@
     <string name="emails">Email</string>
     <string name="confirm_delete_contact_title">Delete this contact?</string>
     <string name="confirm_delete_contact">The contact will be removed from this device and its synced accounts.</string>
+    <plurals name="confirm_delete_contacts_title">
+        <item quantity="one">Delete this contact?</item>
+        <item quantity="other">Delete these %d contacts?</item>
+    </plurals>
+    <plurals name="confirm_delete_contacts">
+        <item quantity="one">The contact will be removed from this device and its synced accounts.</item>
+        <item quantity="other">The contacts will be removed from this device and their synced accounts.</item>
+    </plurals>
+    <plurals name="contacts_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="cd_clear_selection">Clear selection</string>
     <string name="error_call_failed">Couldn\'t place the call</string>
     <string name="error_loading_failed">Couldn\'t load this list</string>
     <string name="error_clear_recents_failed">Couldn\'t clear recent calls</string>
     <string name="action_copy_number">Copy number</string>
+    <string name="action_select">Select</string>
     <plurals name="confirm_delete_recents_title">
         <item quantity="one">Delete this call?</item>
         <item quantity="other">Delete these %d calls?</item>
