@@ -11,6 +11,8 @@ import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallCapability
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.enum.CallsState
+import com.chooloo.www.koler.domain.model.AudioOutput
+import com.chooloo.www.koler.domain.model.BluetoothAudioDevice
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.usecase.GetCallsState
@@ -91,7 +93,10 @@ class CallViewModelTest {
         callRepository.audio.value =
             CallAudio(
                 route = AudioRoute.EARPIECE,
-                supportedRoutes = listOf(AudioRoute.EARPIECE, AudioRoute.SPEAKER),
+                outputs = listOf(
+                    AudioOutput(AudioRoute.EARPIECE, isActive = true),
+                    AudioOutput(AudioRoute.SPEAKER, isActive = false),
+                ),
             )
 
         viewModel.onCallActionClick(CallActionType.SPEAKER)
@@ -103,12 +108,41 @@ class CallViewModelTest {
     fun `speaker opens the route picker when bluetooth is available`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall())
         callRepository.audio.value =
-            CallAudio(supportedRoutes = listOf(AudioRoute.SPEAKER, AudioRoute.BLUETOOTH))
+            CallAudio(
+                outputs = listOf(
+                    AudioOutput(AudioRoute.SPEAKER, isActive = false),
+                    AudioOutput(AudioRoute.BLUETOOTH, isActive = false),
+                ),
+            )
 
         viewModel.onCallActionClick(CallActionType.SPEAKER)
 
         assertEquals(CallViewModel.Sheet.AUDIO_ROUTE, viewModel.uiState.value.sheet)
         assertTrue(callRepository.actions.isEmpty())
+    }
+
+    @Test
+    fun `selecting a bluetooth device switches to it and closes the picker`() = runSubscribed {
+        callRepository.audio.value =
+            CallAudio(outputs = listOf(AudioOutput(AudioRoute.BLUETOOTH, isActive = false)))
+        viewModel.onCallActionClick(CallActionType.SPEAKER)
+        viewModel.onAudioOutputSelected(
+            AudioOutput(
+                AudioRoute.BLUETOOTH,
+                isActive = false,
+                bluetoothDevice = BluetoothAudioDevice(id = "w", name = "Watch"),
+            ),
+        )
+
+        assertEquals(listOf("bluetooth w"), callRepository.actions)
+        assertEquals(null, viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `selecting a route without a device switches the route`() = runSubscribed {
+        viewModel.onAudioOutputSelected(AudioOutput(AudioRoute.BLUETOOTH, isActive = false))
+
+        assertEquals(listOf("route BLUETOOTH"), callRepository.actions)
     }
 
     @Test

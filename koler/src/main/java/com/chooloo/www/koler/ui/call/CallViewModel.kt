@@ -13,6 +13,7 @@ import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallCapability
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.enum.CallsState
+import com.chooloo.www.koler.domain.model.AudioOutput
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.model.PhoneAccount
@@ -150,11 +151,12 @@ class CallViewModel @Inject constructor(
             CallActionType.ADD_CALL ->
                 localState.update { it.copy(sheet = Sheet.ADD_CALL, addCallSearch = null) }
 
-            CallActionType.SPEAKER -> if (AudioRoute.BLUETOOTH in state.audio.supportedRoutes) {
-                showSheet(Sheet.AUDIO_ROUTE)
-            } else {
-                setSpeaker(state.audio.route != AudioRoute.SPEAKER)
-            }
+            CallActionType.SPEAKER ->
+                if (state.audio.outputs.any { it.route == AudioRoute.BLUETOOTH }) {
+                    showSheet(Sheet.AUDIO_ROUTE)
+                } else {
+                    setSpeaker(state.audio.route != AudioRoute.SPEAKER)
+                }
         }
     }
 
@@ -194,8 +196,12 @@ class CallViewModel @Inject constructor(
         uiState.value.call?.id?.let(callRepository::decline)
     }
 
-    fun onAudioRouteSelected(route: AudioRoute) {
-        callRepository.setAudioRoute(route)
+    fun onAudioOutputSelected(output: AudioOutput) {
+        if (output.bluetoothDevice == null) {
+            callRepository.setAudioRoute(output.route)
+        } else {
+            callRepository.setBluetoothDevice(output.bluetoothDevice.id)
+        }
         onSheetDismiss()
     }
 

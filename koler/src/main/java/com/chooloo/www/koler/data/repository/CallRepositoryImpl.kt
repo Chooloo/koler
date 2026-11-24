@@ -1,10 +1,14 @@
 package com.chooloo.www.koler.data.repository
 
 import android.os.Build
+import android.os.OutcomeReceiver
 import android.telecom.Call as TelecomCall
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
+import android.telecom.CallEndpointException
 import android.telecom.InCallService
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.chooloo.www.chooloolib.di.ApplicationScope
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.koler.data.mapper.CallMapper
@@ -33,6 +37,9 @@ class CallRepositoryImpl @Inject constructor(
     private var nextCallId = 0
     private val telecomCalls = LinkedHashMap<String, TelecomCall>()
     private val callIds = IdentityHashMap<TelecomCall, String>()
+    private var audioState: CallAudioState? = null
+    private var bluetoothEndpoints = emptyList<CallEndpoint>()
+    private var activeEndpoint: CallEndpoint? = null
     private val callCallback = object : TelecomCall.Callback() {
         override fun onStateChanged(call: TelecomCall, state: Int) = publishCalls()
         override fun onParentChanged(call: TelecomCall, parent: TelecomCall?) = publishCalls()
@@ -108,6 +115,29 @@ class CallRepositoryImpl @Inject constructor(
         setAudioRoute(callMapper.toTelecomRoute(route))
     }
 
+    override fun setBluetoothDevice(deviceId: String) = withService {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            Log.e(TAG, "Choosing a bluetooth device needs Android 14")
+            return@withService
+        }
+        val endpoint = bluetoothEndpoints.firstOrNull { callMapper.endpointId(it) == deviceId }
+        if (endpoint == null) {
+            Log.e(TAG, "Bluetooth device $deviceId is not available")
+            return@withService
+        }
+        requestCallEndpointChange(
+            endpoint,
+            mainExecutor,
+            object : OutcomeReceiver<Void, CallEndpointException> {
+                override fun onResult(result: Void?) = Unit
+
+                override fun onError(error: CallEndpointException) {
+                    Log.e(TAG, "Failed to switch to bluetooth device $deviceId", error)
+                }
+            },
+        )
+    }
+
     override fun setCallScreenShown(isShown: Boolean) {
         _isCallScreenShown.value = isShown
     }
@@ -122,6 +152,9 @@ class CallRepositoryImpl @Inject constructor(
         callIds.keys.forEach { it.unregisterCallback(callCallback) }
         telecomCalls.clear()
         callIds.clear()
+        audioState = null
+        bluetoothEndpoints = emptyList()
+        activeEndpoint = null
         _calls.value = emptyList()
         _audio.value = CallAudio()
         _canAddCall.value = false
@@ -155,7 +188,24 @@ class CallRepositoryImpl @Inject constructor(
     }
 
     fun onAudioStateChanged(audioState: CallAudioState) {
-        _audio.value = callMapper.toCallAudio(audioState)
+        this.audioState = audioState
+        publishAudio()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun onAvailableEndpointsChanged(endpoints: List<CallEndpoint>) {
+        bluetoothEndpoints = endpoints.filter { it.endpointType == CallEndpoint.TYPE_BLUETOOTH }
+        publishAudio()
+    }
+
+    fun onEndpointChanged(endpoint: CallEndpoint) {
+        activeEndpoint = endpoint
+        publishAudio()
+    }
+
+    private fun publishAudio() {
+        val audioState = audioState ?: return
+        _audio.value = callMapper.toCallAudio(audioState, bluetoothEndpoints, activeEndpoint)
     }
 
     private fun publishCalls() {

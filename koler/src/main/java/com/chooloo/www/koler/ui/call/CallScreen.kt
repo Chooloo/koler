@@ -71,14 +71,15 @@ fun CallScreen(
         onDismiss = callViewModel::onSheetDismiss,
     ) {
         ItemList(
-            items = uiState.audio.supportedRoutes,
-            key = { it.name },
-            item = { route ->
+            items = uiState.audio.outputs,
+            key = { it.bluetoothDevice?.id ?: it.route.name },
+            item = { output ->
                 RadioListItem(
-                    title = stringResource(CallLabels.labelRes(route)),
-                    isSelected = route == uiState.audio.route,
+                    title = output.bluetoothDevice?.name
+                        ?: stringResource(CallLabels.labelRes(output.route)),
+                    isSelected = output.isActive,
                 ) {
-                    callViewModel.onAudioRouteSelected(route)
+                    callViewModel.onAudioOutputSelected(output)
                 }
             },
         )

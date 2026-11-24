@@ -25,5 +25,6 @@ interface CallRepository {
     fun selectPhoneAccount(callId: String, accountId: String)
     fun setMuted(isMuted: Boolean)
     fun setAudioRoute(route: AudioRoute)
+    fun setBluetoothDevice(deviceId: String)
     fun setCallScreenShown(isShown: Boolean)
 }

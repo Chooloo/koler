@@ -29,6 +29,7 @@ class FakeCallRepository : CallRepository {
         record("account $callId $accountId")
     override fun setMuted(isMuted: Boolean) = record("muted $isMuted")
     override fun setAudioRoute(route: AudioRoute) = record("route $route")
+    override fun setBluetoothDevice(deviceId: String) = record("bluetooth $deviceId")
     override fun setCallScreenShown(isShown: Boolean) = record("screen shown $isShown")
 
     private fun record(action: String) {

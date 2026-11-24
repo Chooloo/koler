@@ -5,12 +5,16 @@ import android.os.Build
 import android.telecom.Call as TelecomCall
 import android.telecom.Call.Details
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import androidx.annotation.RequiresApi
 import androidx.core.os.BundleCompat
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallCapability
 import com.chooloo.www.koler.domain.enum.CallState
+import com.chooloo.www.koler.domain.model.AudioOutput
+import com.chooloo.www.koler.domain.model.BluetoothAudioDevice
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.model.PhoneAccount
@@ -75,13 +79,42 @@ class CallMapper @Inject constructor(private val telecomManager: TelecomManager)
     private fun label(handle: PhoneAccountHandle): String? =
         telecomManager.getPhoneAccount(handle)?.label?.toString()?.takeIf { it.isNotBlank() }
 
-    fun toCallAudio(audioState: CallAudioState): CallAudio = CallAudio(
-        isMuted = audioState.isMuted,
-        route = AudioRoute.entries.firstOrNull { toTelecomRoute(it) == audioState.route },
-        supportedRoutes = AudioRoute.entries.filter {
-            audioState.supportedRouteMask and toTelecomRoute(it) == toTelecomRoute(it)
-        },
-    )
+    fun toCallAudio(
+        audioState: CallAudioState,
+        bluetoothEndpoints: List<CallEndpoint>,
+        activeEndpoint: CallEndpoint?,
+    ): CallAudio {
+        val activeRoute = AudioRoute.entries.firstOrNull { toTelecomRoute(it) == audioState.route }
+        return CallAudio(
+            isMuted = audioState.isMuted,
+            route = activeRoute,
+            outputs = AudioRoute.entries.filter {
+                audioState.supportedRouteMask and toTelecomRoute(it) == toTelecomRoute(it)
+            }.flatMap { route ->
+                if (
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                    route == AudioRoute.BLUETOOTH &&
+                    bluetoothEndpoints.isNotEmpty()
+                ) {
+                    bluetoothEndpoints.map {
+                        AudioOutput(
+                            route = route,
+                            isActive = route == activeRoute && it == activeEndpoint,
+                            bluetoothDevice = BluetoothAudioDevice(
+                                id = endpointId(it),
+                                name = it.endpointName.toString(),
+                            ),
+                        )
+                    }
+                } else {
+                    listOf(AudioOutput(route, isActive = route == activeRoute))
+                }
+            },
+        )
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun endpointId(endpoint: CallEndpoint): String = endpoint.identifier.toString()
 
     fun toTelecomRoute(route: AudioRoute): Int = when (route) {
         AudioRoute.EARPIECE -> CallAudioState.ROUTE_EARPIECE

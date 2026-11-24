@@ -27,4 +27,9 @@ class CallRepositoryImplTest {
     fun `audio route with no bound service does not throw`() {
         repository.setAudioRoute(AudioRoute.SPEAKER)
     }
+
+    @Test
+    fun `bluetooth device with no bound service does not throw`() {
+        repository.setBluetoothDevice("unknown")
+    }
 }
