@@ -12,22 +12,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.PeopleAlt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.components.Avatar
-import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 import com.chooloo.www.koler.domain.enum.CallsState
@@ -139,46 +132,6 @@ private fun CallerHeader(
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CallControls(
-    callsState: CallsState,
-    onAccept: () -> Unit,
-    onHangup: () -> Unit,
-    onManage: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
-    ) {
-        if (callsState.canManage) {
-            FloatingBubble(
-                icon = Icons.Rounded.PeopleAlt,
-                contentDescription = stringResource(R.string.cd_manage_call),
-                onClick = onManage,
-                size = Sizes.Button,
-            )
-        }
-        FloatingBubble(
-            icon = Icons.Rounded.CallEnd,
-            contentDescription = stringResource(R.string.cd_hangup_call),
-            onClick = onHangup,
-            size = Sizes.ButtonLarge,
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        )
-        if (callsState == CallsState.INCOMING) {
-            FloatingBubble(
-                icon = Icons.Rounded.Call,
-                contentDescription = stringResource(R.string.cd_accept_call),
-                onClick = onAccept,
-                size = Sizes.ButtonLarge,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         }
     }

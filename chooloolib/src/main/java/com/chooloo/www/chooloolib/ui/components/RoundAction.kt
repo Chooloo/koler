@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 
@@ -26,14 +25,13 @@ fun RoundAction(
     modifier: Modifier = Modifier,
     isHighlighted: Boolean = false,
     enabled: Boolean = true,
-    size: Dp = Sizes.Button,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
         modifier = modifier,
     ) {
-        val buttonModifier = Modifier.size(size)
+        val buttonModifier = Modifier.size(Sizes.Button)
         if (isHighlighted) {
             FilledIconButton(onClick = onClick, enabled = enabled, modifier = buttonModifier) {
                 Icon(icon, label)

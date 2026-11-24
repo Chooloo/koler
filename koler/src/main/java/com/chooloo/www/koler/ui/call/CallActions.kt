@@ -40,7 +40,6 @@ fun CallActions(
                             onClick = { onActionClick(action.type) },
                             isHighlighted = action.isActive,
                             enabled = action.isEnabled,
-                            size = Sizes.ButtonLarge,
                             modifier = Modifier.width(cellWidth),
                         )
                     }
