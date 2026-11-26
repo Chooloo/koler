@@ -23,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -263,6 +264,26 @@ class CallViewModelTest {
 
             assertEquals(listOf("answer c2"), callRepository.actions)
         }
+
+    @Test
+    fun `answering and declining act on the shown call after it was replaced`() = runSubscribed {
+        val shown = activeCall(id = "c1", state = CallState.INCOMING)
+        callRepository.calls.value = listOf(activeCall(id = "c2", state = CallState.INCOMING))
+
+        viewModel.onAnswerCall(shown)
+        viewModel.onHangupCall(shown)
+
+        assertEquals(listOf("answer c1", "decline c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `swipe to answer follows the setting`() = runSubscribed {
+        assertFalse(viewModel.uiState.value.isSwipeToAnswerEnabled)
+
+        preferenceRepository.setIsSwipeToAnswerEnabled(true)
+
+        assertTrue(viewModel.uiState.value.isSwipeToAnswerEnabled)
+    }
 
     @Test
     fun `dismissing the phone account picker declines the pending call`() = runSubscribed {

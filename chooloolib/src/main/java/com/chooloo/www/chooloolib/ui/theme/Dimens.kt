@@ -23,5 +23,7 @@ object Sizes {
     val KeypadHintIcon = 14.dp
     val CompactListItem = 64.dp
     val FloatingBarInset = Bar + Spacing.Medium * 2
+    val SwipeThreshold = 72.dp
+    val SwipeTravel = 96.dp
     val CallActionWidth = Button + Spacing.Large + Spacing.Medium
 }

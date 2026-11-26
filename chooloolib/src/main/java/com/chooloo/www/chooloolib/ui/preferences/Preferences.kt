@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.SwipeVertical
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
@@ -77,6 +78,13 @@ private enum class PreferenceItem(
         R.string.pref_title_dialpad_vibrate,
         isDialerOnly = true,
     ),
+    SWIPE_TO_ANSWER_ENABLED(
+        PreferenceSection.DIALER,
+        Icons.Rounded.SwipeVertical,
+        R.string.pref_title_swipe_to_answer,
+        R.string.explain_swipe_to_answer,
+        isDialerOnly = true,
+    ),
     NUMBER_HIDDEN(
         PreferenceSection.DIALER,
         Icons.Rounded.VisibilityOff,
@@ -119,6 +127,7 @@ fun Preferences(
     isGroupRecentsEnabled: Boolean,
     isDialpadTonesEnabled: Boolean,
     isDialpadVibrateEnabled: Boolean,
+    isSwipeToAnswerEnabled: Boolean,
     isNumberHidden: Boolean,
     isCallerPhotoFullScreen: Boolean,
     showDialerPreferences: Boolean,
@@ -130,6 +139,7 @@ fun Preferences(
     onIsGroupRecentsEnabled: (Boolean) -> Unit,
     onIsDialpadTonesEnabled: (Boolean) -> Unit,
     onIsDialpadVibrateEnabled: (Boolean) -> Unit,
+    onIsSwipeToAnswerEnabled: (Boolean) -> Unit,
     onIsNumberHidden: (Boolean) -> Unit,
     onIsCallerPhotoFullScreen: (Boolean) -> Unit,
     onManageBlockedClick: () -> Unit,
@@ -210,6 +220,15 @@ fun Preferences(
                         title,
                         isDialpadVibrateEnabled,
                         onIsDialpadVibrateEnabled,
+                    )
+
+                PreferenceItem.SWIPE_TO_ANSWER_ENABLED ->
+                    SwitchPreferenceListItem(
+                        icon,
+                        title,
+                        isSwipeToAnswerEnabled,
+                        onIsSwipeToAnswerEnabled,
+                        description,
                     )
 
                 PreferenceItem.NUMBER_HIDDEN ->

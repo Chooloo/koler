@@ -123,7 +123,10 @@ fun CallScreen(
                 callViewModel.onCallActionClick(type)
             }
         },
-        onAccept = callViewModel::onAccept,
+        callId = call?.id,
+        isSwipeToAnswerEnabled = uiState.isSwipeToAnswerEnabled,
+        onAccept = { call?.let(callViewModel::onAnswerCall) },
+        onDecline = { call?.let(callViewModel::onHangupCall) },
         onHangup = callViewModel::onHangup,
         onManage = callViewModel::onManage,
     )

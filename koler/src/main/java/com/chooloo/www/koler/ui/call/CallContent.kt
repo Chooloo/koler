@@ -45,7 +45,10 @@ fun CallContent(
     callsState: CallsState,
     actions: List<CallAction>,
     onActionClick: (CallActionType) -> Unit,
+    callId: String?,
+    isSwipeToAnswerEnabled: Boolean,
     onAccept: () -> Unit,
+    onDecline: () -> Unit,
     onHangup: () -> Unit,
     onManage: () -> Unit,
 ) {
@@ -76,7 +79,17 @@ fun CallContent(
                 if (callsState.hasActions) {
                     CallActions(actions = actions, onActionClick = onActionClick)
                 }
-                if (!callsState.isEnded) CallControls(callsState, onAccept, onHangup, onManage)
+                if (!callsState.isEnded) {
+                    CallControls(
+                        callsState,
+                        callId,
+                        isSwipeToAnswerEnabled,
+                        onAccept,
+                        onDecline,
+                        onHangup,
+                        onManage,
+                    )
+                }
             }
 
             val height = maxHeight

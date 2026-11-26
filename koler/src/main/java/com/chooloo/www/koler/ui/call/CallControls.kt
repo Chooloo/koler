@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.PeopleAlt
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,12 +22,19 @@ import com.chooloo.www.koler.domain.enum.CallsState
 @Composable
 fun CallControls(
     callsState: CallsState,
+    callId: String?,
+    isSwipeToAnswerEnabled: Boolean,
     onAccept: () -> Unit,
+    onDecline: () -> Unit,
     onHangup: () -> Unit,
     onManage: () -> Unit,
 ) {
     if (callsState == CallsState.INCOMING) {
-        IncomingControls(onAccept = onAccept, onDecline = onHangup)
+        if (isSwipeToAnswerEnabled) {
+            key(callId) { SwipeToAnswer(onAccept = onAccept, onDecline = onDecline) }
+        } else {
+            IncomingControls(onAccept = onAccept, onDecline = onDecline)
+        }
     } else {
         OngoingControls(
             canManage = callsState.canManage,

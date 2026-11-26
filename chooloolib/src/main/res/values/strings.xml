@@ -94,6 +94,8 @@
     <string name="pref_title_group_recents">Group recents</string>
     <string name="pref_title_dialpad_tones">Play dialpad tones</string>
     <string name="pref_title_dialpad_vibrate">Vibrate on dialpad keys</string>
+    <string name="pref_title_swipe_to_answer">Swipe to answer</string>
+    <string name="explain_swipe_to_answer">On the incoming call screen, swipe up to answer and down to decline</string>
     <string name="pref_title_hide_number">Hide my number</string>
     <string name="explain_hide_number">Adds #31# before numbers you call from Koler. Some carriers ignore it</string>
     <string name="pref_title_caller_photo_full_screen">Full-screen caller photo</string>
@@ -148,6 +150,10 @@
     <string name="cd_backspace">Backspace</string>
     <string name="cd_copy_number">Copy number</string>
     <string name="cd_split_call">Split Call</string>
+    <string name="hint_swipe_up_to_answer">Swipe up to answer</string>
+    <string name="hint_swipe_down_to_decline">Swipe down to decline</string>
+    <string name="cd_answer_or_decline_call">Answer or decline call</string>
+    <string name="cd_decline_call">Decline Call</string>
     <string name="cd_accept_call">Accept Call</string>
     <string name="cd_hangup_call">Hangup Call</string>
     <string name="cd_manage_call">Manage Call</string>

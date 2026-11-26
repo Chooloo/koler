@@ -11,6 +11,7 @@ data class Settings(
     val isGroupRecentsEnabled: Boolean = false,
     val isDialpadTonesEnabled: Boolean = true,
     val isDialpadVibrateEnabled: Boolean = true,
+    val isSwipeToAnswerEnabled: Boolean = false,
     val isNumberHidden: Boolean = false,
     val isCallerPhotoFullScreen: Boolean = false,
     val isContactFilterCustom: Boolean = false,

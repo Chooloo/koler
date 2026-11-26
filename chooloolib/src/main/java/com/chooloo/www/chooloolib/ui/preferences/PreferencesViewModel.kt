@@ -61,6 +61,10 @@ class PreferencesViewModel @Inject constructor(
         setIsDialpadVibrateEnabled(isEnabled)
     }
 
+    fun onIsSwipeToAnswerEnabled(isEnabled: Boolean) = update {
+        setIsSwipeToAnswerEnabled(isEnabled)
+    }
+
     fun onIsNumberHidden(isHidden: Boolean) = update { setIsNumberHidden(isHidden) }
 
     fun onIsCallerPhotoFullScreen(isFullScreen: Boolean) =

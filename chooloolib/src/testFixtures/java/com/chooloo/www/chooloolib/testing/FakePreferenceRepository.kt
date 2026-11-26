@@ -35,6 +35,9 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
     override suspend fun setIsDialpadVibrateEnabled(isEnabled: Boolean) =
         state.update { it.copy(isDialpadVibrateEnabled = isEnabled) }
 
+    override suspend fun setIsSwipeToAnswerEnabled(isEnabled: Boolean) =
+        state.update { it.copy(isSwipeToAnswerEnabled = isEnabled) }
+
     override suspend fun setIsNumberHidden(isHidden: Boolean) =
         state.update { it.copy(isNumberHidden = isHidden) }
 

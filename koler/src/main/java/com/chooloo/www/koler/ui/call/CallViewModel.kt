@@ -66,6 +66,7 @@ class CallViewModel @Inject constructor(
         val sheet: Sheet? = null,
         val addCallSearch: String? = null,
         val message: UserMessage? = null,
+        val isSwipeToAnswerEnabled: Boolean = false,
     )
 
     private data class LocalState(
@@ -130,6 +131,7 @@ class CallViewModel @Inject constructor(
             sheet = local.sheet,
             addCallSearch = local.addCallSearch,
             message = local.message,
+            isSwipeToAnswerEnabled = settings.isSwipeToAnswerEnabled,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
@@ -213,6 +215,8 @@ class CallViewModel @Inject constructor(
         }
         onSheetDismiss()
     }
+
+    fun onAnswerCall(call: Call) = callRepository.answer(call.id)
 
     fun onHangupCall(call: Call) = callRepository.decline(call.id)
 
