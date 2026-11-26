@@ -35,6 +35,7 @@ import com.chooloo.www.koler.domain.enum.CallsState
 @Composable
 fun CallContent(
     callerName: String,
+    number: String?,
     company: String?,
     avatarName: String?,
     status: String?,
@@ -66,6 +67,7 @@ fun CallContent(
             val header = @Composable {
                 CallerHeader(
                     callerName,
+                    number,
                     company,
                     avatarName,
                     status,
@@ -132,6 +134,7 @@ private fun ScrollingColumn(minHeight: Dp, modifier: Modifier, content: @Composa
 @Composable
 private fun CallerHeader(
     name: String,
+    number: String?,
     company: String?,
     avatarName: String?,
     status: String?,
@@ -154,6 +157,13 @@ private fun CallerHeader(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        number?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         company?.let {
             Text(
                 text = it,

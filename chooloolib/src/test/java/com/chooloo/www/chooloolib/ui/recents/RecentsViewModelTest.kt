@@ -2,6 +2,7 @@ package com.chooloo.www.chooloolib.ui.recents
 
 import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.model.Recent
+import com.chooloo.www.chooloolib.testing.FakeNumberLabelRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeSpamRepository
@@ -20,23 +21,13 @@ class RecentsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val marked = Recent(
-        id = 1,
-        number = "111",
-        dateMillis = 0,
-        type = RecentType.INCOMING,
-        isSpam = true,
-    )
-    private val unmarked = Recent(
-        id = 2,
-        number = "222",
-        dateMillis = 0,
-        type = RecentType.INCOMING,
-    )
+    private val marked = recent(1, "111").copy(isSpam = true)
+    private val unmarked = recent(2, "222")
     private val recents = FakeRecentRepository()
     private val spam = FakeSpamRepository(setOf(marked.number))
+    private val labels = FakeNumberLabelRepository(mapOf("222" to "Plumber"))
     private val viewModel by lazy {
-        RecentsViewModel(recents, spam, FakePreferenceRepository())
+        RecentsViewModel(recents, spam, labels, FakePreferenceRepository())
     }
 
     @Test
@@ -97,4 +88,31 @@ class RecentsViewModelTest {
 
         assertNull(viewModel.uiState.value.message)
     }
+
+    @Test
+    fun `saved label is trimmed to one line`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.onLabelSaved("111", " Taxi\nnight ")
+
+        assertEquals("Taxi night", labels.labels.value["111"])
+    }
+
+    @Test
+    fun `saving a blank label removes it`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.onLabelSaved("222", "  ")
+
+        assertNull(labels.labels.value["222"])
+    }
+
+    @Test
+    fun `label failure shows message`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+        labels.changeError = IOException("disk full")
+
+        viewModel.onLabelSaved("111", "Taxi")
+
+        assertEquals(UserMessage.NUMBER_LABEL_CHANGE_FAILED, viewModel.uiState.value.message)
+    }
+
+    private fun recent(id: Long, number: String) =
+        Recent(id = id, number = number, dateMillis = 0, type = RecentType.INCOMING)
 }

@@ -3,6 +3,7 @@ package com.chooloo.www.chooloolib.di
 import com.chooloo.www.chooloolib.data.repository.AudioRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.BlockedRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl
+import com.chooloo.www.chooloolib.data.repository.NumberLabelRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.PhoneRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.PreferenceRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.RecentRepositoryImpl
@@ -11,6 +12,7 @@ import com.chooloo.www.chooloolib.data.repository.TelecomRepositoryImpl
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.BlockedRepository
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
+import com.chooloo.www.chooloolib.domain.repository.NumberLabelRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
@@ -32,6 +34,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindContactRepository(impl: ContactRepositoryImpl): ContactRepository
+
+    @Binds
+    abstract fun bindNumberLabelRepository(impl: NumberLabelRepositoryImpl): NumberLabelRepository
 
     @Binds
     abstract fun bindPhoneRepository(impl: PhoneRepositoryImpl): PhoneRepository

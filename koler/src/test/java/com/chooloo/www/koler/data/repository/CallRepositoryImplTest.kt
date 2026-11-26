@@ -1,6 +1,8 @@
 package com.chooloo.www.koler.data.repository
 
 import android.telecom.TelecomManager
+import com.chooloo.www.chooloolib.domain.usecase.IdentifyCaller
+import com.chooloo.www.chooloolib.testing.FakeNumberLabelRepository
 import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.chooloolib.testing.FakeSpamRepository
 import com.chooloo.www.koler.data.mapper.CallMapper
@@ -15,7 +17,7 @@ class CallRepositoryImplTest {
                 isAccessible = true
             }.newInstance(),
         ),
-        FakePhoneRepository(),
+        IdentifyCaller(FakePhoneRepository(), FakeNumberLabelRepository()),
         FakeSpamRepository(),
         TestScope(),
     )

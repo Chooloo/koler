@@ -5,7 +5,6 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.provider.CallLog.Calls
-import android.telephony.PhoneNumberUtils
 import android.util.Log
 import androidx.core.content.contentValuesOf
 import com.chooloo.www.chooloolib.data.source.ContentQuery
@@ -14,6 +13,7 @@ import com.chooloo.www.chooloolib.di.IoDispatcher
 import com.chooloo.www.chooloolib.domain.enum.RecentPresentation
 import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.model.Recent
+import com.chooloo.www.chooloolib.domain.repository.NumberLabelRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
 import com.chooloo.www.chooloolib.domain.repository.SpamRepository
@@ -23,6 +23,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -38,6 +39,7 @@ class RecentRepositoryImpl @Inject constructor(
     private val contentSource: ContentSource,
     private val phoneRepository: PhoneRepository,
     private val spamRepository: SpamRepository,
+    private val numberLabelRepository: NumberLabelRepository,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : RecentRepository {
     override fun recents(filter: String): Flow<List<Recent>> {
@@ -53,6 +55,7 @@ class RecentRepositoryImpl @Inject constructor(
                 val lookup = lookups[recent.number] ?: return@map recent
                 recent.copy(
                     name = lookup.name ?: recent.name,
+                    label = recent.label.takeIf { lookup.name == null },
                     photoUri = lookup.photoUri,
                     numberType = lookup.type,
                     numberLabel = lookup.label,
@@ -76,7 +79,7 @@ class RecentRepositoryImpl @Inject constructor(
         )
             .map { recents ->
                 recents.filter { recent ->
-                    numbers.any { PhoneNumberUtils.compare(context, it, recent.number) }
+                    numbers.any { phoneRepository.isSame(it, recent.number) }
                 }
             }
             .flowOn(ioDispatcher)
@@ -151,8 +154,21 @@ class RecentRepositoryImpl @Inject constructor(
                 },
             )
         }.flatMapLatest { recents ->
-            spamRepository.spamOf(recents.mapTo(mutableSetOf()) { it.number }).map { spam ->
-                recents.map { it.copy(isSpam = it.number in spam) }
+            val numbers = recents.mapTo(mutableSetOf()) { it.number }
+            combine(
+                spamRepository.spamOf(numbers),
+                numberLabelRepository.labelsOf(numbers),
+            ) { spam, labels ->
+                recents.map { recent ->
+                    val label = labels[recent.number]?.takeIf {
+                        recent.name == null && recent.presentation == RecentPresentation.ALLOWED
+                    }
+                    recent.copy(
+                        isSpam = recent.number in spam,
+                        name = recent.name ?: label,
+                        label = label,
+                    )
+                }
             }
         }
 

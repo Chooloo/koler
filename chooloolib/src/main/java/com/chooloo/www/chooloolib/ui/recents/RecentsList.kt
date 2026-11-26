@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.enum.RecentPresentation
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.RecentGroup
 import com.chooloo.www.chooloolib.ui.common.LoadingState
@@ -23,6 +24,7 @@ fun RecentsList(
     onItemClick: (item: RecentGroup) -> Unit,
     onCopyClick: (String) -> Unit,
     onSpamClick: (Recent) -> Unit,
+    onLabelClick: (Recent) -> Unit,
     onDeleteClick: (RecentGroup) -> Unit,
     loadingState: LoadingState,
 ) {
@@ -54,6 +56,8 @@ fun RecentsList(
             val latest = group.latest
             val spamLabel =
                 if (latest.isSpam) R.string.action_unmark_spam else R.string.action_mark_spam
+            val labelAction =
+                if (latest.label == null) R.string.action_add_label else R.string.action_edit_label
             RecentListItem(
                 group = group,
                 onClick = { onItemClick(group) },
@@ -62,6 +66,14 @@ fun RecentsList(
                     if (number.isNotEmpty()) {
                         add(ListMenuItem(R.string.action_copy_number) { onCopyClick(number) })
                         add(ListMenuItem(spamLabel) { onSpamClick(latest) })
+                    }
+                    val canBeLabelled = latest.label != null || (
+                        latest.name == null &&
+                            number.isNotEmpty() &&
+                            latest.presentation == RecentPresentation.ALLOWED
+                        )
+                    if (canBeLabelled) {
+                        add(ListMenuItem(labelAction) { onLabelClick(latest) })
                     }
                     add(ListMenuItem(R.string.action_delete) { onDeleteClick(group) })
                 },

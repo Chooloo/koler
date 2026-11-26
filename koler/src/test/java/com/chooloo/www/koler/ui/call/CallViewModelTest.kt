@@ -1,5 +1,6 @@
 package com.chooloo.www.koler.ui.call
 
+import com.chooloo.www.chooloolib.domain.model.CallerIdentity
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
@@ -56,11 +57,14 @@ class CallViewModelTest {
     )
 
     private fun photoCall(state: CallState = CallState.INCOMING) = activeCall(state = state).copy(
-        caller = PhoneLookup(
-            contactId = 1,
+        caller = CallerIdentity(
             name = "Ann",
-            photoUri = "photo",
-            largePhotoUri = "large",
+            contact = PhoneLookup(
+                contactId = 1,
+                name = "Ann",
+                photoUri = "photo",
+                largePhotoUri = "large",
+            ),
         ),
     )
 
@@ -410,7 +414,12 @@ class CallViewModelTest {
     fun `no full-screen photo for a thumbnail-only contact`() = runSubscribed {
         preferenceRepository.setIsCallerPhotoFullScreen(true)
         callRepository.calls.value = listOf(
-            photoCall().copy(caller = PhoneLookup(contactId = 1, name = "Ann", photoUri = "photo")),
+            photoCall().copy(
+                caller = CallerIdentity(
+                    name = "Ann",
+                    contact = PhoneLookup(contactId = 1, name = "Ann", photoUri = "photo"),
+                ),
+            ),
         )
 
         assertNull(viewModel.uiState.value.fullScreenPhotoUri)

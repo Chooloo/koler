@@ -11,6 +11,7 @@ data class Recent(
     val isSpam: Boolean = false,
     val durationSeconds: Long = 0,
     val name: String? = null,
+    val label: String? = null,
     val photoUri: String? = null,
     val numberType: Int? = null,
     val numberLabel: String? = null,

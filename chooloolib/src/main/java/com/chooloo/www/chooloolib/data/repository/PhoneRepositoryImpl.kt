@@ -28,6 +28,13 @@ class PhoneRepositoryImpl @Inject constructor(
     private val contentSource: ContentSource,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : PhoneRepository {
+    override fun isSame(first: String, second: String): Boolean = first == second ||
+        (
+            first.any(Char::isDigit) &&
+                second.any(Char::isDigit) &&
+                PhoneNumberUtils.compare(context, first, second)
+            )
+
     override suspend fun lookup(number: String): PhoneLookup? = withContext(ioDispatcher) {
         if (number.isBlank() || context.checkSelfPermission(READ_CONTACTS) != PERMISSION_GRANTED) {
             return@withContext null
@@ -97,7 +104,7 @@ class PhoneRepositoryImpl @Inject constructor(
                     PhoneNumberUtils.toCallerIDMinMatch(number)
                         .takeIf { it.isNotEmpty() }
                         ?.let { phonesByMinMatch[it] }
-                        ?.filter { (phone, _) -> PhoneNumberUtils.compare(context, phone, number) }
+                        ?.filter { (phone, _) -> isSame(phone, number) }
                         ?.minByOrNull { (phone, _) ->
                             abs(
                                 PhoneNumberUtils.normalizeNumber(phone).length -

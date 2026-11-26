@@ -10,7 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.chooloo.www.chooloolib.R as LibR
 import com.chooloo.www.chooloolib.di.IoDispatcher
-import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
+import com.chooloo.www.chooloolib.domain.usecase.IdentifyCaller
 import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.koler.AppConstants
 import com.chooloo.www.koler.R
@@ -20,6 +20,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -27,7 +28,7 @@ import kotlinx.coroutines.withContext
 @Singleton
 class MissedCallNotification @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val phoneRepository: PhoneRepository,
+    private val identifyCaller: IdentifyCaller,
     private val notificationManager: NotificationManagerCompat,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
@@ -71,7 +72,7 @@ class MissedCallNotification @Inject constructor(
     }
 
     private suspend fun callerName(number: String?): String = number?.takeIf { it.isNotBlank() }
-        ?.let { phoneRepository.lookup(it)?.name ?: it.forceLtr() }
+        ?.let { identifyCaller(it).first().name ?: it.forceLtr() }
         ?: context.getString(LibR.string.caller_unknown)
 
     private fun openRecentsIntent() = PendingIntent.getActivity(

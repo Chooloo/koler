@@ -124,6 +124,7 @@ class CallViewModel @Inject constructor(
                         !it.isConference
                 }
                 ?.caller
+                ?.contact
                 ?.largePhotoUri,
             audio = audio,
             actions = actions(state, call, audio, canAddCall, canSwap),

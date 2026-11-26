@@ -37,6 +37,7 @@ fun RecentsScreen(
         val externalActions = rememberExternalActions()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
         var deleteIds by rememberSaveable { mutableStateOf<LongArray?>(null) }
+        var labelNumber by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(key1 = filter) {
             viewModel.onFilterChanged(filter)
         }
@@ -49,9 +50,18 @@ fun RecentsScreen(
             onItemClick = onItemClick,
             onCopyClick = externalActions::copyToClipboard,
             onSpamClick = viewModel::onSpamToggled,
+            onLabelClick = { labelNumber = it.number },
             onDeleteClick = { deleteIds = it.recents.map(Recent::id).toLongArray() },
             loadingState = uiState.loadingState,
         )
+        labelNumber?.let { number ->
+            NumberLabelDialog(
+                number = number,
+                initialLabel = uiState.items.find { it.number == number }?.label.orEmpty(),
+                onSave = { viewModel.onLabelSaved(number, it) },
+                onDismiss = { labelNumber = null },
+            )
+        }
         deleteIds?.let { ids ->
             ConfirmDialog(
                 title = pluralStringResource(

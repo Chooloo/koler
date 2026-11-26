@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Recent
+import com.chooloo.www.chooloolib.domain.repository.NumberLabelRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
 import com.chooloo.www.chooloolib.domain.repository.SpamRepository
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 class RecentsViewModel @Inject constructor(
     private val recentRepository: RecentRepository,
     private val spamRepository: SpamRepository,
+    private val numberLabelRepository: NumberLabelRepository,
     preferenceRepository: PreferenceRepository,
 ) : ViewModel() {
     data class UiState(
@@ -82,6 +84,22 @@ class RecentsViewModel @Inject constructor(
         }
     }
 
+    fun onLabelSaved(number: String, label: String) {
+        val singleLineLabel = label.lines().joinToString(" ").trim()
+        viewModelScope.launch {
+            try {
+                if (singleLineLabel.isEmpty()) {
+                    numberLabelRepository.removeLabel(number)
+                } else {
+                    numberLabelRepository.setLabel(number, singleLineLabel)
+                }
+            } catch (error: IOException) {
+                Log.e(TAG, "Failed changing number label", error)
+                message.value = UserMessage.NUMBER_LABEL_CHANGE_FAILED
+            }
+        }
+    }
+
     fun onMessageShown() {
         message.value = null
     }
@@ -91,7 +109,8 @@ class RecentsViewModel @Inject constructor(
         message.value = UserMessage.DELETE_RECENTS_FAILED
     }
 
-    private companion object {
-        const val TAG = "RecentsViewModel"
+    companion object {
+        const val MAX_LABEL_LENGTH = 40
+        private const val TAG = "RecentsViewModel"
     }
 }

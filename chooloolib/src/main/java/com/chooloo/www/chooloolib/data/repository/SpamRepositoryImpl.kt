@@ -1,14 +1,12 @@
 package com.chooloo.www.chooloolib.data.repository
 
-import android.content.Context
-import android.telephony.PhoneNumberUtils
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.chooloo.www.chooloolib.di.IoDispatcher
+import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.SpamRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -19,15 +17,15 @@ import kotlinx.coroutines.flow.map
 
 @Singleton
 class SpamRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val dataStore: DataStore<Preferences>,
+    private val phoneRepository: PhoneRepository,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SpamRepository {
     override fun spamOf(numbers: Set<String>): Flow<Set<String>> = dataStore.data
         .map { preferences ->
             val stored = preferences[SPAM_NUMBERS].orEmpty()
             numbers.filter { number ->
-                number.isNotEmpty() && stored.any { PhoneNumberUtils.compare(context, it, number) }
+                number.isNotEmpty() && stored.any { phoneRepository.isSame(it, number) }
             }.toSet()
         }
         .distinctUntilChanged()
@@ -37,7 +35,7 @@ class SpamRepositoryImpl @Inject constructor(
         require(number.isNotEmpty()) { "Cannot mark an empty number as spam" }
         dataStore.edit { preferences ->
             val stored = preferences[SPAM_NUMBERS].orEmpty()
-            if (stored.none { PhoneNumberUtils.compare(context, it, number) }) {
+            if (stored.none { phoneRepository.isSame(it, number) }) {
                 preferences[SPAM_NUMBERS] = stored + number
             }
         }
@@ -46,7 +44,7 @@ class SpamRepositoryImpl @Inject constructor(
     override suspend fun unmark(number: String) {
         dataStore.edit { preferences ->
             preferences[SPAM_NUMBERS] = preferences[SPAM_NUMBERS].orEmpty()
-                .filterNot { PhoneNumberUtils.compare(context, it, number) }
+                .filterNot { phoneRepository.isSame(it, number) }
                 .toSet()
         }
     }

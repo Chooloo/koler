@@ -226,4 +226,9 @@
     <string name="permission_rationale_phone">Allow phone access to place calls.</string>
     <string name="action_grant_access">Grant access</string>
     <string name="action_open_settings">Open settings</string>
+    <string name="action_add_label">Add label</string>
+    <string name="action_edit_label">Edit label</string>
+    <string name="action_save">Save</string>
+    <string name="number_label">Label</string>
+    <string name="error_number_label_change_failed">Couldn\'t change the label</string>
 </resources>

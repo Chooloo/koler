@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.chooloolib.ui.components.BottomSheet
 import com.chooloo.www.chooloolib.ui.components.DialpadNumber
 import com.chooloo.www.chooloolib.ui.components.Keypad
@@ -104,14 +105,17 @@ fun CallScreen(
     CallContent(
         callerName = call?.let { CallLabels.title(it, context) }
             ?: stringResource(R.string.caller_unknown),
-        company = call?.caller?.company?.takeUnless { call?.isConference == true },
+        number = call?.number
+            ?.takeIf { call.caller?.label != null && !call.isConference }
+            ?.forceLtr(),
+        company = call?.caller?.contact?.company?.takeUnless { call.isConference },
         status = callStatus(
             uiState.elapsedSeconds,
             call?.state?.let { stringResource(CallLabels.labelRes(it)) },
         ),
         phoneAccountLabel = call?.phoneAccount?.label,
         avatarName = call?.caller?.name?.takeUnless { call.isConference },
-        callerPhotoUri = call?.caller?.photoUri,
+        callerPhotoUri = call?.caller?.contact?.photoUri,
         isSpam = call?.isSpam == true,
         fullScreenPhotoUri = uiState.fullScreenPhotoUri,
         callsState = uiState.callsState,
