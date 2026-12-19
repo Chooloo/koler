@@ -11,6 +11,7 @@ interface PreferenceRepository {
 
     suspend fun setDefaultPage(page: Page)
     suspend fun setThemeMode(themeMode: ThemeMode)
+    suspend fun setIsPureBlackEnabled(isEnabled: Boolean)
     suspend fun setContactOrder(contactOrder: ContactOrder)
     suspend fun setIsGroupRecentsEnabled(isEnabled: Boolean)
     suspend fun setIsDialpadTonesEnabled(isEnabled: Boolean)

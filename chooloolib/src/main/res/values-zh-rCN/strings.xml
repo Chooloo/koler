@@ -35,6 +35,8 @@
     <!--region Preference Titles & Descriptions-->
     <string name="pref_title_rate">速度</string>
     <string name="pref_title_theme_mode">主题模式</string>
+    <string name="pref_title_pure_black">纯黑</string>
+    <string name="explain_pure_black">仅在深色模式下</string>
     <string name="pref_title_default_page">默认页面</string>
     <string name="pref_title_dialpad_tones">拨号盘触摸音效</string>
     <string name="pref_title_dialpad_vibrate">点击拨号盘时振动</string>

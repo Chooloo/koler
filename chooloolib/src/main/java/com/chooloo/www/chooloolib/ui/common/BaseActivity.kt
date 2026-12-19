@@ -28,7 +28,13 @@ abstract class BaseActivity : ComponentActivity() {
             val settings by preferenceRepository.settings.collectAsStateWithLifecycle(
                 initialValue = null,
             )
-            settings?.let { ChoolooTheme(themeMode = it.themeMode, content = content) }
+            settings?.let {
+                ChoolooTheme(
+                    themeMode = it.themeMode,
+                    pureBlack = it.isPureBlackEnabled,
+                    content = content,
+                )
+            }
         }
     }
 }

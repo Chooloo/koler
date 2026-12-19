@@ -54,6 +54,8 @@
     <string name="pref_title_email">Напишите нам Email</string>
     <string name="pref_title_report_bugs">Сообщить об ошибке</string>
     <string name="pref_title_theme_mode">Тема</string>
+    <string name="pref_title_pure_black">Чисто чёрный</string>
+    <string name="explain_pure_black">Только в тёмной теме</string>
     <string name="pref_title_default_page">Главная страница</string>
     <string name="pref_title_group_recents">Группировать похожие недавние</string>
     <string name="pref_title_dialpad_tones">Звук при наборе номера</string>

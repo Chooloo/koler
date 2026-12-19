@@ -131,6 +131,8 @@
     <string name="pref_title_group_recents">Grupigi lastajn</string>
     <string name="pref_title_manage_blocked">Blokitaj numeroj</string>
     <string name="pref_title_theme_mode">Etoso</string>
+    <string name="pref_title_pure_black">Pura nigro</string>
+    <string name="explain_pure_black">Nur en malhela reĝimo</string>
     <string name="recent_calls">Historio</string>
     <string name="settings">Agordoj</string>
     <string name="show_all">Montri ĉion</string>

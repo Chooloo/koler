@@ -45,6 +45,8 @@
     <string name="pref_title_email">Envie um e-mail</string>
     <string name="pref_title_report_bugs">Relatar falhas</string>
     <string name="pref_title_theme_mode">Tipo de tema</string>
+    <string name="pref_title_pure_black">Preto puro</string>
+    <string name="explain_pure_black">Apenas no modo escuro</string>
     <string name="pref_title_default_page">Página padrão</string>
     <string name="pref_title_dialpad_vibrate">Vibrar ao tocar no discador</string>
     <string name="pref_title_manage_blocked">Gerenciar números bloqueados</string>

@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.AccountBox
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Favorite
@@ -44,6 +45,12 @@ private enum class PreferenceItem(
     val isDialerOnly: Boolean = false,
 ) {
     THEME_MODE(PreferenceSection.APPEARANCE, Icons.Rounded.Palette, R.string.pref_title_theme_mode),
+    PURE_BLACK_ENABLED(
+        PreferenceSection.APPEARANCE,
+        Icons.Rounded.DarkMode,
+        R.string.pref_title_pure_black,
+        R.string.explain_pure_black,
+    ),
     CONTACT_ORDER(
         PreferenceSection.APPEARANCE,
         Icons.Rounded.SortByAlpha,
@@ -121,6 +128,7 @@ private enum class PreferenceItem(
 fun Preferences(
     defaultPage: Page,
     themeMode: ThemeMode,
+    isPureBlackEnabled: Boolean,
     contactOrder: ContactOrder,
     isContactFilterCustom: Boolean,
     contactAccounts: List<ContactAccount>,
@@ -133,6 +141,7 @@ fun Preferences(
     showDialerPreferences: Boolean,
     onDefaultPage: (Page) -> Unit,
     onThemeMode: (ThemeMode) -> Unit,
+    onIsPureBlackEnabled: (Boolean) -> Unit,
     onContactOrder: (ContactOrder) -> Unit,
     onIsContactFilterCustom: (Boolean) -> Unit,
     onIsContactAccountVisible: (ContactAccount, Boolean) -> Unit,
@@ -170,6 +179,15 @@ fun Preferences(
                     label = { stringResource(Labels.titleRes(it)) },
                     onValueSelected = onThemeMode,
                 )
+
+                PreferenceItem.PURE_BLACK_ENABLED ->
+                    SwitchPreferenceListItem(
+                        icon,
+                        title,
+                        isPureBlackEnabled,
+                        onIsPureBlackEnabled,
+                        description,
+                    )
 
                 PreferenceItem.CONTACT_ORDER -> ChoicePreferenceListItem(
                     icon = icon,

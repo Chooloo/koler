@@ -45,6 +45,8 @@
     <string name="pref_title_email">Inviaci un\'email</string>
     <string name="pref_title_report_bugs">Segnala Bug</string>
     <string name="pref_title_theme_mode">Modalità Tema</string>
+    <string name="pref_title_pure_black">Nero puro</string>
+    <string name="explain_pure_black">Solo in modalità scura</string>
     <string name="pref_title_default_page">Pagina Predefinita</string>
     <string name="pref_title_dialpad_tones">Toni del tastierino al clic</string>
     <string name="pref_title_dialpad_vibrate">Vibra al clic sul tastierino</string>

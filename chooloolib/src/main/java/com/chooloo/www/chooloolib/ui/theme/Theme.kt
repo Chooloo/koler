@@ -19,20 +19,25 @@ import androidx.core.view.WindowCompat
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 
 @Composable
-fun ChoolooTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+fun ChoolooTheme(themeMode: ThemeMode, pureBlack: Boolean, content: @Composable () -> Unit) {
     val isDark = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
     val context = LocalContext.current
-    val colorScheme = when {
+    val baseScheme = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
         isDark -> darkColorScheme()
 
         else -> lightColorScheme()
+    }
+    val colorScheme = if (isDark && pureBlack) {
+        baseScheme.copy(background = Colors.PureBlack, surface = Colors.PureBlack)
+    } else {
+        baseScheme
     }
 
     val view = LocalView.current

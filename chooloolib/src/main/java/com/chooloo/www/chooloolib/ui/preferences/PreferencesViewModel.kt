@@ -51,6 +51,8 @@ class PreferencesViewModel @Inject constructor(
 
     fun onThemeMode(themeMode: ThemeMode) = update { setThemeMode(themeMode) }
 
+    fun onIsPureBlackEnabled(isEnabled: Boolean) = update { setIsPureBlackEnabled(isEnabled) }
+
     fun onContactOrder(contactOrder: ContactOrder) = update { setContactOrder(contactOrder) }
 
     fun onIsGroupRecentsEnabled(isEnabled: Boolean) = update { setIsGroupRecentsEnabled(isEnabled) }

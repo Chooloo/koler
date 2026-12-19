@@ -20,6 +20,10 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
         it.copy(themeMode = themeMode)
     }
 
+    override suspend fun setIsPureBlackEnabled(isEnabled: Boolean) = state.update {
+        it.copy(isPureBlackEnabled = isEnabled)
+    }
+
     override suspend fun setContactOrder(contactOrder: ContactOrder) = state.update {
         it.copy(contactOrder = contactOrder)
     }

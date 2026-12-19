@@ -7,6 +7,7 @@ import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 data class Settings(
     val defaultPage: Page = Page.CONTACTS,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val isPureBlackEnabled: Boolean = false,
     val contactOrder: ContactOrder = ContactOrder.FIRST_NAME,
     val isGroupRecentsEnabled: Boolean = false,
     val isDialpadTonesEnabled: Boolean = true,

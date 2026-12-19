@@ -26,6 +26,7 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
                 defaultPage = enumOf(preferences, DEFAULT_PAGE, PAGE_KEYS) ?: defaults.defaultPage,
                 themeMode =
                     enumOf(preferences, THEME_MODE, THEME_MODE_KEYS) ?: defaults.themeMode,
+                isPureBlackEnabled = preferences[PURE_BLACK] ?: defaults.isPureBlackEnabled,
                 contactOrder = enumOf(preferences, CONTACT_ORDER, CONTACT_ORDER_KEYS)
                     ?: defaults.contactOrder,
                 isGroupRecentsEnabled =
@@ -49,6 +50,8 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
 
     override suspend fun setThemeMode(themeMode: ThemeMode) =
         set(THEME_MODE, THEME_MODE_KEYS.getValue(themeMode))
+
+    override suspend fun setIsPureBlackEnabled(isEnabled: Boolean) = set(PURE_BLACK, isEnabled)
 
     override suspend fun setContactOrder(contactOrder: ContactOrder) =
         set(CONTACT_ORDER, CONTACT_ORDER_KEYS.getValue(contactOrder))
@@ -85,6 +88,7 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
 
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val PURE_BLACK = booleanPreferencesKey("pure_black")
         val DEFAULT_PAGE = stringPreferencesKey("default_page")
         val CONTACT_ORDER = stringPreferencesKey("contact_order")
         val GROUP_RECENTS = booleanPreferencesKey("group_recents")

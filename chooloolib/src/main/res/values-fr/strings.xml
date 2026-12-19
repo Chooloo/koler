@@ -49,6 +49,8 @@
     <string name="pref_title_email">Nous envoyer un e-mail</string>
     <string name="pref_title_report_bugs">Signaler un bug</string>
     <string name="pref_title_theme_mode">Thème de l\'application</string>
+    <string name="pref_title_pure_black">Noir pur</string>
+    <string name="explain_pure_black">Uniquement en mode sombre</string>
     <string name="pref_title_default_page">Page par défaut</string>
     <string name="pref_title_dialpad_vibrate">Vibrer à l\'appui sur le clavier</string>
     <string name="pref_title_manage_blocked">Gérer les numéros bloqués</string>

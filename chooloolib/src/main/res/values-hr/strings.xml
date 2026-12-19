@@ -134,6 +134,8 @@
     <string name="pref_title_group_recents">Grupiraj nedavne</string>
     <string name="pref_title_manage_blocked">Blokirani brojevi</string>
     <string name="pref_title_theme_mode">Tema</string>
+    <string name="pref_title_pure_black">Čista crna</string>
+    <string name="explain_pure_black">Samo u tamnom načinu</string>
     <string name="recent_calls">Povijest</string>
     <string name="settings">Postavke</string>
     <string name="show_all">Prikaži sve</string>

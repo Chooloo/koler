@@ -46,6 +46,7 @@ fun PreferencesScreen(
         Preferences(
             defaultPage = settings.defaultPage,
             themeMode = settings.themeMode,
+            isPureBlackEnabled = settings.isPureBlackEnabled,
             contactOrder = settings.contactOrder,
             isContactFilterCustom = settings.isContactFilterCustom,
             contactAccounts = contactAccounts,
@@ -58,6 +59,7 @@ fun PreferencesScreen(
             showDialerPreferences = showDialerPreferences,
             onDefaultPage = viewModel::onDefaultPage,
             onThemeMode = viewModel::onThemeMode,
+            onIsPureBlackEnabled = viewModel::onIsPureBlackEnabled,
             onContactOrder = viewModel::onContactOrder,
             onIsContactFilterCustom = viewModel::onIsContactFilterCustom,
             onIsContactAccountVisible = viewModel::onIsContactAccountVisible,
