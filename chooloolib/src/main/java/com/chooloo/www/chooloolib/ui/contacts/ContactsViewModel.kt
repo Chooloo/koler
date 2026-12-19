@@ -4,10 +4,13 @@ import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.ListUiState
 import com.chooloo.www.chooloolib.ui.common.LoadingState
 import com.chooloo.www.chooloolib.ui.common.UserMessage
@@ -32,10 +35,13 @@ import kotlinx.coroutines.launch
 class ContactsViewModel @Inject constructor(
     private val contactRepository: ContactRepository,
     preferenceRepository: PreferenceRepository,
+    private val callNumber: CallNumber,
 ) : ViewModel() {
     data class UiState(
         val items: List<Contact> = emptyList(),
         val loadingState: LoadingState = LoadingState.LOADING,
+        val swipeEndAction: SwipeAction = SwipeAction.NOT_SET,
+        val swipeStartAction: SwipeAction = SwipeAction.NOT_SET,
         val message: UserMessage? = null,
     )
 
@@ -52,11 +58,14 @@ class ContactsViewModel @Inject constructor(
         combine(filter, order, isCustom, contactRepository::contacts)
             .flatMapLatest { ListUiState.from(it, TAG) }
             .onEach { list -> retainSelected(list.items) },
+        preferenceRepository.settings,
         message,
-    ) { list, message ->
+    ) { list, settings, message ->
         UiState(
             items = list.items,
             loadingState = list.loadingState,
+            swipeEndAction = settings.swipeEndAction,
+            swipeStartAction = settings.swipeStartAction,
             message = message,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
@@ -94,6 +103,24 @@ class ContactsViewModel @Inject constructor(
         }
     }
 
+    fun onCall(number: String) {
+        viewModelScope.launch {
+            try {
+                callNumber(number)
+            } catch (error: SecurityException) {
+                onCallFailed(error)
+            } catch (error: IllegalArgumentException) {
+                onCallFailed(error)
+            } catch (error: TelephonyUnavailableException) {
+                onCallFailed(error)
+            }
+        }
+    }
+
+    fun onSwipeActionNotSet() {
+        message.value = UserMessage.SWIPE_ACTION_NOT_SET
+    }
+
     fun onMessageShown() {
         message.value = null
     }
@@ -105,6 +132,11 @@ class ContactsViewModel @Inject constructor(
     private fun onDeleteFailed(error: Exception) {
         Log.e(TAG, "Failed deleting contacts", error)
         message.value = UserMessage.CONTACT_DELETION_FAILED
+    }
+
+    private fun onCallFailed(error: Exception) {
+        Log.e(TAG, "Failed calling from contacts", error)
+        message.value = UserMessage.CALL_FAILED
     }
 
     private companion object {

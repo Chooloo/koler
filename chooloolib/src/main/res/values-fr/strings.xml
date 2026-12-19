@@ -155,4 +155,9 @@
         <item quantity="many">%d appels manqués</item>
         <item quantity="other">%d appels manqués</item>
     </plurals>
+    <string name="pref_title_swipe_end_action">Balayer vers la fin</string>
+    <string name="pref_title_swipe_start_action">Balayer vers le début</string>
+    <string name="swipe_action_not_set">Non défini</string>
+    <string name="swipe_action_off">Désactivé</string>
+    <string name="explain_set_swipe_actions">Définissez les actions de balayage dans les paramètres</string>
 </resources>

@@ -2,6 +2,7 @@ package com.chooloo.www.chooloolib.domain.repository
 
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.Settings
 import kotlinx.coroutines.flow.Flow
@@ -20,4 +21,6 @@ interface PreferenceRepository {
     suspend fun setIsNumberHidden(isHidden: Boolean)
     suspend fun setIsCallerPhotoFullScreen(isFullScreen: Boolean)
     suspend fun setIsContactFilterCustom(isCustom: Boolean)
+    suspend fun setSwipeEndAction(action: SwipeAction)
+    suspend fun setSwipeStartAction(action: SwipeAction)
 }

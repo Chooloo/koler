@@ -145,4 +145,9 @@
         <item quantity="one">%d maltrafita voko</item>
         <item quantity="other">%d maltrafitaj vokoj</item>
     </plurals>
+    <string name="pref_title_swipe_end_action">Ŝovi al la fino</string>
+    <string name="pref_title_swipe_start_action">Ŝovi al la komenco</string>
+    <string name="swipe_action_not_set">Ne agordita</string>
+    <string name="swipe_action_off">Malŝaltita</string>
+    <string name="explain_set_swipe_actions">Agordu ŝovajn agojn en Agordoj</string>
 </resources>

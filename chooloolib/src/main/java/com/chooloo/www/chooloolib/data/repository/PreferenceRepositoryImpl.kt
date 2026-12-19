@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
@@ -42,6 +43,10 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
                     preferences[CALLER_PHOTO_FULL_SCREEN] ?: defaults.isCallerPhotoFullScreen,
                 isContactFilterCustom =
                     preferences[CONTACT_FILTER_CUSTOM] ?: defaults.isContactFilterCustom,
+                swipeEndAction = enumOf(preferences, SWIPE_END_ACTION, SWIPE_ACTION_KEYS)
+                    ?: defaults.swipeEndAction,
+                swipeStartAction = enumOf(preferences, SWIPE_START_ACTION, SWIPE_ACTION_KEYS)
+                    ?: defaults.swipeStartAction,
             )
         }
         .distinctUntilChanged()
@@ -76,6 +81,12 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
     override suspend fun setIsContactFilterCustom(isCustom: Boolean) =
         set(CONTACT_FILTER_CUSTOM, isCustom)
 
+    override suspend fun setSwipeEndAction(action: SwipeAction) =
+        set(SWIPE_END_ACTION, SWIPE_ACTION_KEYS.getValue(action))
+
+    override suspend fun setSwipeStartAction(action: SwipeAction) =
+        set(SWIPE_START_ACTION, SWIPE_ACTION_KEYS.getValue(action))
+
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         dataStore.edit { it[key] = value }
     }
@@ -98,6 +109,8 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
         val NUMBER_HIDDEN = booleanPreferencesKey("number_hidden")
         val CALLER_PHOTO_FULL_SCREEN = booleanPreferencesKey("caller_photo_full_screen")
         val CONTACT_FILTER_CUSTOM = booleanPreferencesKey("contact_filter_custom")
+        val SWIPE_END_ACTION = stringPreferencesKey("swipe_end_action")
+        val SWIPE_START_ACTION = stringPreferencesKey("swipe_start_action")
 
         val PAGE_KEYS = mapOf(
             Page.DIALER to "dialer",
@@ -112,6 +125,11 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
         val CONTACT_ORDER_KEYS = mapOf(
             ContactOrder.FIRST_NAME to "first_name",
             ContactOrder.LAST_NAME to "last_name",
+        )
+        val SWIPE_ACTION_KEYS = mapOf(
+            SwipeAction.OFF to "off",
+            SwipeAction.CALL to "call",
+            SwipeAction.MESSAGE to "message",
         )
     }
 }

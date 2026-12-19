@@ -6,6 +6,7 @@ import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.enum.RecentPresentation
 import com.chooloo.www.chooloolib.domain.enum.RecentType
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 
 object Labels {
@@ -27,6 +28,14 @@ object Labels {
         Page.DIALER -> R.string.dialer
         Page.CONTACTS -> R.string.contacts
         Page.RECENTS -> R.string.recents
+    }
+
+    @StringRes
+    fun titleRes(swipeAction: SwipeAction): Int = when (swipeAction) {
+        SwipeAction.NOT_SET -> R.string.swipe_action_not_set
+        SwipeAction.OFF -> R.string.swipe_action_off
+        SwipeAction.CALL -> R.string.action_call
+        SwipeAction.MESSAGE -> R.string.action_message
     }
 
     @StringRes

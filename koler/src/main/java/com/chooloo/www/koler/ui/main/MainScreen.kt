@@ -108,6 +108,7 @@ fun MainScreen(
             Tab.CONTACTS -> ContactsScreen(
                 filter = uiState.searchText,
                 isSelectable = true,
+                isSwipeable = true,
                 contentPadding = listPadding,
                 onItemClick = { viewModel.onCallerSelected(CallerTarget.ContactTarget(it.id)) },
                 viewModel = contactsViewModel,

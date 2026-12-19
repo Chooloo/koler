@@ -98,6 +98,11 @@
     <string name="pref_title_dialpad_vibrate">Vibrate on dialpad keys</string>
     <string name="pref_title_swipe_to_answer">Swipe to answer</string>
     <string name="explain_swipe_to_answer">On the incoming call screen, swipe up to answer and down to decline</string>
+    <string name="pref_title_swipe_end_action">Swipe toward end</string>
+    <string name="pref_title_swipe_start_action">Swipe toward start</string>
+    <string name="swipe_action_not_set">Not set</string>
+    <string name="swipe_action_off">Off</string>
+    <string name="explain_set_swipe_actions">Set swipe actions in Settings</string>
     <string name="pref_title_hide_number">Hide my number</string>
     <string name="explain_hide_number">Adds #31# before numbers you call from Koler. Some carriers ignore it</string>
     <string name="pref_title_caller_photo_full_screen">Full-screen caller photo</string>

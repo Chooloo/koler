@@ -1,9 +1,12 @@
 package com.chooloo.www.chooloolib.ui.contacts
 
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeContactRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
+import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import kotlinx.coroutines.flow.launchIn
@@ -20,7 +23,11 @@ class ContactsViewModelTest {
     private val dana = Contact(id = 7, name = "Dana")
     private val noa = Contact(id = 3, name = "Noa")
     private val contacts = FakeContactRepository(listOf(dana, noa))
-    private val viewModel by lazy { ContactsViewModel(contacts, FakePreferenceRepository()) }
+    private val preferences = FakePreferenceRepository()
+    private val telecom = FakeTelecomRepository()
+    private val viewModel by lazy {
+        ContactsViewModel(contacts, preferences, CallNumber(telecom, preferences))
+    }
 
     @Test
     fun `second toggle deselects a contact`() = runTest(mainDispatcherRule.dispatcher) {
@@ -101,5 +108,46 @@ class ContactsViewModelTest {
 
         assertEquals(UserMessage.CONTACT_DELETION_FAILED, viewModel.uiState.value.message)
         assertEquals(setOf(dana.id), viewModel.selectedIds.value)
+    }
+
+    @Test
+    fun `swipe call calls the number`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+
+        viewModel.onCall("0501234567")
+
+        assertEquals(listOf("0501234567"), telecom.calledNumbers)
+        assertNull(viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `failed swipe call shows call failed`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+        telecom.callError = SecurityException("no CALL_PHONE")
+
+        viewModel.onCall("0501234567")
+
+        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `swipe with no action set shows the settings hint`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            viewModel.uiState.launchIn(backgroundScope)
+
+            viewModel.onSwipeActionNotSet()
+
+            assertEquals(UserMessage.SWIPE_ACTION_NOT_SET, viewModel.uiState.value.message)
+        }
+
+    @Test
+    fun `swipe actions follow the settings`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+
+        preferences.setSwipeEndAction(SwipeAction.CALL)
+        preferences.setSwipeStartAction(SwipeAction.OFF)
+
+        assertEquals(SwipeAction.CALL, viewModel.uiState.value.swipeEndAction)
+        assertEquals(SwipeAction.OFF, viewModel.uiState.value.swipeStartAction)
     }
 }

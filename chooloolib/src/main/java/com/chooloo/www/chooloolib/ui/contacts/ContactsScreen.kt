@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.common.rememberExternalActions
 import com.chooloo.www.chooloolib.ui.components.MessageToast
@@ -22,6 +23,7 @@ fun ContactsScreen(
     filter: String,
     withFavorites: Boolean = true,
     isSelectable: Boolean = false,
+    isSwipeable: Boolean = false,
     onItemClick: (Contact) -> Unit,
     viewModel: ContactsViewModel = hiltViewModel(),
 ) {
@@ -54,6 +56,17 @@ fun ContactsScreen(
                 null
             },
             onCopyClick = externalActions::copyToClipboard,
+            isSwipeable = isSwipeable,
+            swipeEndAction = uiState.swipeEndAction,
+            swipeStartAction = uiState.swipeStartAction,
+            onSwipe = { number, action ->
+                when (action) {
+                    SwipeAction.CALL -> viewModel.onCall(number)
+                    SwipeAction.MESSAGE -> externalActions.openSms(number)
+                    SwipeAction.NOT_SET -> viewModel.onSwipeActionNotSet()
+                    SwipeAction.OFF -> Unit
+                }
+            },
             loadingState = uiState.loadingState,
         )
     }

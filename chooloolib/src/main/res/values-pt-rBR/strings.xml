@@ -152,4 +152,9 @@
         <item quantity="many">%d chamadas perdidas</item>
         <item quantity="other">%d chamadas perdidas</item>
     </plurals>
+    <string name="pref_title_swipe_end_action">Deslizar para o fim</string>
+    <string name="pref_title_swipe_start_action">Deslizar para o início</string>
+    <string name="swipe_action_not_set">Não definido</string>
+    <string name="swipe_action_off">Desativado</string>
+    <string name="explain_set_swipe_actions">Defina as ações de deslizar nas configurações</string>
 </resources>

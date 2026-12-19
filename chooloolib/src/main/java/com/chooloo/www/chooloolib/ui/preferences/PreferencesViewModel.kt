@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.ContactAccount
 import com.chooloo.www.chooloolib.domain.model.ContentException
@@ -66,6 +67,10 @@ class PreferencesViewModel @Inject constructor(
     fun onIsSwipeToAnswerEnabled(isEnabled: Boolean) = update {
         setIsSwipeToAnswerEnabled(isEnabled)
     }
+
+    fun onSwipeEndAction(action: SwipeAction) = update { setSwipeEndAction(action) }
+
+    fun onSwipeStartAction(action: SwipeAction) = update { setSwipeStartAction(action) }
 
     fun onIsNumberHidden(isHidden: Boolean) = update { setIsNumberHidden(isHidden) }
 

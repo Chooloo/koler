@@ -2,6 +2,7 @@ package com.chooloo.www.chooloolib.testing
 
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
@@ -51,4 +52,10 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
     override suspend fun setIsContactFilterCustom(isCustom: Boolean) = state.update {
         it.copy(isContactFilterCustom = isCustom)
     }
+
+    override suspend fun setSwipeEndAction(action: SwipeAction) =
+        state.update { it.copy(swipeEndAction = action) }
+
+    override suspend fun setSwipeStartAction(action: SwipeAction) =
+        state.update { it.copy(swipeStartAction = action) }
 }

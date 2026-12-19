@@ -2,6 +2,8 @@ package com.chooloo.www.chooloolib.ui.preferences
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.AccountBox
 import androidx.compose.material.icons.rounded.Block
@@ -25,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.ContactAccount
 import com.chooloo.www.chooloolib.ui.common.Labels
@@ -92,6 +95,18 @@ private enum class PreferenceItem(
         R.string.explain_swipe_to_answer,
         isDialerOnly = true,
     ),
+    SWIPE_END_ACTION(
+        PreferenceSection.DIALER,
+        Icons.AutoMirrored.Rounded.ArrowForward,
+        R.string.pref_title_swipe_end_action,
+        isDialerOnly = true,
+    ),
+    SWIPE_START_ACTION(
+        PreferenceSection.DIALER,
+        Icons.AutoMirrored.Rounded.ArrowBack,
+        R.string.pref_title_swipe_start_action,
+        isDialerOnly = true,
+    ),
     NUMBER_HIDDEN(
         PreferenceSection.DIALER,
         Icons.Rounded.VisibilityOff,
@@ -136,6 +151,8 @@ fun Preferences(
     isDialpadTonesEnabled: Boolean,
     isDialpadVibrateEnabled: Boolean,
     isSwipeToAnswerEnabled: Boolean,
+    swipeEndAction: SwipeAction,
+    swipeStartAction: SwipeAction,
     isNumberHidden: Boolean,
     isCallerPhotoFullScreen: Boolean,
     showDialerPreferences: Boolean,
@@ -149,6 +166,8 @@ fun Preferences(
     onIsDialpadTonesEnabled: (Boolean) -> Unit,
     onIsDialpadVibrateEnabled: (Boolean) -> Unit,
     onIsSwipeToAnswerEnabled: (Boolean) -> Unit,
+    onSwipeEndAction: (SwipeAction) -> Unit,
+    onSwipeStartAction: (SwipeAction) -> Unit,
     onIsNumberHidden: (Boolean) -> Unit,
     onIsCallerPhotoFullScreen: (Boolean) -> Unit,
     onManageBlockedClick: () -> Unit,
@@ -160,6 +179,7 @@ fun Preferences(
 ) {
     val preferences = PreferenceItem.entries.filter { showDialerPreferences || !it.isDialerOnly }
     val sectionTitles = PreferenceSection.entries.associateWith { stringResource(it.titleRes) }
+    val swipeActions = SwipeAction.entries - SwipeAction.NOT_SET
 
     ItemList(
         items = preferences,
@@ -248,6 +268,24 @@ fun Preferences(
                         onIsSwipeToAnswerEnabled,
                         description,
                     )
+
+                PreferenceItem.SWIPE_END_ACTION -> ChoicePreferenceListItem(
+                    icon = icon,
+                    title = title,
+                    values = swipeActions,
+                    selectedValue = swipeEndAction,
+                    label = { stringResource(Labels.titleRes(it)) },
+                    onValueSelected = onSwipeEndAction,
+                )
+
+                PreferenceItem.SWIPE_START_ACTION -> ChoicePreferenceListItem(
+                    icon = icon,
+                    title = title,
+                    values = swipeActions,
+                    selectedValue = swipeStartAction,
+                    label = { stringResource(Labels.titleRes(it)) },
+                    onValueSelected = onSwipeStartAction,
+                )
 
                 PreferenceItem.NUMBER_HIDDEN ->
                     SwitchPreferenceListItem(

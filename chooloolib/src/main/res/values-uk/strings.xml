@@ -156,4 +156,9 @@
         <item quantity="many">%d пропущених викликів</item>
         <item quantity="other">%d пропущеного виклику</item>
     </plurals>
+    <string name="pref_title_swipe_end_action">Проведення до кінця</string>
+    <string name="pref_title_swipe_start_action">Проведення до початку</string>
+    <string name="swipe_action_not_set">Не задано</string>
+    <string name="swipe_action_off">Вимк.</string>
+    <string name="explain_set_swipe_actions">Задайте дії проведення в налаштуваннях</string>
 </resources>

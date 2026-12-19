@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.common.LoadingState
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
@@ -24,6 +25,10 @@ fun ContactsList(
     onItemClick: (Contact) -> Unit,
     onSelectClick: ((Contact) -> Unit)?,
     onCopyClick: (String) -> Unit,
+    isSwipeable: Boolean,
+    swipeEndAction: SwipeAction,
+    swipeStartAction: SwipeAction,
+    onSwipe: (String, SwipeAction) -> Unit,
     loadingState: LoadingState,
 ) {
     val rows = remember(items, withFavorites) {
@@ -48,6 +53,8 @@ fun ContactsList(
             if (row.isFavorite) "★" else row.contact.name?.firstOrNull()?.uppercase() ?: "#"
         },
         item = { row ->
+            val number = row.contact.number?.takeIf(String::isNotEmpty)
+            val isRowSwipeable = isSwipeable && number != null && selectedIds.isEmpty()
             ContactListItem(
                 contact = row.contact,
                 isSelected = row.contact.id in selectedIds,
@@ -57,13 +64,16 @@ fun ContactsList(
                         onSelectClick?.let {
                             ListMenuItem(R.string.action_select) { it(row.contact) }
                         },
-                        row.contact.number?.takeIf(String::isNotEmpty)?.let {
+                        number?.let {
                             ListMenuItem(R.string.action_copy_number) { onCopyClick(it) }
                         },
                     )
                 } else {
                     emptyList()
                 },
+                swipeEndAction = if (isRowSwipeable) swipeEndAction else SwipeAction.OFF,
+                swipeStartAction = if (isRowSwipeable) swipeStartAction else SwipeAction.OFF,
+                onSwipe = { action -> number?.let { onSwipe(it, action) } },
             )
         },
     )
