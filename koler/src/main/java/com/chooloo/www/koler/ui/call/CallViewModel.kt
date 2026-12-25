@@ -1,15 +1,19 @@
 package com.chooloo.www.koler.ui.call
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.chooloo.www.chooloolib.domain.model.PhoneLookup
+import com.chooloo.www.chooloolib.domain.model.Contact
+import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
-import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
+import com.chooloo.www.chooloolib.ui.common.UserMessage
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallCapability
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.enum.CallsState
+import com.chooloo.www.koler.domain.model.AudioOutput
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.model.PhoneAccount
@@ -31,19 +35,19 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CallViewModel @Inject constructor(
     private val callRepository: CallRepository,
-    private val phoneRepository: PhoneRepository,
     private val audioRepository: AudioRepository,
     private val preferenceRepository: PreferenceRepository,
+    private val callNumber: CallNumber,
     private val getPrimaryCall: GetPrimaryCall,
     private val getCallsState: GetCallsState,
     private val setSpeaker: SetSpeaker,
@@ -53,25 +57,29 @@ class CallViewModel @Inject constructor(
     data class UiState(
         val call: Call? = null,
         val calls: List<Call> = emptyList(),
-        val caller: PhoneLookup? = null,
         val callsState: CallsState = CallsState.NO_CALLS,
         val elapsedSeconds: Long? = null,
+        val fullScreenPhotoUri: String? = null,
         val audio: CallAudio = CallAudio(),
         val actions: List<CallAction> = emptyList(),
         val keypadValue: String = "",
         val sheet: Sheet? = null,
+        val addCallSearch: String? = null,
+        val message: UserMessage? = null,
+        val isSwipeToAnswerEnabled: Boolean = false,
     )
 
-    private data class LocalState(val keypadValue: String = "", val sheet: Sheet? = null)
+    private data class LocalState(
+        val keypadValue: String = "",
+        val sheet: Sheet? = null,
+        val addCallSearch: String? = null,
+        val message: UserMessage? = null,
+    )
 
     private val localState = MutableStateFlow(LocalState())
+    private val dtmfMutex = Mutex()
 
     private val primaryCall = callRepository.calls.map { getPrimaryCall(it) }
-
-    private val caller = primaryCall.map { it?.number }
-        .distinctUntilChanged()
-        .mapLatest { number -> number?.let { phoneRepository.lookup(it) } }
-        .onStart { emit(null) }
 
     private val elapsedSeconds = primaryCall.map { call ->
         call?.connectTimeMillis?.takeIf { call.hasStarted }
@@ -93,22 +101,38 @@ class CallViewModel @Inject constructor(
     val uiState: StateFlow<UiState> = combine(
         callRepository.calls,
         callRepository.audio,
-        combine(callRepository.hasPendingOutgoing, callRepository.canAddCall, ::Pair),
-        combine(caller, elapsedSeconds, ::Pair),
-        localState,
-    ) { calls, audio, (hasPendingOutgoing, canAddCall), (caller, elapsed), local ->
+        combine(
+            callRepository.hasPendingOutgoing,
+            callRepository.canAddCall,
+            callRepository.canSwap,
+            ::Triple,
+        ),
+        elapsedSeconds,
+        combine(localState, preferenceRepository.settings, ::Pair),
+    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), elapsed, (local, settings) ->
         val call = getPrimaryCall(calls)
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
             call = call,
             calls = calls,
-            caller = caller,
             callsState = state,
             elapsedSeconds = elapsed,
+            fullScreenPhotoUri = call
+                ?.takeIf {
+                    settings.isCallerPhotoFullScreen &&
+                        it.state == CallState.INCOMING &&
+                        !it.isConference
+                }
+                ?.caller
+                ?.contact
+                ?.largePhotoUri,
             audio = audio,
-            actions = actions(state, call, audio, canAddCall),
+            actions = actions(state, call, audio, canAddCall, canSwap),
             keypadValue = local.keypadValue,
             sheet = local.sheet,
+            addCallSearch = local.addCallSearch,
+            message = local.message,
+            isSwipeToAnswerEnabled = settings.isSwipeToAnswerEnabled,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
@@ -120,7 +144,7 @@ class CallViewModel @Inject constructor(
         val state = uiState.value
         val callId = state.call?.id
         when (type) {
-            CallActionType.SWAP -> callId?.let(callRepository::swap)
+            CallActionType.SWAP -> callRepository.swap()
 
             CallActionType.MERGE -> callId?.let(callRepository::merge)
 
@@ -136,13 +160,15 @@ class CallViewModel @Inject constructor(
 
             CallActionType.KEYPAD -> showSheet(Sheet.KEYPAD)
 
-            CallActionType.ADD_CALL -> showSheet(Sheet.ADD_CALL)
+            CallActionType.ADD_CALL ->
+                localState.update { it.copy(sheet = Sheet.ADD_CALL, addCallSearch = null) }
 
-            CallActionType.SPEAKER -> if (AudioRoute.BLUETOOTH in state.audio.supportedRoutes) {
-                showSheet(Sheet.AUDIO_ROUTE)
-            } else {
-                setSpeaker(state.audio.route != AudioRoute.SPEAKER)
-            }
+            CallActionType.SPEAKER ->
+                if (state.audio.outputs.any { it.route == AudioRoute.BLUETOOTH }) {
+                    showSheet(Sheet.AUDIO_ROUTE)
+                } else {
+                    setSpeaker(state.audio.route != AudioRoute.SPEAKER)
+                }
         }
     }
 
@@ -150,8 +176,12 @@ class CallViewModel @Inject constructor(
         callRepository.calls.first { it.isEmpty() }
     }
 
+    fun onScreenShown() = callRepository.setCallScreenShown(true)
+
+    fun onScreenHidden() = callRepository.setCallScreenShown(false)
+
     fun onAccept() {
-        uiState.value.call?.id?.let(callRepository::answer)
+        getPrimaryCall(callRepository.calls.value)?.id?.let(callRepository::answer)
     }
 
     fun onHangup() {
@@ -161,7 +191,7 @@ class CallViewModel @Inject constructor(
     fun onManage() = showSheet(Sheet.MANAGE)
 
     fun onKeypadKeyClick(key: Char) {
-        uiState.value.call?.id?.let { callRepository.playDtmf(it, key) }
+        uiState.value.call?.id?.let { playDtmf(it, key) }
         localState.update { it.copy(keypadValue = it.keypadValue + key) }
         viewModelScope.launch {
             if (preferenceRepository.settings.first().isDialpadVibrateEnabled) {
@@ -178,10 +208,16 @@ class CallViewModel @Inject constructor(
         uiState.value.call?.id?.let(callRepository::decline)
     }
 
-    fun onAudioRouteSelected(route: AudioRoute) {
-        callRepository.setAudioRoute(route)
+    fun onAudioOutputSelected(output: AudioOutput) {
+        if (output.bluetoothDevice == null) {
+            callRepository.setAudioRoute(output.route)
+        } else {
+            callRepository.setBluetoothDevice(output.bluetoothDevice.id)
+        }
         onSheetDismiss()
     }
+
+    fun onAnswerCall(call: Call) = callRepository.answer(call.id)
 
     fun onHangupCall(call: Call) = callRepository.decline(call.id)
 
@@ -190,6 +226,51 @@ class CallViewModel @Inject constructor(
     fun onShowKeypad() = showSheet(Sheet.KEYPAD)
 
     fun onSheetDismiss() = localState.update { it.copy(sheet = null) }
+
+    fun onAddCallSearchOpen() = localState.update { it.copy(addCallSearch = "") }
+
+    fun onAddCallSearchChange(text: String) = localState.update { it.copy(addCallSearch = text) }
+
+    fun onAddCallSearchClose() = localState.update { it.copy(addCallSearch = null) }
+
+    fun onAddCallContactClick(contact: Contact) {
+        val number = contact.number
+        if (number == null) {
+            Log.e(TAG, "Add call failed: contact ${contact.id} has no number")
+            localState.update { it.copy(message = UserMessage.CALL_FAILED) }
+            return
+        }
+        viewModelScope.launch {
+            try {
+                callNumber(number)
+            } catch (error: SecurityException) {
+                onAddCallFailed(error)
+            } catch (error: TelephonyUnavailableException) {
+                onAddCallFailed(error)
+            }
+        }
+    }
+
+    fun onMessageShown() = localState.update { it.copy(message = null) }
+
+    private fun onAddCallFailed(error: Exception) {
+        Log.e(TAG, "Add call failed", error)
+        localState.update { it.copy(message = UserMessage.CALL_FAILED) }
+    }
+
+    private fun playDtmf(callId: String, key: Char) {
+        viewModelScope.launch {
+            dtmfMutex.withLock {
+                callRepository.startDtmf(callId, key)
+                try {
+                    delay(DTMF_TONE_MS)
+                } finally {
+                    callRepository.stopDtmf(callId)
+                }
+                delay(DTMF_GAP_MS)
+            }
+        }
+    }
 
     private fun closeAddCallWhenCallAdded() {
         viewModelScope.launch {
@@ -216,6 +297,7 @@ class CallViewModel @Inject constructor(
         call: Call?,
         audio: CallAudio,
         canAddCall: Boolean,
+        canSwap: Boolean,
     ): List<CallAction> {
         if (call == null) return emptyList()
         val common = listOf(
@@ -234,7 +316,7 @@ class CallViewModel @Inject constructor(
         )
         return if (state == CallsState.ACTIVE_MULTI) {
             listOf(
-                CallAction(CallActionType.SWAP, isEnabled = call.can(CallCapability.SWAP)),
+                CallAction(CallActionType.SWAP, isEnabled = canSwap),
                 CallAction(CallActionType.MERGE, isEnabled = call.can(CallCapability.MERGE)),
             ) + common
         } else {
@@ -244,5 +326,11 @@ class CallViewModel @Inject constructor(
                 isActive = audio.route == AudioRoute.SPEAKER,
             )
         }
+    }
+
+    private companion object {
+        const val TAG = "CallViewModel"
+        const val DTMF_TONE_MS = 150L
+        const val DTMF_GAP_MS = 70L
     }
 }

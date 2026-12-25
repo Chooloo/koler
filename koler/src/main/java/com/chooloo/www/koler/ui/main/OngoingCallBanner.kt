@@ -9,17 +9,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
+import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.ui.common.CallLabels
 
 @Composable
-fun OngoingCallBanner(ongoingCall: MainViewModel.OngoingCall, onClick: () -> Unit) {
+fun OngoingCallBanner(call: Call, onClick: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.primaryContainer,
     ) {
         ListItem(
-            title = CallLabels.title(ongoingCall.call, LocalContext.current, ongoingCall.caller),
-            subtitle = stringResource(CallLabels.labelRes(ongoingCall.call.state)),
+            title = CallLabels.title(call, LocalContext.current),
+            subtitle = stringResource(CallLabels.labelRes(call.state)),
             onClick = onClick,
             startContainer = { Icon(Icons.Rounded.Call, contentDescription = null) },
         )

@@ -26,6 +26,7 @@ import javax.inject.Singleton
 object SystemServiceModule {
     private const val PREFERENCES_NAME = "settings"
     private const val LEGACY_PREFERENCES_NAME = "chooloo_preferences"
+    private const val NUMBER_LABELS_NAME = "number_labels"
 
     @Provides
     fun provideContentResolver(@ApplicationContext context: Context): ContentResolver =
@@ -62,5 +63,13 @@ object SystemServiceModule {
         PreferenceDataStoreFactory.create(
             migrations = listOf(SharedPreferencesMigration(context, LEGACY_PREFERENCES_NAME)),
             produceFile = { context.preferencesDataStoreFile(PREFERENCES_NAME) },
+        )
+
+    @Provides
+    @Singleton
+    @NumberLabelsDataStore
+    fun provideNumberLabelsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            produceFile = { context.preferencesDataStoreFile(NUMBER_LABELS_NAME) },
         )
 }

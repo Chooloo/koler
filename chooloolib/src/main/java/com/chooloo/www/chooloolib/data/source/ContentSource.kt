@@ -2,6 +2,7 @@ package com.chooloo.www.chooloolib.data.source
 
 import android.content.ContentResolver
 import android.database.ContentObserver
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -17,7 +18,7 @@ class ContentSource @Inject constructor(private val contentResolver: ContentReso
             query.selection,
             query.selectionArgs,
             query.sortOrder,
-        ) ?: throw ContentException.ProviderUnavailable(query.uri)
+        ) ?: throw ContentException.ProviderUnavailable(query.uri.toString())
         return cursor.use {
             val row = CursorRow(it)
             buildList { while (it.moveToNext()) add(map(row)) }

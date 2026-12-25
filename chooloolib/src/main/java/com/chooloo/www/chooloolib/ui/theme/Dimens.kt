@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.ui.theme
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 
 object Spacing {
@@ -9,6 +10,7 @@ object Spacing {
     val Large = 24.dp
     val ExtraLarge = 32.dp
     val Page = 12.dp
+    val Screen = PaddingValues(start = Page, end = Page, top = Medium)
 }
 
 object Sizes {
@@ -18,7 +20,10 @@ object Sizes {
     val Button = 56.dp
     val ButtonLarge = 72.dp
     val KeypadKey = 80.dp
+    val KeypadHintIcon = 14.dp
     val CompactListItem = 64.dp
     val FloatingBarInset = Bar + Spacing.Medium * 2
-    val CallActionWidth = ButtonLarge + Spacing.Large
+    val SwipeThreshold = 72.dp
+    val SwipeTravel = 96.dp
+    val CallActionWidth = Button + Spacing.Large + Spacing.Medium
 }

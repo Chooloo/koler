@@ -5,7 +5,6 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.provider.CallLog.Calls
-import android.telephony.PhoneNumberUtils
 import android.util.Log
 import androidx.core.content.contentValuesOf
 import com.chooloo.www.chooloolib.data.source.ContentQuery
@@ -14,14 +13,18 @@ import com.chooloo.www.chooloolib.di.IoDispatcher
 import com.chooloo.www.chooloolib.domain.enum.RecentPresentation
 import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.model.Recent
+import com.chooloo.www.chooloolib.domain.repository.NumberLabelRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
+import com.chooloo.www.chooloolib.domain.repository.SpamRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -35,6 +38,8 @@ class RecentRepositoryImpl @Inject constructor(
     private val contentResolver: ContentResolver,
     private val contentSource: ContentSource,
     private val phoneRepository: PhoneRepository,
+    private val spamRepository: SpamRepository,
+    private val numberLabelRepository: NumberLabelRepository,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : RecentRepository {
     override fun recents(filter: String): Flow<List<Recent>> {
@@ -43,15 +48,15 @@ class RecentRepositoryImpl @Inject constructor(
             selection = pattern?.let { "(${Calls.CACHED_NAME} LIKE ? OR ${Calls.NUMBER} LIKE ?)" },
             selectionArgs = pattern?.let { arrayOf(it, it) },
         ).mapLatest { recents ->
-            val lookups = recents.filter { it.name == null && it.number.isNotEmpty() }
-                .map { it.number }
-                .distinct()
-                .associateWith { phoneRepository.lookup(it) }
+            val lookups = phoneRepository.lookupAll(
+                recents.map { it.number }.filterTo(mutableSetOf()) { it.isNotEmpty() },
+            )
             recents.map { recent ->
                 val lookup = lookups[recent.number] ?: return@map recent
                 recent.copy(
-                    name = lookup.name,
-                    photoUri = lookup.photoUri ?: recent.photoUri,
+                    name = lookup.name ?: recent.name,
+                    label = recent.label.takeIf { lookup.name == null },
+                    photoUri = lookup.photoUri,
                     numberType = lookup.type,
                     numberLabel = lookup.label,
                 )
@@ -74,7 +79,7 @@ class RecentRepositoryImpl @Inject constructor(
         )
             .map { recents ->
                 recents.filter { recent ->
-                    numbers.any { PhoneNumberUtils.compare(context, it, recent.number) }
+                    numbers.any { phoneRepository.isSame(it, recent.number) }
                 }
             }
             .flowOn(ioDispatcher)
@@ -82,6 +87,16 @@ class RecentRepositoryImpl @Inject constructor(
 
     override suspend fun lastOutgoingNumber(): String? = withContext(ioDispatcher) {
         Calls.getLastOutgoingCall(context)?.takeIf { it.isNotEmpty() }
+    }
+
+    override suspend fun deleteRecents(recentIds: List<Long>) {
+        withContext(ioDispatcher) {
+            contentResolver.delete(
+                Calls.CONTENT_URI,
+                "${Calls._ID} IN (${recentIds.joinToString(",") { "?" }})",
+                recentIds.map(Long::toString).toTypedArray(),
+            )
+        }
     }
 
     override suspend fun deleteAllRecents() {
@@ -138,6 +153,23 @@ class RecentRepositoryImpl @Inject constructor(
                     else -> RecentPresentation.ALLOWED
                 },
             )
+        }.flatMapLatest { recents ->
+            val numbers = recents.mapTo(mutableSetOf()) { it.number }
+            combine(
+                spamRepository.spamOf(numbers),
+                numberLabelRepository.labelsOf(numbers),
+            ) { spam, labels ->
+                recents.map { recent ->
+                    val label = labels[recent.number]?.takeIf {
+                        recent.name == null && recent.presentation == RecentPresentation.ALLOWED
+                    }
+                    recent.copy(
+                        isSpam = recent.number in spam,
+                        name = recent.name ?: label,
+                        label = label,
+                    )
+                }
+            }
         }
 
     private companion object {

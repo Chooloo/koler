@@ -26,6 +26,7 @@ fun PreferencesScreen(
     val bugReportUrl = stringResource(R.string.app_bug_reporting_url)
     val donationUrl = stringResource(R.string.donation_link)
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val contactAccounts by viewModel.contactAccounts.collectAsStateWithLifecycle()
     MessageToast(message = message, onShown = viewModel::onMessageShown)
     val settings = viewModel.settings.collectAsStateWithLifecycle().value ?: return
     var isClearConfirming by rememberSaveable { mutableStateOf(false) }
@@ -45,15 +46,33 @@ fun PreferencesScreen(
         Preferences(
             defaultPage = settings.defaultPage,
             themeMode = settings.themeMode,
+            isPureBlackEnabled = settings.isPureBlackEnabled,
+            contactOrder = settings.contactOrder,
+            isContactFilterCustom = settings.isContactFilterCustom,
+            contactAccounts = contactAccounts,
             isGroupRecentsEnabled = settings.isGroupRecentsEnabled,
             isDialpadTonesEnabled = settings.isDialpadTonesEnabled,
             isDialpadVibrateEnabled = settings.isDialpadVibrateEnabled,
+            isSwipeToAnswerEnabled = settings.isSwipeToAnswerEnabled,
+            swipeEndAction = settings.swipeEndAction,
+            swipeStartAction = settings.swipeStartAction,
+            isNumberHidden = settings.isNumberHidden,
+            isCallerPhotoFullScreen = settings.isCallerPhotoFullScreen,
             showDialerPreferences = showDialerPreferences,
             onDefaultPage = viewModel::onDefaultPage,
             onThemeMode = viewModel::onThemeMode,
+            onIsPureBlackEnabled = viewModel::onIsPureBlackEnabled,
+            onContactOrder = viewModel::onContactOrder,
+            onIsContactFilterCustom = viewModel::onIsContactFilterCustom,
+            onIsContactAccountVisible = viewModel::onIsContactAccountVisible,
             onIsGroupRecentsEnabled = viewModel::onIsGroupRecentsEnabled,
             onIsDialpadTonesEnabled = viewModel::onIsDialpadTonesEnabled,
             onIsDialpadVibrateEnabled = viewModel::onIsDialpadVibrateEnabled,
+            onIsSwipeToAnswerEnabled = viewModel::onIsSwipeToAnswerEnabled,
+            onSwipeEndAction = viewModel::onSwipeEndAction,
+            onSwipeStartAction = viewModel::onSwipeStartAction,
+            onIsNumberHidden = viewModel::onIsNumberHidden,
+            onIsCallerPhotoFullScreen = viewModel::onIsCallerPhotoFullScreen,
             onManageBlockedClick = externalActions::openManageBlockedNumbers,
             onClearRecentsClick = { isClearConfirming = true },
             onRateClick = externalActions::openStoreListing,

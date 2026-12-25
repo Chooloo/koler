@@ -45,6 +45,8 @@
     <string name="pref_title_email">Wyślij do nas e-mail</string>
     <string name="pref_title_report_bugs">Zgłoś błędy</string>
     <string name="pref_title_theme_mode">Tryb motywu</string>
+    <string name="pref_title_pure_black">Czysta czerń</string>
+    <string name="explain_pure_black">Tylko w trybie ciemnym</string>
     <string name="pref_title_default_page">Domyślna strona</string>
     <string name="pref_title_dialpad_vibrate">Wibracje klawiatury numerycznej</string>
     <string name="pref_title_manage_blocked">Zarządzaj zablokowanymi numerami</string>
@@ -151,4 +153,9 @@
         <item quantity="many">%d nieodebranych połączeń</item>
         <item quantity="other">%d nieodebranego połączenia</item>
     </plurals>
+    <string name="pref_title_swipe_end_action">Przesuń w stronę końca</string>
+    <string name="pref_title_swipe_start_action">Przesuń w stronę początku</string>
+    <string name="swipe_action_not_set">Nie ustawiono</string>
+    <string name="swipe_action_off">Wyłączone</string>
+    <string name="explain_set_swipe_actions">Ustaw akcje przesunięcia w ustawieniach</string>
 </resources>

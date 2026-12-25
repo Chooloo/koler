@@ -1,12 +1,11 @@
 package com.chooloo.www.koler.ui.main
 
+import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.enum.Page
-import com.chooloo.www.chooloolib.domain.model.PhoneLookup
-import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.ui.caller.CallerTarget
 import com.chooloo.www.chooloolib.ui.home.HomeSearch
@@ -36,17 +35,13 @@ class MainViewModel @Inject constructor(
     private val preferenceRepository: PreferenceRepository,
     private val callRepository: CallRepository,
     private val clearMissedCalls: ClearMissedCalls,
-    phoneRepository: PhoneRepository,
     getPrimaryCall: GetPrimaryCall,
 ) : ViewModel() {
     enum class Tab { RECENTS, CONTACTS }
 
-    data class OngoingCall(val call: Call, val caller: PhoneLookup?)
-
     data class UiState(
         val tab: Tab? = null,
         val isDialpadOpen: Boolean = false,
-        val dialNumber: String? = null,
         val isSearching: Boolean = false,
         val searchText: String = "",
         val selectedCaller: CallerTarget? = null,
@@ -54,7 +49,6 @@ class MainViewModel @Inject constructor(
     )
 
     private data class TransientState(
-        val dialNumber: String? = null,
         val selectedCaller: CallerTarget? = null,
         val isSettingsOpen: Boolean = false,
     )
@@ -81,7 +75,6 @@ class MainViewModel @Inject constructor(
         UiState(
             tab,
             isDialpadOpen,
-            transient.dialNumber,
             isSearching,
             searchText,
             transient.selectedCaller,
@@ -89,14 +82,8 @@ class MainViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
-    val ongoingCall: StateFlow<OngoingCall?> = callRepository.calls
+    val ongoingCall: StateFlow<Call?> = callRepository.calls
         .map { getPrimaryCall(it) }
-        .distinctUntilChanged()
-        .map { call ->
-            call?.let {
-                OngoingCall(it, it.number?.let { number -> phoneRepository.lookup(number) })
-            }
-        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     init {
@@ -113,23 +100,21 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun onDialNumber(number: String) {
-        val trimmed = number.trim()
-        if (trimmed.isEmpty()) return
-        transientState.update { it.copy(dialNumber = trimmed) }
-        if (tab.value == null) savedStateHandle[KEY_TAB] = Tab.RECENTS
-        savedStateHandle[KEY_DIALPAD_OPEN] = true
-    }
-
     fun onMissedCallsOpened() {
         onTabSelected(Tab.RECENTS)
         onDialpadClose()
         search.close()
         transientState.value = TransientState()
         viewModelScope.launch(NonCancellable) {
-            runCatching {
+            try {
                 clearMissedCalls()
-            }.onFailure { Log.e(TAG, "Failed clearing missed calls", it) }
+            } catch (error: SecurityException) {
+                onClearMissedCallsFailed(error)
+            } catch (error: IllegalArgumentException) {
+                onClearMissedCallsFailed(error)
+            } catch (error: SQLiteException) {
+                onClearMissedCallsFailed(error)
+            }
         }
     }
 
@@ -143,7 +128,6 @@ class MainViewModel @Inject constructor(
 
     fun onDialpadClose() {
         savedStateHandle[KEY_DIALPAD_OPEN] = false
-        transientState.update { it.copy(dialNumber = null) }
     }
 
     fun onCallerSelected(target: CallerTarget) {
@@ -173,6 +157,10 @@ class MainViewModel @Inject constructor(
                     onCallerDismiss()
                 }
         }
+    }
+
+    private fun onClearMissedCallsFailed(error: Exception) {
+        Log.e(TAG, "Failed clearing missed calls", error)
     }
 
     private companion object {

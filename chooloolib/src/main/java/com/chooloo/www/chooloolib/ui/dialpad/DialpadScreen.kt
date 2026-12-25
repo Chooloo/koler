@@ -2,7 +2,6 @@ package com.chooloo.www.chooloolib.ui.dialpad
 
 import android.Manifest
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -14,18 +13,10 @@ import com.chooloo.www.chooloolib.ui.components.MessageToast
 import com.chooloo.www.chooloolib.ui.components.Permissioned
 
 @Composable
-fun DialpadScreen(
-    initialNumber: String? = null,
-    dialpadViewModel: DialpadViewModel = hiltViewModel(),
-) {
+fun DialpadScreen(dialpadViewModel: DialpadViewModel = hiltViewModel()) {
     val externalActions = rememberExternalActions()
     val uiState by dialpadViewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(key1 = initialNumber) {
-        if (!initialNumber.isNullOrEmpty()) {
-            dialpadViewModel.setNumber(initialNumber)
-        }
-    }
+    val suggestions by dialpadViewModel.suggestions.collectAsStateWithLifecycle()
 
     MessageToast(message = uiState.message, onShown = dialpadViewModel::onMessageShown)
 
@@ -34,10 +25,15 @@ fun DialpadScreen(
         rationaleRes = R.string.permission_rationale_phone,
     ) {
         Dialpad(
-            value = uiState.value,
+            input = uiState.input,
+            isHiddenCallOffered = uiState.isHiddenCallOffered,
+            suggestions = suggestions,
+            onSuggestionClick = dialpadViewModel::onSuggestionClick,
+            onInputChange = dialpadViewModel::onInputChange,
             onCallClick = dialpadViewModel::onCallClick,
+            onCallHiddenClick = dialpadViewModel::onCallHiddenClick,
             onDeleteClick = dialpadViewModel::onDeleteClick,
-            onAddContactClick = { externalActions.createContact(uiState.value) },
+            onAddContactClick = { externalActions.createContact(uiState.input.text) },
             onDeleteLongClick = dialpadViewModel::onDeleteLongClick,
             onKeyClick = dialpadViewModel::onKeyClick,
             onKeyLongClick = dialpadViewModel::onKeyLongClick,

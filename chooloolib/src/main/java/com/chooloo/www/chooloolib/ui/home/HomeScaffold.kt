@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
@@ -19,6 +21,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.components.FloatingBottomBar
 import com.chooloo.www.chooloolib.ui.components.ScreenTopBar
 import com.chooloo.www.chooloolib.ui.theme.Sizes
+import com.chooloo.www.chooloolib.ui.theme.Spacing
 
 @Composable
 fun HomeScaffold(
@@ -30,10 +33,16 @@ fun HomeScaffold(
     onSearchTextChange: (String) -> Unit,
     onSearchClose: () -> Unit,
     onSettingsOpen: () -> Unit,
+    selectionContent: @Composable (() -> Unit)?,
     bottomBarContent: @Composable BoxScope.() -> Unit,
     content: @Composable ColumnScope.(listPadding: PaddingValues) -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(Spacing.Screen),
+    ) {
         Column(modifier = Modifier.fillMaxSize()) {
             ScreenTopBar(
                 title = title,
@@ -54,6 +63,7 @@ fun HomeScaffold(
             onSearchTextChange = onSearchTextChange,
             onSearchClose = onSearchClose,
             modifier = Modifier.align(Alignment.BottomCenter),
+            selectionContent = selectionContent,
             content = bottomBarContent,
         )
     }

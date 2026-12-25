@@ -3,12 +3,15 @@ package com.chooloo.www.koler.service
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Intent
+import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
 import android.telecom.InCallService
 import android.telecom.TelecomManager
+import androidx.annotation.RequiresApi
 import com.chooloo.www.koler.data.repository.CallRepositoryImpl
 import com.chooloo.www.koler.device.ProximityScreenLock
 import com.chooloo.www.koler.domain.enum.CallState
@@ -72,6 +75,18 @@ class CallService : InCallService() {
     override fun onCallAudioStateChanged(audioState: CallAudioState) {
         super.onCallAudioStateChanged(audioState)
         callRepository.onAudioStateChanged(audioState)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
+        super.onAvailableCallEndpointsChanged(availableEndpoints)
+        callRepository.onAvailableEndpointsChanged(availableEndpoints)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {
+        super.onCallEndpointChanged(callEndpoint)
+        callRepository.onEndpointChanged(callEndpoint)
     }
 
     override fun onBringToForeground(showDialpad: Boolean) {

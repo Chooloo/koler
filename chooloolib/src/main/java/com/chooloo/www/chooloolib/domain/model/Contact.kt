@@ -6,4 +6,5 @@ data class Contact(
     val photoUri: String? = null,
     val number: String? = null,
     val isFavorite: Boolean = false,
+    val otherNumbers: List<String> = emptyList(),
 )

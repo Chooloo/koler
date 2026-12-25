@@ -24,16 +24,19 @@ fun FloatingBottomBar(
     onSearchTextChange: (String) -> Unit,
     onSearchClose: () -> Unit,
     modifier: Modifier = Modifier,
+    selectionContent: @Composable (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    BackHandler(enabled = isSearching, onBack = onSearchClose)
+    val isSelecting = selectionContent != null
+
+    BackHandler(enabled = isSearching && !isSelecting, onBack = onSearchClose)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Spacing.Small, vertical = Spacing.Medium),
     ) {
-        Reveal(visible = !isSearching, hiddenScale = 1f) {
+        Reveal(visible = !isSearching && !isSelecting, hiddenScale = 1f) {
             Box(modifier = Modifier.fillMaxWidth()) {
                 content()
                 FloatingBubble(
@@ -44,7 +47,7 @@ fun FloatingBottomBar(
                 )
             }
         }
-        Reveal(visible = isSearching, hiddenScale = 1f) {
+        Reveal(visible = isSearching && !isSelecting, hiddenScale = 1f) {
             FloatingSearchField(
                 text = searchText,
                 hintRes = searchHintRes,
@@ -52,5 +55,6 @@ fun FloatingBottomBar(
                 onClose = onSearchClose,
             )
         }
+        selectionContent?.invoke()
     }
 }

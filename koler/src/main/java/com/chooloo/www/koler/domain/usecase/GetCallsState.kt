@@ -11,18 +11,20 @@ class GetCallsState @Inject constructor() {
 
         return when {
             calls.isEmpty() -> if (hasPendingOutgoing) CallsState.OUTGOING else CallsState.NO_CALLS
-
             calls.any { it.state == CallState.INCOMING } -> CallsState.INCOMING
-
             allIn(CallState.SELECT_PHONE_ACCOUNT) -> CallsState.WAITING_FOR_ACCOUNT
-
             allIn(CallState.CONNECTING, CallState.DIALING) -> CallsState.OUTGOING
-
-            calls.all { it.state in ONGOING_STATES } ->
-                if (calls.size > 1) CallsState.ACTIVE_MULTI else CallsState.ACTIVE
-
+            calls.all { it.state in ONGOING_STATES } -> ongoingState(calls)
             allIn(CallState.DISCONNECTED) -> CallsState.DISCONNECTED
+            else -> CallsState.ACTIVE
+        }
+    }
 
+    private fun ongoingState(calls: List<Call>): CallsState {
+        val topLevel = calls.filter { it.state != CallState.CONFERENCED }
+        return when {
+            topLevel.size > 1 -> CallsState.ACTIVE_MULTI
+            topLevel.singleOrNull()?.isConference == true -> CallsState.CONFERENCE
             else -> CallsState.ACTIVE
         }
     }

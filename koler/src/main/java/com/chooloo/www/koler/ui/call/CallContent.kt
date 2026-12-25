@@ -10,15 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.PeopleAlt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,7 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.components.Avatar
-import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 import com.chooloo.www.koler.domain.enum.CallsState
@@ -35,37 +35,83 @@ import com.chooloo.www.koler.domain.enum.CallsState
 @Composable
 fun CallContent(
     callerName: String,
+    number: String?,
+    company: String?,
     avatarName: String?,
     status: String?,
+    phoneAccountLabel: String?,
     callerPhotoUri: String?,
+    isSpam: Boolean,
+    fullScreenPhotoUri: String?,
     callsState: CallsState,
     actions: List<CallAction>,
     onActionClick: (CallActionType) -> Unit,
+    callId: String?,
+    isSwipeToAnswerEnabled: Boolean,
     onAccept: () -> Unit,
+    onDecline: () -> Unit,
     onHangup: () -> Unit,
     onManage: () -> Unit,
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val header = @Composable { CallerHeader(callerName, avatarName, status, callerPhotoUri) }
-        val buttons = @Composable {
-            if (callsState.showsActions) {
-                CallActions(actions = actions, onActionClick = onActionClick)
-            }
-            if (!callsState.isEnded) CallControls(callsState, onAccept, onHangup, onManage)
-        }
+    var isPhotoLoaded by remember(fullScreenPhotoUri) { mutableStateOf(false) }
 
-        val height = maxHeight
-        if (maxWidth > height) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
-                    header()
-                }
-                ScrollingColumn(minHeight = height, modifier = Modifier.weight(1f)) { buttons() }
+    Box(modifier = Modifier.fillMaxSize()) {
+        fullScreenPhotoUri?.let { CallerPhotoBackground(it, onLoaded = { isPhotoLoaded = true }) }
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(Spacing.Screen),
+        ) {
+            val header = @Composable {
+                CallerHeader(
+                    callerName,
+                    number,
+                    company,
+                    avatarName,
+                    status,
+                    phoneAccountLabel,
+                    callerPhotoUri,
+                    isSpam,
+                    isAvatarShown = !isPhotoLoaded,
+                )
             }
-        } else {
-            ScrollingColumn(minHeight = height, modifier = Modifier.fillMaxWidth()) {
-                Box(modifier = Modifier.padding(top = Spacing.ExtraLarge)) { header() }
-                buttons()
+            val buttons = @Composable {
+                if (callsState.hasActions) {
+                    CallActions(actions = actions, onActionClick = onActionClick)
+                }
+                if (!callsState.isEnded) {
+                    CallControls(
+                        callsState,
+                        callId,
+                        isSwipeToAnswerEnabled,
+                        onAccept,
+                        onDecline,
+                        onHangup,
+                        onManage,
+                    )
+                }
+            }
+
+            val height = maxHeight
+            if (maxWidth > height) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f)) {
+                        header()
+                    }
+                    ScrollingColumn(minHeight = height, modifier = Modifier.weight(1f)) {
+                        buttons()
+                    }
+                }
+            } else {
+                ScrollingColumn(minHeight = height, modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.padding(top = Spacing.ExtraLarge)) { header() }
+                    buttons()
+                }
             }
         }
     }
@@ -86,12 +132,24 @@ private fun ScrollingColumn(minHeight: Dp, modifier: Modifier, content: @Composa
 }
 
 @Composable
-private fun CallerHeader(name: String, avatarName: String?, status: String?, photoUri: String?) {
+private fun CallerHeader(
+    name: String,
+    number: String?,
+    company: String?,
+    avatarName: String?,
+    status: String?,
+    phoneAccountLabel: String?,
+    photoUri: String?,
+    isSpam: Boolean,
+    isAvatarShown: Boolean,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
-        Avatar(name = avatarName, photoUri = photoUri, size = Sizes.AvatarLarge)
+        if (isAvatarShown) {
+            Avatar(name = avatarName, photoUri = photoUri, size = Sizes.AvatarLarge)
+        }
         Text(
             text = name,
             style = MaterialTheme.typography.headlineMedium,
@@ -99,6 +157,30 @@ private fun CallerHeader(name: String, avatarName: String?, status: String?, pho
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        number?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        company?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (isSpam) {
+            Text(
+                text = stringResource(R.string.label_spam),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         status?.let {
             Text(
                 text = it,
@@ -106,44 +188,11 @@ private fun CallerHeader(name: String, avatarName: String?, status: String?, pho
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-@Composable
-private fun CallControls(
-    callsState: CallsState,
-    onAccept: () -> Unit,
-    onHangup: () -> Unit,
-    onManage: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
-    ) {
-        if (callsState == CallsState.ACTIVE_MULTI) {
-            FloatingBubble(
-                icon = Icons.Rounded.PeopleAlt,
-                contentDescription = stringResource(R.string.cd_manage_call),
-                onClick = onManage,
-                size = Sizes.Button,
-            )
-        }
-        FloatingBubble(
-            icon = Icons.Rounded.CallEnd,
-            contentDescription = stringResource(R.string.cd_hangup_call),
-            onClick = onHangup,
-            size = Sizes.ButtonLarge,
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        )
-        if (callsState == CallsState.INCOMING) {
-            FloatingBubble(
-                icon = Icons.Rounded.Call,
-                contentDescription = stringResource(R.string.cd_accept_call),
-                onClick = onAccept,
-                size = Sizes.ButtonLarge,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+        phoneAccountLabel?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

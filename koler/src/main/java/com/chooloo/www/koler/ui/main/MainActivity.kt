@@ -4,18 +4,26 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import com.chooloo.www.chooloolib.ui.common.BaseActivity
+import com.chooloo.www.chooloolib.ui.contacts.ContactsViewModel
+import com.chooloo.www.chooloolib.ui.dialpad.DialpadViewModel
 import com.chooloo.www.koler.AppConstants
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
     private val mainViewModel: MainViewModel by viewModels()
+    private val contactsViewModel: ContactsViewModel by viewModels()
+    private val dialpadViewModel: DialpadViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleIntent(intent)
         setChoolooContent {
-            MainScreen(viewModel = mainViewModel)
+            MainScreen(
+                viewModel = mainViewModel,
+                dialpadViewModel = dialpadViewModel,
+                contactsViewModel = contactsViewModel,
+            )
         }
     }
 
@@ -29,7 +37,12 @@ class MainActivity : BaseActivity() {
             AppConstants.ACTION_SHOW_MISSED_CALLS -> mainViewModel.onMissedCallsOpened()
 
             Intent.ACTION_DIAL, Intent.ACTION_VIEW ->
-                intent.data?.schemeSpecificPart?.let(mainViewModel::onDialNumber)
+                intent.data?.schemeSpecificPart?.takeIf { it.isNotBlank() }?.let(::openDialpad)
         }
+    }
+
+    private fun openDialpad(number: String) {
+        dialpadViewModel.setNumber(number)
+        mainViewModel.onDialpadOpen()
     }
 }

@@ -1,22 +1,31 @@
 package com.chooloo.www.koler.ui.call
 
+import com.chooloo.www.chooloolib.domain.model.CallerIdentity
+import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
-import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
+import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
+import com.chooloo.www.chooloolib.ui.common.UserMessage
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallCapability
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.enum.CallsState
+import com.chooloo.www.koler.domain.model.AudioOutput
+import com.chooloo.www.koler.domain.model.BluetoothAudioDevice
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.usecase.GetCallsState
 import com.chooloo.www.koler.domain.usecase.GetPrimaryCall
 import com.chooloo.www.koler.domain.usecase.SetSpeaker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -26,13 +35,14 @@ class CallViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val callRepository = FakeCallRepository()
-    private val lookup = PhoneLookup(contactId = 1, name = "Dana")
+    private val telecomRepository = FakeTelecomRepository()
+    private val preferenceRepository = FakePreferenceRepository()
     private val viewModel by lazy {
         CallViewModel(
             callRepository,
-            FakePhoneRepository(mapOf("111" to lookup)),
             FakeAudioRepository(),
-            FakePreferenceRepository(),
+            preferenceRepository,
+            CallNumber(telecomRepository, preferenceRepository),
             GetPrimaryCall(),
             GetCallsState(),
             SetSpeaker(callRepository),
@@ -46,19 +56,40 @@ class CallViewModelTest {
         capabilities = setOf(CallCapability.MUTE, CallCapability.HOLD),
     )
 
+    private fun photoCall(state: CallState = CallState.INCOMING) = activeCall(state = state).copy(
+        caller = CallerIdentity(
+            name = "Ann",
+            contact = PhoneLookup(
+                contactId = 1,
+                name = "Ann",
+                photoUri = "photo",
+                largePhotoUri = "large",
+            ),
+        ),
+    )
+
+    private val scheduler get() = mainDispatcherRule.dispatcher.scheduler
+
     private fun runSubscribed(block: suspend () -> Unit) = runTest(mainDispatcherRule.dispatcher) {
         viewModel.uiState.launchIn(backgroundScope)
         block()
     }
 
     @Test
-    fun `state follows the primary call and looks up the caller`() = runSubscribed {
+    fun `state follows the primary call`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall())
 
         val state = viewModel.uiState.value
         assertEquals("c1", state.call?.id)
         assertEquals(CallsState.ACTIVE, state.callsState)
-        assertEquals(lookup, state.caller)
+    }
+
+    @Test
+    fun `screen shown and hidden are reported to the repository`() {
+        viewModel.onScreenShown()
+        viewModel.onScreenHidden()
+
+        assertEquals(listOf("screen shown true", "screen shown false"), callRepository.actions)
     }
 
     @Test
@@ -78,7 +109,10 @@ class CallViewModelTest {
         callRepository.audio.value =
             CallAudio(
                 route = AudioRoute.EARPIECE,
-                supportedRoutes = listOf(AudioRoute.EARPIECE, AudioRoute.SPEAKER),
+                outputs = listOf(
+                    AudioOutput(AudioRoute.EARPIECE, isActive = true),
+                    AudioOutput(AudioRoute.SPEAKER, isActive = false),
+                ),
             )
 
         viewModel.onCallActionClick(CallActionType.SPEAKER)
@@ -90,12 +124,41 @@ class CallViewModelTest {
     fun `speaker opens the route picker when bluetooth is available`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall())
         callRepository.audio.value =
-            CallAudio(supportedRoutes = listOf(AudioRoute.SPEAKER, AudioRoute.BLUETOOTH))
+            CallAudio(
+                outputs = listOf(
+                    AudioOutput(AudioRoute.SPEAKER, isActive = false),
+                    AudioOutput(AudioRoute.BLUETOOTH, isActive = false),
+                ),
+            )
 
         viewModel.onCallActionClick(CallActionType.SPEAKER)
 
         assertEquals(CallViewModel.Sheet.AUDIO_ROUTE, viewModel.uiState.value.sheet)
         assertTrue(callRepository.actions.isEmpty())
+    }
+
+    @Test
+    fun `selecting a bluetooth device switches to it and closes the picker`() = runSubscribed {
+        callRepository.audio.value =
+            CallAudio(outputs = listOf(AudioOutput(AudioRoute.BLUETOOTH, isActive = false)))
+        viewModel.onCallActionClick(CallActionType.SPEAKER)
+        viewModel.onAudioOutputSelected(
+            AudioOutput(
+                AudioRoute.BLUETOOTH,
+                isActive = false,
+                bluetoothDevice = BluetoothAudioDevice(id = "w", name = "Watch"),
+            ),
+        )
+
+        assertEquals(listOf("bluetooth w"), callRepository.actions)
+        assertEquals(null, viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `selecting a route without a device switches the route`() = runSubscribed {
+        viewModel.onAudioOutputSelected(AudioOutput(AudioRoute.BLUETOOTH, isActive = false))
+
+        assertEquals(listOf("route BLUETOOTH"), callRepository.actions)
     }
 
     @Test
@@ -120,14 +183,110 @@ class CallViewModelTest {
     }
 
     @Test
-    fun `keypad keys play dtmf on the primary call and build the keypad text`() = runSubscribed {
+    fun `swap is enabled when the repository can swap and tapping it swaps`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING))
+        callRepository.canSwap.value = true
+
+        val swap = viewModel.uiState.value.actions.first { it.type == CallActionType.SWAP }
+        viewModel.onCallActionClick(CallActionType.SWAP)
+
+        assertTrue(swap.isEnabled)
+        assertEquals(listOf("swap"), callRepository.actions)
+    }
+
+    @Test
+    fun `swap is disabled when the repository cannot swap`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING))
+
+        val swap = viewModel.uiState.value.actions.first { it.type == CallActionType.SWAP }
+
+        assertEquals(false, swap.isEnabled)
+    }
+
+    @Test
+    fun `a merged call shows speaker instead of swap and merge`() = runSubscribed {
+        callRepository.calls.value = listOf(
+            activeCall("conf").copy(isConference = true),
+            activeCall("c1", CallState.CONFERENCED),
+            activeCall("c2", CallState.CONFERENCED),
+        )
+
+        val state = viewModel.uiState.value
+        val types = state.actions.map { it.type }
+        assertEquals(CallsState.CONFERENCE, state.callsState)
+        assertTrue(CallActionType.SPEAKER in types)
+        assertTrue(CallActionType.SWAP !in types && CallActionType.MERGE !in types)
+    }
+
+    @Test
+    fun `keypad key plays a dtmf tone for the tone length and builds the keypad text`() =
+        runSubscribed {
+            callRepository.calls.value = listOf(activeCall())
+
+            viewModel.onKeypadKeyClick('5')
+            scheduler.advanceTimeBy(149)
+            assertEquals("5", viewModel.uiState.value.keypadValue)
+            assertEquals(listOf("dtmf start c1 5"), callRepository.actions)
+
+            scheduler.advanceTimeBy(2)
+            assertEquals(listOf("dtmf start c1 5", "dtmf stop c1"), callRepository.actions)
+        }
+
+    @Test
+    fun `fast keypad keys play in order with a gap between tones`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall())
 
         viewModel.onKeypadKeyClick('5')
-        viewModel.onKeypadKeyClick('#')
+        viewModel.onKeypadKeyClick('5')
+        scheduler.advanceTimeBy(219)
+        assertEquals(listOf("dtmf start c1 5", "dtmf stop c1"), callRepository.actions)
 
-        assertEquals("5#", viewModel.uiState.value.keypadValue)
-        assertEquals(listOf("dtmf c1 5", "dtmf c1 #"), callRepository.actions)
+        scheduler.advanceTimeBy(2)
+        assertEquals(
+            listOf("dtmf start c1 5", "dtmf stop c1", "dtmf start c1 5"),
+            callRepository.actions,
+        )
+    }
+
+    @Test
+    fun `keypad key without a call plays no dtmf`() = runSubscribed {
+        viewModel.onKeypadKeyClick('5')
+        scheduler.advanceTimeBy(1_000)
+
+        assertTrue(callRepository.actions.isEmpty())
+    }
+
+    @Test
+    fun `accept answers the incoming call before state is subscribed`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            callRepository.calls.value = listOf(
+                activeCall(id = "c1", state = CallState.HOLDING),
+                activeCall(id = "c2", state = CallState.INCOMING),
+            )
+
+            viewModel.onAccept()
+
+            assertEquals(listOf("answer c2"), callRepository.actions)
+        }
+
+    @Test
+    fun `answering and declining act on the shown call after it was replaced`() = runSubscribed {
+        val shown = activeCall(id = "c1", state = CallState.INCOMING)
+        callRepository.calls.value = listOf(activeCall(id = "c2", state = CallState.INCOMING))
+
+        viewModel.onAnswerCall(shown)
+        viewModel.onHangupCall(shown)
+
+        assertEquals(listOf("answer c1", "decline c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `swipe to answer follows the setting`() = runSubscribed {
+        assertFalse(viewModel.uiState.value.isSwipeToAnswerEnabled)
+
+        preferenceRepository.setIsSwipeToAnswerEnabled(true)
+
+        assertTrue(viewModel.uiState.value.isSwipeToAnswerEnabled)
     }
 
     @Test
@@ -137,6 +296,14 @@ class CallViewModelTest {
         viewModel.onPhoneAccountDismiss()
 
         assertEquals(listOf("decline c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `only add call requires unlocking the phone`() {
+        assertEquals(
+            listOf(CallActionType.ADD_CALL),
+            CallActionType.entries.filter { it.requiresUnlock },
+        )
     }
 
     @Test
@@ -154,6 +321,61 @@ class CallViewModelTest {
     }
 
     @Test
+    fun `add call sheet reopens with search closed`() = runSubscribed {
+        viewModel.onCallActionClick(CallActionType.ADD_CALL)
+        viewModel.onAddCallSearchOpen()
+        viewModel.onAddCallSearchChange("Dana")
+        viewModel.onSheetDismiss()
+
+        viewModel.onCallActionClick(CallActionType.ADD_CALL)
+
+        assertEquals(null, viewModel.uiState.value.addCallSearch)
+    }
+
+    @Test
+    fun `picking a contact calls its number`() = runSubscribed {
+        viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
+
+        assertEquals(listOf("222"), telecomRepository.calledNumbers)
+        assertEquals(null, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `picking a contact follows the hide number setting`() = runSubscribed {
+        preferenceRepository.setIsNumberHidden(true)
+
+        viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
+
+        assertEquals(listOf("222"), telecomRepository.hiddenCalledNumbers)
+    }
+
+    @Test
+    fun `picking a contact without a number shows call failed`() = runSubscribed {
+        viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa"))
+
+        assertTrue(telecomRepository.calledNumbers.isEmpty())
+        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `a failed contact call shows call failed`() = runSubscribed {
+        telecomRepository.callError = SecurityException("no CALL_PHONE")
+
+        viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
+
+        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `a cancelled contact call shows no message`() = runSubscribed {
+        telecomRepository.callError = CancellationException("screen closed")
+
+        viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
+
+        assertEquals(null, viewModel.uiState.value.message)
+    }
+
+    @Test
     fun `keypad sheet stays open when a call is added`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall())
         viewModel.onShowKeypad()
@@ -162,5 +384,52 @@ class CallViewModelTest {
             listOf(activeCall(), activeCall(id = "c2", state = CallState.INCOMING))
 
         assertEquals(CallViewModel.Sheet.KEYPAD, viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `no full-screen photo while the setting is off`() = runSubscribed {
+        callRepository.calls.value = listOf(photoCall())
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `a ringing call shows the large photo full screen`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(photoCall())
+
+        assertEquals("large", viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `no full-screen photo after the call is answered`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(photoCall())
+        callRepository.calls.value = listOf(photoCall(CallState.ACTIVE))
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `no full-screen photo for a thumbnail-only contact`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(
+            photoCall().copy(
+                caller = CallerIdentity(
+                    name = "Ann",
+                    contact = PhoneLookup(contactId = 1, name = "Ann", photoUri = "photo"),
+                ),
+            ),
+        )
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
+    }
+
+    @Test
+    fun `no full-screen photo for a conference`() = runSubscribed {
+        preferenceRepository.setIsCallerPhotoFullScreen(true)
+        callRepository.calls.value = listOf(photoCall().copy(isConference = true))
+
+        assertNull(viewModel.uiState.value.fullScreenPhotoUri)
     }
 }

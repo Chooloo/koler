@@ -16,13 +16,16 @@ import com.chooloo.www.chooloolib.ui.common.rememberExternalActions
 import com.chooloo.www.chooloolib.ui.components.BottomSheet
 import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.contacts.ContactsScreen
+import com.chooloo.www.chooloolib.ui.contacts.ContactsSelectionBar
+import com.chooloo.www.chooloolib.ui.contacts.ContactsViewModel
 import com.chooloo.www.chooloolib.ui.home.HomeScaffold
 import com.chooloo.www.chooloolib.ui.preferences.PreferencesScreen
 
 @Composable
-fun MainScreen(viewModel: MainViewModel) {
+fun MainScreen(viewModel: MainViewModel, contactsViewModel: ContactsViewModel) {
     val externalActions = rememberExternalActions()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val selectedIds by contactsViewModel.selectedIds.collectAsStateWithLifecycle()
 
     HomeScaffold(
         title = stringResource(R.string.contacts),
@@ -33,6 +36,17 @@ fun MainScreen(viewModel: MainViewModel) {
         onSearchTextChange = viewModel.search::changeText,
         onSearchClose = viewModel.search::close,
         onSettingsOpen = viewModel::onSettingsOpen,
+        selectionContent = if (selectedIds.isNotEmpty()) {
+            {
+                ContactsSelectionBar(
+                    selectedCount = selectedIds.size,
+                    onClear = contactsViewModel::onSelectionCleared,
+                    onDelete = contactsViewModel::onDeleteConfirmed,
+                )
+            }
+        } else {
+            null
+        },
         bottomBarContent = {
             FloatingBubble(
                 icon = Icons.Rounded.PersonAdd,
@@ -44,8 +58,10 @@ fun MainScreen(viewModel: MainViewModel) {
     ) { listPadding ->
         ContactsScreen(
             filter = uiState.searchText,
+            isSelectable = true,
             contentPadding = listPadding,
             onItemClick = { viewModel.onContactSelected(it.id) },
+            viewModel = contactsViewModel,
         )
     }
 

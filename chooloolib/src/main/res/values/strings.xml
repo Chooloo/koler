@@ -25,6 +25,8 @@
     <!--endregion-->
 
     <!--region Theme & Call Modes-->
+    <string name="contact_order_first_name">First name</string>
+    <string name="contact_order_last_name">Last name</string>
     <string name="theme_mode_dark">Dark</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_system">System</string>
@@ -32,6 +34,7 @@
 
     <!--region Actions-->
     <string name="action_call">Call</string>
+    <string name="action_call_number_hidden">Call with number hidden</string>
     <string name="action_clear_recents">Delete All Recent Calls</string>
     <string name="add_contact">Add Contact</string>
     <!--endregion-->
@@ -71,6 +74,8 @@
 
     <!--region Account Type Labels-->
     <string name="type_label_whatsapp">WhatsApp</string>
+    <string name="type_label_signal">Signal</string>
+    <string name="type_label_telegram">Telegram</string>
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->
@@ -79,10 +84,28 @@
     <string name="pref_title_email">Email Us</string>
     <string name="pref_title_report_bugs">Report Bugs</string>
     <string name="pref_title_theme_mode">Theme Mode</string>
+    <string name="pref_title_pure_black">Pure black</string>
+    <string name="explain_pure_black">Only in dark mode</string>
+    <string name="pref_title_contact_order">Sort Contacts By</string>
+    <string name="pref_title_contact_filter">Contacts to Show</string>
+    <string name="contact_filter_all">All contacts</string>
+    <string name="contact_filter_custom">Custom</string>
+    <string name="contact_account_device">Device</string>
+    <string name="contact_account_label" translatable="false">%1$s (%2$s)</string>
     <string name="pref_title_default_page">Default Page</string>
     <string name="pref_title_group_recents">Group recents</string>
     <string name="pref_title_dialpad_tones">Play dialpad tones</string>
     <string name="pref_title_dialpad_vibrate">Vibrate on dialpad keys</string>
+    <string name="pref_title_swipe_to_answer">Swipe to answer</string>
+    <string name="explain_swipe_to_answer">On the incoming call screen, swipe up to answer and down to decline</string>
+    <string name="pref_title_swipe_end_action">Swipe toward end</string>
+    <string name="pref_title_swipe_start_action">Swipe toward start</string>
+    <string name="swipe_action_not_set">Not set</string>
+    <string name="swipe_action_off">Off</string>
+    <string name="explain_set_swipe_actions">Set swipe actions in Settings</string>
+    <string name="pref_title_hide_number">Hide my number</string>
+    <string name="explain_hide_number">Adds #31# before numbers you call from Koler. Some carriers ignore it</string>
+    <string name="pref_title_caller_photo_full_screen">Full-screen caller photo</string>
     <string name="pref_title_manage_blocked">Manage Blocked Numbers</string>
     <string name="explain_clear_recents">All call history will be deleted permanently</string>
     <!--endregion-->
@@ -107,6 +130,7 @@
     <string name="error_contact_deletion_failed">Contact deletion failed</string>
     <string name="error_contact_favorite_change_failed">Contact favorite change failed</string>
     <string name="error_contact_block_change_failed">Failed to change contact block status</string>
+    <string name="error_spam_change_failed">Failed to change spam status</string>
     <!--endregion-->
 
     <!--region Notifications-->
@@ -133,31 +157,69 @@
     <string name="cd_backspace">Backspace</string>
     <string name="cd_copy_number">Copy number</string>
     <string name="cd_split_call">Split Call</string>
+    <string name="hint_swipe_up_to_answer">Swipe up to answer</string>
+    <string name="hint_swipe_down_to_decline">Swipe down to decline</string>
+    <string name="cd_answer_or_decline_call">Answer or decline call</string>
+    <string name="cd_decline_call">Decline Call</string>
     <string name="cd_accept_call">Accept Call</string>
     <string name="cd_hangup_call">Hangup Call</string>
     <string name="cd_manage_call">Manage Call</string>
     <string name="cd_favorite_star">Favorite star</string>
+    <string name="cd_recent_incoming">Incoming call</string>
+    <string name="cd_recent_outgoing">Outgoing call</string>
+    <string name="cd_recent_missed">Missed call</string>
+    <string name="cd_recent_voicemail">Voicemail</string>
+    <string name="cd_recent_rejected">Rejected call</string>
+    <string name="cd_recent_blocked">Blocked call</string>
+    <string name="cd_recent_unknown">Unknown call type</string>
     <!--endregion-->
 
     <string name="settings">Settings</string>
     <string name="cd_search">Search</string>
     <string name="cd_close_search">Close search</string>
     <string name="cd_dialpad">Dialpad</string>
+    <string name="voicemail">Voicemail</string>
     <string name="action_message">Message</string>
     <string name="action_edit">Edit</string>
     <string name="action_block">Block</string>
     <string name="action_unblock">Unblock</string>
+    <string name="action_mark_spam">Mark as spam</string>
+    <string name="action_unmark_spam">Not spam</string>
+    <string name="label_spam">Spam</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
     <string name="recent_calls">History</string>
     <string name="show_all">Show all</string>
     <string name="show_less">Show less</string>
     <string name="emails">Email</string>
     <string name="confirm_delete_contact_title">Delete this contact?</string>
     <string name="confirm_delete_contact">The contact will be removed from this device and its synced accounts.</string>
+    <plurals name="confirm_delete_contacts_title">
+        <item quantity="one">Delete this contact?</item>
+        <item quantity="other">Delete these %d contacts?</item>
+    </plurals>
+    <plurals name="confirm_delete_contacts">
+        <item quantity="one">The contact will be removed from this device and its synced accounts.</item>
+        <item quantity="other">The contacts will be removed from this device and their synced accounts.</item>
+    </plurals>
+    <plurals name="contacts_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="cd_clear_selection">Clear selection</string>
     <string name="error_call_failed">Couldn\'t place the call</string>
     <string name="error_loading_failed">Couldn\'t load this list</string>
     <string name="error_clear_recents_failed">Couldn\'t clear recent calls</string>
+    <string name="action_copy_number">Copy number</string>
+    <string name="action_select">Select</string>
+    <plurals name="confirm_delete_recents_title">
+        <item quantity="one">Delete this call?</item>
+        <item quantity="other">Delete these %d calls?</item>
+    </plurals>
+    <string name="confirm_delete_recents">This can\'t be undone.</string>
+    <string name="error_delete_recents_failed">Couldn\'t delete from call history</string>
+    <string name="error_contact_account_visibility_failed">Couldn\'t change which contacts are shown</string>
     <string name="action_more">More</string>
     <string name="pref_section_appearance">Appearance</string>
     <string name="pref_section_dialer">Dialer</string>
@@ -171,4 +233,9 @@
     <string name="permission_rationale_phone">Allow phone access to place calls.</string>
     <string name="action_grant_access">Grant access</string>
     <string name="action_open_settings">Open settings</string>
+    <string name="action_add_label">Add label</string>
+    <string name="action_edit_label">Edit label</string>
+    <string name="action_save">Save</string>
+    <string name="number_label">Label</string>
+    <string name="error_number_label_change_failed">Couldn\'t change the label</string>
 </resources>

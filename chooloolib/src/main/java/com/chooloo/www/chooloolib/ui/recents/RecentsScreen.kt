@@ -5,11 +5,20 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.RecentGroup
+import com.chooloo.www.chooloolib.ui.common.rememberExternalActions
+import com.chooloo.www.chooloolib.ui.components.ConfirmDialog
+import com.chooloo.www.chooloolib.ui.components.MessageToast
 import com.chooloo.www.chooloolib.ui.components.Permissioned
 
 @Composable
@@ -18,7 +27,6 @@ fun RecentsScreen(
     contentPadding: PaddingValues = PaddingValues(),
     filter: String,
     onItemClick: (RecentGroup) -> Unit,
-    onItemLongClick: ((RecentGroup) -> Unit)? = null,
     viewModel: RecentsViewModel = hiltViewModel(),
 ) {
     Permissioned(
@@ -26,19 +34,46 @@ fun RecentsScreen(
         optionalPermissions = listOf(Manifest.permission.WRITE_CALL_LOG),
         rationaleRes = R.string.permission_rationale_call_log,
     ) {
+        val externalActions = rememberExternalActions()
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-        val isGroupRecentsEnabled by viewModel.isGroupRecentsEnabled.collectAsStateWithLifecycle()
+        var deleteIds by rememberSaveable { mutableStateOf<LongArray?>(null) }
+        var labelNumber by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(key1 = filter) {
             viewModel.onFilterChanged(filter)
         }
+        MessageToast(message = uiState.message, onShown = viewModel::onMessageShown)
         RecentsList(
             modifier = modifier,
             contentPadding = contentPadding,
             items = uiState.items,
-            groupSimilar = isGroupRecentsEnabled && filter.isEmpty(),
+            groupSimilar = uiState.isGroupRecentsEnabled && filter.isEmpty(),
             onItemClick = onItemClick,
-            onItemLongClick = onItemLongClick,
+            onCopyClick = externalActions::copyToClipboard,
+            onSpamClick = viewModel::onSpamToggled,
+            onLabelClick = { labelNumber = it.number },
+            onDeleteClick = { deleteIds = it.recents.map(Recent::id).toLongArray() },
             loadingState = uiState.loadingState,
         )
+        labelNumber?.let { number ->
+            NumberLabelDialog(
+                number = number,
+                initialLabel = uiState.items.find { it.number == number }?.label.orEmpty(),
+                onSave = { viewModel.onLabelSaved(number, it) },
+                onDismiss = { labelNumber = null },
+            )
+        }
+        deleteIds?.let { ids ->
+            ConfirmDialog(
+                title = pluralStringResource(
+                    R.plurals.confirm_delete_recents_title,
+                    ids.size,
+                    ids.size,
+                ),
+                text = stringResource(R.string.confirm_delete_recents),
+                confirmLabel = stringResource(R.string.action_delete),
+                onConfirm = { viewModel.onDeleteConfirmed(ids.toList()) },
+                onDismiss = { deleteIds = null },
+            )
+        }
     }
 }

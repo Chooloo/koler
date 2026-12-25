@@ -7,29 +7,44 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.zIndex
 import com.chooloo.www.chooloolib.R
-import com.chooloo.www.chooloolib.ui.components.DialpadNumber
+import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.components.Keypad
 import com.chooloo.www.chooloolib.ui.components.Reveal
+import com.chooloo.www.chooloolib.ui.contacts.ContactListItem
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 
 @Composable
 fun Dialpad(
     modifier: Modifier = Modifier,
-    value: String,
+    input: DialpadInput,
+    isHiddenCallOffered: Boolean,
+    suggestions: List<Contact>,
+    onSuggestionClick: (Contact) -> Unit,
+    onInputChange: (DialpadInput) -> Unit,
     onCallClick: () -> Unit,
+    onCallHiddenClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onDeleteLongClick: () -> Unit,
     onAddContactClick: () -> Unit,
@@ -40,8 +55,21 @@ fun Dialpad(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Bottom,
     ) {
-        DialpadNumber(number = value)
-        Keypad(onKeyClick = onKeyClick, onKeyLongClick = onKeyLongClick)
+        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            items(suggestions, key = { "${it.id}_${it.number}" }) { contact ->
+                ContactListItem(
+                    contact = contact,
+                    onClick = { onSuggestionClick(contact) },
+                    menuItems = emptyList(),
+                )
+            }
+        }
+        DialpadField(input = input, onInputChange = onInputChange)
+        Keypad(
+            onKeyClick = onKeyClick,
+            onKeyLongClick = onKeyLongClick,
+            showVoicemailHint = true,
+        )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -53,7 +81,11 @@ fun Dialpad(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
             ) {
-                Reveal(visible = value.isNotEmpty(), hiddenOffsetX = sideOffset, hiddenScale = 1f) {
+                Reveal(
+                    visible = input.text.isNotEmpty(),
+                    hiddenOffsetX = sideOffset,
+                    hiddenScale = 1f,
+                ) {
                     FloatingBubble(
                         icon = Icons.Rounded.PersonAdd,
                         contentDescription = stringResource(R.string.cd_add_contact),
@@ -61,17 +93,14 @@ fun Dialpad(
                         size = Sizes.Button,
                     )
                 }
-                FloatingBubble(
-                    icon = Icons.Rounded.Call,
-                    contentDescription = stringResource(R.string.cd_call),
-                    onClick = onCallClick,
-                    size = Sizes.ButtonLarge,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                CallBubble(
+                    isHiddenCallOffered = isHiddenCallOffered,
+                    onCallClick = onCallClick,
+                    onCallHiddenClick = onCallHiddenClick,
                     modifier = Modifier.zIndex(1f),
                 )
                 Reveal(
-                    visible = value.isNotEmpty(),
+                    visible = input.text.isNotEmpty(),
                     hiddenOffsetX = -sideOffset,
                     hiddenScale = 1f,
                 ) {
@@ -84,6 +113,40 @@ fun Dialpad(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CallBubble(
+    isHiddenCallOffered: Boolean,
+    onCallClick: () -> Unit,
+    onCallHiddenClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var isMenuOpen by rememberSaveable { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        FloatingBubble(
+            icon = Icons.Rounded.Call,
+            contentDescription = stringResource(R.string.cd_call),
+            onClick = onCallClick,
+            onLongClick = if (isHiddenCallOffered) ({ isMenuOpen = true }) else null,
+            size = Sizes.ButtonLarge,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        )
+        DropdownMenu(
+            expanded = isMenuOpen,
+            onDismissRequest = { isMenuOpen = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_call_number_hidden)) },
+                onClick = {
+                    isMenuOpen = false
+                    onCallHiddenClick()
+                },
+            )
         }
     }
 }

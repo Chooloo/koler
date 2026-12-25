@@ -31,9 +31,11 @@ fun SwitchPreferenceListItem(
     title: String,
     value: Boolean,
     onValueChange: (Boolean) -> Unit,
+    description: String? = null,
 ) {
     ListItem(
         title = title,
+        subtitle = description,
         modifier = Modifier.toggleable(
             value = value,
             role = Role.Switch,

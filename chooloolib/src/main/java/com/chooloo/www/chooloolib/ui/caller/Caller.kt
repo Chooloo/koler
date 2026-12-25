@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -46,15 +47,19 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.domain.enum.ChatApp
+import com.chooloo.www.chooloolib.domain.model.Chat
 import com.chooloo.www.chooloolib.domain.model.Phone
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.ui.common.LoadingState
+import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.chooloolib.ui.components.Avatar
 import com.chooloo.www.chooloolib.ui.components.Empty
 import com.chooloo.www.chooloolib.ui.components.Loading
 import com.chooloo.www.chooloolib.ui.components.RoundAction
 import com.chooloo.www.chooloolib.ui.components.list.HeaderListItem
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
+import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 import com.chooloo.www.chooloolib.ui.recents.RecentTypeIcon
 import com.chooloo.www.chooloolib.ui.theme.Layout
 import com.chooloo.www.chooloolib.ui.theme.Sizes
@@ -65,7 +70,7 @@ fun Caller(
     state: CallerViewModel.UiState,
     onCall: (String) -> Unit,
     onMessage: (String) -> Unit,
-    onWhatsapp: (String) -> Unit,
+    onChat: (Chat) -> Unit,
     onEmail: (String) -> Unit,
     onCopy: (String) -> Unit,
     onToggleFavorite: () -> Unit,
@@ -91,7 +96,7 @@ fun Caller(
             state,
             onCall,
             onMessage,
-            onWhatsapp,
+            onChat,
             onEdit,
             onAddContact,
             onToggleBlocked,
@@ -99,7 +104,9 @@ fun Caller(
         )
         if (state.details.phones.size > 1) {
             Section(R.string.phones) {
-                state.details.phones.forEach { phone -> PhoneRow(phone, onCall, onMessage, onCopy) }
+                state.details.phones.forEach { phone ->
+                    key(phone.number) { PhoneRow(phone, onCall, onMessage, onCopy) }
+                }
             }
         }
         if (state.details.emails.isNotEmpty()) {
@@ -121,7 +128,7 @@ private fun Header(
     onToggleFavorite: () -> Unit,
     onCopy: (String) -> Unit,
 ) {
-    val title = state.name ?: state.number ?: stringResource(R.string.caller_unknown)
+    val title = state.name ?: state.number?.forceLtr() ?: stringResource(R.string.caller_unknown)
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -142,8 +149,16 @@ private fun Header(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (state.name != null && state.hasNumber) {
-                state.number?.let { NumberChip(it, state.details.phones, onCopy) }
+            state.number?.takeIf { state.hasNumber }?.let { number ->
+                if (state.name != null) {
+                    NumberChip(number, state.savedPhone, onCopy)
+                } else {
+                    CopyChip(
+                        label = stringResource(R.string.action_copy_number),
+                        iconDescription = null,
+                        onClick = { onCopy(number) },
+                    )
+                }
             }
         }
         state.contact?.let { contact ->
@@ -164,17 +179,27 @@ private fun Header(
 }
 
 @Composable
-private fun NumberChip(number: String, phones: List<Phone>, onCopy: (String) -> Unit) {
+private fun NumberChip(number: String, savedPhone: Phone?, onCopy: (String) -> Unit) {
     val resources = LocalResources.current
-    val typeLabel = phones.firstOrNull { it.number == number }
-        ?.let { PhoneContract.getTypeLabel(resources, it.type, it.label).toString() }
-    AssistChip(
+    val typeLabel = savedPhone?.let {
+        PhoneContract.getTypeLabel(resources, it.type, it.label).toString()
+    }
+    CopyChip(
+        label = listOfNotNull(number.forceLtr(), typeLabel).joinToString(" · "),
+        iconDescription = stringResource(R.string.cd_copy_number),
         onClick = { onCopy(number) },
-        label = { Text(listOfNotNull(number, typeLabel).joinToString(" · ")) },
+    )
+}
+
+@Composable
+private fun CopyChip(label: String, iconDescription: String?, onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label) },
         trailingIcon = {
             Icon(
                 imageVector = Icons.Rounded.ContentCopy,
-                contentDescription = stringResource(R.string.cd_copy_number),
+                contentDescription = iconDescription,
                 modifier = Modifier.size(AssistChipDefaults.IconSize),
             )
         },
@@ -193,7 +218,7 @@ private fun Actions(
     state: CallerViewModel.UiState,
     onCall: (String) -> Unit,
     onMessage: (String) -> Unit,
-    onWhatsapp: (String) -> Unit,
+    onChat: (Chat) -> Unit,
     onEdit: (Long) -> Unit,
     onAddContact: (String?) -> Unit,
     onToggleBlocked: () -> Unit,
@@ -223,12 +248,13 @@ private fun Actions(
                 },
             )
         }
-        state.details.whatsappNumber?.let {
-            add(
-                CallerAction(Icons.Rounded.Chat, stringResource(R.string.type_label_whatsapp)) {
-                    onWhatsapp(it)
-                },
-            )
+        state.details.chats.forEach { chat ->
+            val label = when (chat.app) {
+                ChatApp.WHATSAPP -> R.string.type_label_whatsapp
+                ChatApp.SIGNAL -> R.string.type_label_signal
+                ChatApp.TELEGRAM -> R.string.type_label_telegram
+            }
+            add(CallerAction(Icons.Rounded.Chat, stringResource(label)) { onChat(chat) })
         }
         if (contact != null) {
             add(
@@ -304,10 +330,12 @@ private fun PhoneRow(
 ) {
     val resources = LocalResources.current
     ListItem(
-        title = phone.number,
+        title = phone.number.forceLtr(),
         subtitle = PhoneContract.getTypeLabel(resources, phone.type, phone.label).toString(),
         onClick = { onCall(phone.number) },
-        onLongClick = { onCopy(phone.number) },
+        menuItems = listOf(
+            ListMenuItem(R.string.action_copy_number) { onCopy(phone.number) },
+        ),
         endContainer = {
             IconButton(onClick = { onMessage(phone.number) }) {
                 Icon(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.action_message))
@@ -332,14 +360,22 @@ private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (St
             )
             val duration =
                 recent.durationSeconds.takeIf { it > 0 }?.let(DateUtils::formatElapsedTime)
-            ListItem(
-                title = listOfNotNull(time, duration).joinToString(" · "),
-                onClick = { onCall(recent.number) },
-                onLongClick = { onCopy(recent.number) },
-                endContainer = {
-                    RecentTypeIcon(type = recent.type, contentDescription = null)
-                },
-            )
+            key(recent.id) {
+                ListItem(
+                    title = listOfNotNull(time, duration).joinToString(" · "),
+                    onClick = { onCall(recent.number) },
+                    menuItems = if (recent.number.isEmpty()) {
+                        emptyList()
+                    } else {
+                        listOf(
+                            ListMenuItem(R.string.action_copy_number) { onCopy(recent.number) },
+                        )
+                    },
+                    endContainer = {
+                        RecentTypeIcon(type = recent.type)
+                    },
+                )
+            }
         }
         if (history.size > Layout.COLLAPSED_HISTORY_SIZE) {
             TextButton(

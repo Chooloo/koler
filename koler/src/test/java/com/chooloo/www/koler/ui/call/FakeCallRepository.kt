@@ -10,7 +10,9 @@ class FakeCallRepository : CallRepository {
     override val calls = MutableStateFlow<List<Call>>(emptyList())
     override val audio = MutableStateFlow(CallAudio())
     override val canAddCall = MutableStateFlow(true)
+    override val canSwap = MutableStateFlow(false)
     override val hasPendingOutgoing = MutableStateFlow(false)
+    override val isCallScreenShown = MutableStateFlow(false)
 
     val actions = mutableListOf<String>()
 
@@ -18,14 +20,17 @@ class FakeCallRepository : CallRepository {
     override fun decline(callId: String) = record("decline $callId")
     override fun hold(callId: String) = record("hold $callId")
     override fun unhold(callId: String) = record("unhold $callId")
-    override fun swap(callId: String) = record("swap $callId")
+    override fun swap() = record("swap")
     override fun merge(callId: String) = record("merge $callId")
     override fun separate(callId: String) = record("separate $callId")
-    override fun playDtmf(callId: String, key: Char) = record("dtmf $callId $key")
+    override fun startDtmf(callId: String, key: Char) = record("dtmf start $callId $key")
+    override fun stopDtmf(callId: String) = record("dtmf stop $callId")
     override fun selectPhoneAccount(callId: String, accountId: String) =
         record("account $callId $accountId")
     override fun setMuted(isMuted: Boolean) = record("muted $isMuted")
     override fun setAudioRoute(route: AudioRoute) = record("route $route")
+    override fun setBluetoothDevice(deviceId: String) = record("bluetooth $deviceId")
+    override fun setCallScreenShown(isShown: Boolean) = record("screen shown $isShown")
 
     private fun record(action: String) {
         actions += action

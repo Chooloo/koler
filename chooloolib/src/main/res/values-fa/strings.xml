@@ -45,6 +45,8 @@
     <string name="pref_title_email">به ما ایمیل بزنید</string>
     <string name="pref_title_report_bugs">گزارش مشکل</string>
     <string name="pref_title_theme_mode">حالت نمایه</string>
+    <string name="pref_title_pure_black">سیاه خالص</string>
+    <string name="explain_pure_black">فقط در حالت تیره</string>
     <string name="pref_title_default_page">صفحه پیش فرض</string>
     <string name="pref_title_dialpad_vibrate">لرزش هنگام فشردن شماره گیر</string>
     <string name="pref_title_manage_blocked">مدیریت شماره های مسدودشده</string>
@@ -149,4 +151,9 @@
         <item quantity="one">%d تماس بی‌پاسخ</item>
         <item quantity="other">%d تماس بی‌پاسخ</item>
     </plurals>
+    <string name="pref_title_swipe_end_action">کشیدن به سمت انتها</string>
+    <string name="pref_title_swipe_start_action">کشیدن به سمت ابتدا</string>
+    <string name="swipe_action_not_set">تنظیم نشده</string>
+    <string name="swipe_action_off">خاموش</string>
+    <string name="explain_set_swipe_actions">کنش‌های کشیدن را در تنظیمات تعیین کنید</string>
 </resources>

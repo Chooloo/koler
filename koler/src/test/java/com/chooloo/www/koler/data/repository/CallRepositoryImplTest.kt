@@ -1,8 +1,13 @@
 package com.chooloo.www.koler.data.repository
 
 import android.telecom.TelecomManager
+import com.chooloo.www.chooloolib.domain.usecase.IdentifyCaller
+import com.chooloo.www.chooloolib.testing.FakeNumberLabelRepository
+import com.chooloo.www.chooloolib.testing.FakePhoneRepository
+import com.chooloo.www.chooloolib.testing.FakeSpamRepository
 import com.chooloo.www.koler.data.mapper.CallMapper
 import com.chooloo.www.koler.domain.enum.AudioRoute
+import kotlinx.coroutines.test.TestScope
 import org.junit.Test
 
 class CallRepositoryImplTest {
@@ -12,6 +17,9 @@ class CallRepositoryImplTest {
                 isAccessible = true
             }.newInstance(),
         ),
+        IdentifyCaller(FakePhoneRepository(), FakeNumberLabelRepository()),
+        FakeSpamRepository(),
+        TestScope(),
     )
 
     @Test
@@ -22,5 +30,10 @@ class CallRepositoryImplTest {
     @Test
     fun `audio route with no bound service does not throw`() {
         repository.setAudioRoute(AudioRoute.SPEAKER)
+    }
+
+    @Test
+    fun `bluetooth device with no bound service does not throw`() {
+        repository.setBluetoothDevice("unknown")
     }
 }

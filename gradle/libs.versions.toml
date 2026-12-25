@@ -3,7 +3,6 @@ agp = '9.5.0'
 kotlin = '2.4.21'
 ksp = '2.3.13'
 hilt = '2.60.1'
-foojay-resolver = '1.0.0'
 ktlint-plugin = '14.2.0'
 ktlint-cli = '1.8.0'
 compose-bom = '2026.09.00'
@@ -19,7 +18,7 @@ turbine = '1.2.1'
 compile-sdk = '37'
 target-sdk = '36'
 min-sdk = '29'
-jvm-toolchain = '17'
+jvm-toolchain = '21'
 
 [libraries]
 compose-bom = { module = 'androidx.compose:compose-bom', version.ref = 'compose-bom' }
@@ -51,5 +50,4 @@ android-library = { id = 'com.android.library', version.ref = 'agp' }
 kotlin-compose = { id = 'org.jetbrains.kotlin.plugin.compose', version.ref = 'kotlin' }
 ksp = { id = 'com.google.devtools.ksp', version.ref = 'ksp' }
 hilt = { id = 'com.google.dagger.hilt.android', version.ref = 'hilt' }
-foojay-resolver = { id = 'org.gradle.toolchains.foojay-resolver-convention', version.ref = 'foojay-resolver' }
 ktlint = { id = 'org.jlleitschuh.gradle.ktlint', version.ref = 'ktlint-plugin' }

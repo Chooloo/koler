@@ -1,6 +1,8 @@
 package com.chooloo.www.chooloolib.testing
 
+import com.chooloo.www.chooloolib.domain.enum.ContactOrder
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
@@ -19,6 +21,14 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
         it.copy(themeMode = themeMode)
     }
 
+    override suspend fun setIsPureBlackEnabled(isEnabled: Boolean) = state.update {
+        it.copy(isPureBlackEnabled = isEnabled)
+    }
+
+    override suspend fun setContactOrder(contactOrder: ContactOrder) = state.update {
+        it.copy(contactOrder = contactOrder)
+    }
+
     override suspend fun setIsGroupRecentsEnabled(isEnabled: Boolean) = state.update {
         it.copy(isGroupRecentsEnabled = isEnabled)
     }
@@ -29,4 +39,23 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
 
     override suspend fun setIsDialpadVibrateEnabled(isEnabled: Boolean) =
         state.update { it.copy(isDialpadVibrateEnabled = isEnabled) }
+
+    override suspend fun setIsSwipeToAnswerEnabled(isEnabled: Boolean) =
+        state.update { it.copy(isSwipeToAnswerEnabled = isEnabled) }
+
+    override suspend fun setIsNumberHidden(isHidden: Boolean) =
+        state.update { it.copy(isNumberHidden = isHidden) }
+
+    override suspend fun setIsCallerPhotoFullScreen(isFullScreen: Boolean) =
+        state.update { it.copy(isCallerPhotoFullScreen = isFullScreen) }
+
+    override suspend fun setIsContactFilterCustom(isCustom: Boolean) = state.update {
+        it.copy(isContactFilterCustom = isCustom)
+    }
+
+    override suspend fun setSwipeEndAction(action: SwipeAction) =
+        state.update { it.copy(swipeEndAction = action) }
+
+    override suspend fun setSwipeStartAction(action: SwipeAction) =
+        state.update { it.copy(swipeStartAction = action) }
 }

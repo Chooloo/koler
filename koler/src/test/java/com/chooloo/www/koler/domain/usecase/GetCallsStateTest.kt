@@ -42,6 +42,39 @@ class GetCallsStateTest {
     }
 
     @Test
+    fun `a merged call alone is a conference, not multiple calls`() {
+        val conference = call("conf", CallState.ACTIVE).copy(isConference = true)
+        assertEquals(
+            CallsState.CONFERENCE,
+            getCallsState(
+                listOf(
+                    conference,
+                    call("a", CallState.CONFERENCED),
+                    call("b", CallState.CONFERENCED),
+                ),
+                false,
+            ),
+        )
+    }
+
+    @Test
+    fun `a conference with another call is multiple calls`() {
+        val conference = call("conf", CallState.ACTIVE).copy(isConference = true)
+        assertEquals(
+            CallsState.ACTIVE_MULTI,
+            getCallsState(
+                listOf(
+                    conference,
+                    call("a", CallState.CONFERENCED),
+                    call("b", CallState.CONFERENCED),
+                    call("c", CallState.HOLDING),
+                ),
+                false,
+            ),
+        )
+    }
+
+    @Test
     fun `dialing connecting account selection and disconnected map to their states`() {
         assertEquals(
             CallsState.OUTGOING,
