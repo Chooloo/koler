@@ -36,6 +36,7 @@ import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Phone as PhoneModel
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -115,7 +116,7 @@ class ContactRepositoryImpl @Inject constructor(
                     normalizedNumber = row.string(Phone.NORMALIZED_NUMBER),
                 )
             }.map { rows ->
-                val countryIso = telephonyManager.simCountryIso
+                val countryIso = telephonyManager.simCountryIso.uppercase(Locale.ROOT)
                 distinctPhoneContacts(rows) {
                     PhoneNumberUtils.formatNumberToE164(it, countryIso)
                 }

@@ -64,6 +64,7 @@ class TelecomRepositoryImpl @Inject constructor(
 
     internal companion object {
         private const val HIDE_NUMBER_PREFIX = "#31#"
+        private val KNOWN_EMERGENCY_NUMBERS = setOf("112", "911")
 
         fun hiddenNumber(number: String, isEmergencyNumber: (String) -> Boolean): String {
             val isCode = number.startsWith("*") || number.startsWith("#")
@@ -74,13 +75,21 @@ class TelecomRepositoryImpl @Inject constructor(
             }
         }
 
+        // When the check itself fails, 112 and 911 must still go through, without the prefix.
+        private fun isKnownEmergency(number: String, error: Exception): Boolean =
+            if (number in KNOWN_EMERGENCY_NUMBERS) {
+                true
+            } else {
+                throw TelephonyUnavailableException(error)
+            }
+
         private fun isEmergency(number: String, isEmergencyNumber: (String) -> Boolean): Boolean =
             try {
                 isEmergencyNumber(number)
             } catch (error: UnsupportedOperationException) {
-                throw TelephonyUnavailableException(error)
+                isKnownEmergency(number, error)
             } catch (error: IllegalStateException) {
-                throw TelephonyUnavailableException(error)
+                isKnownEmergency(number, error)
             }
     }
 }

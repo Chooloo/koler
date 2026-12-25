@@ -43,15 +43,11 @@ class RecentRepositoryImpl @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : RecentRepository {
     override fun recents(filter: String): Flow<List<Recent>> {
-        val pattern = filter.takeIf { it.isNotEmpty() }?.let { "%$it%" }
-        return observeRecents(
-            selection = pattern?.let { "(${Calls.CACHED_NAME} LIKE ? OR ${Calls.NUMBER} LIKE ?)" },
-            selectionArgs = pattern?.let { arrayOf(it, it) },
-        ).mapLatest { recents ->
+        return observeRecents(selection = null, selectionArgs = null).mapLatest { recents ->
             val lookups = phoneRepository.lookupAll(
                 recents.map { it.number }.filterTo(mutableSetOf()) { it.isNotEmpty() },
             )
-            recents.map { recent ->
+            val shown = recents.map { recent ->
                 val lookup = lookups[recent.number] ?: return@map recent
                 recent.copy(
                     name = lookup.name ?: recent.name,
@@ -60,6 +56,12 @@ class RecentRepositoryImpl @Inject constructor(
                     numberType = lookup.type,
                     numberLabel = lookup.label,
                 )
+            }
+            // Filtered here, not in the query, so that the search matches the name the row shows.
+            shown.filter {
+                it.name?.contains(filter, ignoreCase = true) == true ||
+                    it.number.contains(filter, ignoreCase = true) ||
+                    filter.isEmpty()
             }
         }.flowOn(ioDispatcher)
     }

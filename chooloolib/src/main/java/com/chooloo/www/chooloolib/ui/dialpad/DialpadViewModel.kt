@@ -83,7 +83,7 @@ class DialpadViewModel @Inject constructor(
     }
 
     fun setNumber(number: String) {
-        onInputChange(DialpadInput(number))
+        onInputChange(DialpadInput(number.replace(URI_PARAMETERS, "")))
     }
 
     fun onInputChange(input: DialpadInput) {
@@ -194,7 +194,10 @@ class DialpadViewModel @Inject constructor(
         val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
         val COMBINING_MARKS = Regex("\\p{Mn}+")
 
-        fun isDialable(char: Char) = char.isDigit() || char in "+#*"
+        // RFC 3966 parameters such as ";ext=89", which are not part of the number to dial.
+        val URI_PARAMETERS = Regex(";[A-Za-z-]+=.*")
+
+        fun isDialable(char: Char) = char.isDigit() || char in "+#*,;"
 
         fun keypadContact(contact: Contact) = KeypadContact(
             contact = contact,

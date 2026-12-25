@@ -23,9 +23,16 @@ fun AddCallSheet(
     onSearchChange: (String) -> Unit,
     onSearchClose: () -> Unit,
     onContactClick: (Contact) -> Unit,
+    onClose: () -> Unit,
 ) {
     val activity = checkNotNull(LocalActivity.current) { "AddCallSheet needs an activity" }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onSearchClose() }
+    // The call screen shows over the lock screen, so contacts must not stay browsable there.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (!activity.isChangingConfigurations) {
+            onSearchClose()
+            onClose()
+        }
+    }
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
         Column {
