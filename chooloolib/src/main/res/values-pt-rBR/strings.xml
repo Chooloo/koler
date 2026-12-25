@@ -143,6 +143,8 @@
     <string name="pref_title_dialpad_tones">Tons do teclado</string>
     <string name="pref_title_donate">Doar</string>
     <string name="pref_title_group_recents">Agrupar recentes</string>
+    <string name="pref_title_tap_to_call">Toque para ligar</string>
+    <string name="action_view_details">Ver detalhes</string>
     <string name="recent_calls">Histórico</string>
     <string name="show_all">Mostrar tudo</string>
     <string name="show_less">Mostrar menos</string>

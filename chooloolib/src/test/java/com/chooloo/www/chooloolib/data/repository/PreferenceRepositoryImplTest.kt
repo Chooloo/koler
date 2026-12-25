@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PreferenceRepositoryImplTest {
@@ -36,6 +38,18 @@ class PreferenceRepositoryImplTest {
         repository.setSwipeEndAction(SwipeAction.OFF)
 
         assertEquals(SwipeAction.OFF, repository.settings.first().swipeEndAction)
+    }
+
+    @Test
+    fun `tap to call never chosen reads as off`() = runTest {
+        assertFalse(repository.settings.first().isTapToCallEnabled)
+    }
+
+    @Test
+    fun `tap to call turned on reads back on`() = runTest {
+        repository.setIsTapToCallEnabled(true)
+
+        assertTrue(repository.settings.first().isTapToCallEnabled)
     }
 
     private class InMemoryDataStore : DataStore<Preferences> {

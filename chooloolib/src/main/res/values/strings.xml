@@ -94,6 +94,7 @@
     <string name="contact_account_label" translatable="false">%1$s (%2$s)</string>
     <string name="pref_title_default_page">Default Page</string>
     <string name="pref_title_group_recents">Group recents</string>
+    <string name="pref_title_tap_to_call">Tap to call</string>
     <string name="pref_title_dialpad_tones">Play dialpad tones</string>
     <string name="pref_title_dialpad_vibrate">Vibrate on dialpad keys</string>
     <string name="pref_title_swipe_to_answer">Swipe to answer</string>
@@ -212,6 +213,7 @@
     <string name="error_loading_failed">Couldn\'t load this list</string>
     <string name="error_clear_recents_failed">Couldn\'t clear recent calls</string>
     <string name="action_copy_number">Copy number</string>
+    <string name="action_view_details">View details</string>
     <string name="action_select">Select</string>
     <plurals name="confirm_delete_recents_title">
         <item quantity="one">Delete this call?</item>

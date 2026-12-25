@@ -11,6 +11,7 @@ data class Settings(
     val isPureBlackEnabled: Boolean = false,
     val contactOrder: ContactOrder = ContactOrder.FIRST_NAME,
     val isGroupRecentsEnabled: Boolean = false,
+    val isTapToCallEnabled: Boolean = false,
     val isDialpadTonesEnabled: Boolean = true,
     val isDialpadVibrateEnabled: Boolean = true,
     val isSwipeToAnswerEnabled: Boolean = false,

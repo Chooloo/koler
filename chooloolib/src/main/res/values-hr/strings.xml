@@ -132,6 +132,8 @@
     <string name="pref_title_dialpad_vibrate">Vibracija tipkovnice</string>
     <string name="pref_title_donate">Doniraj</string>
     <string name="pref_title_group_recents">Grupiraj nedavne</string>
+    <string name="pref_title_tap_to_call">Dodirni za poziv</string>
+    <string name="action_view_details">Prikaži detalje</string>
     <string name="pref_title_manage_blocked">Blokirani brojevi</string>
     <string name="pref_title_theme_mode">Tema</string>
     <string name="pref_title_pure_black">Čista crna</string>

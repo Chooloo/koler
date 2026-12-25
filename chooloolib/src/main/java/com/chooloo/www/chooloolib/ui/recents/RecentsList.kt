@@ -21,7 +21,9 @@ fun RecentsList(
     contentPadding: PaddingValues = PaddingValues(),
     items: List<Recent>,
     groupSimilar: Boolean = false,
+    isTapToCallEnabled: Boolean,
     onItemClick: (item: RecentGroup) -> Unit,
+    onCallClick: (String) -> Unit,
     onCopyClick: (String) -> Unit,
     onSpamClick: (Recent) -> Unit,
     onLabelClick: (Recent) -> Unit,
@@ -58,11 +60,15 @@ fun RecentsList(
                 if (latest.isSpam) R.string.action_unmark_spam else R.string.action_mark_spam
             val labelAction =
                 if (latest.label == null) R.string.action_add_label else R.string.action_edit_label
+            val number = latest.number
+            val isCallOnClick = isTapToCallEnabled && number.isNotEmpty()
             RecentListItem(
                 group = group,
-                onClick = { onItemClick(group) },
+                onClick = { if (isCallOnClick) onCallClick(number) else onItemClick(group) },
                 menuItems = buildList {
-                    val number = latest.number
+                    if (isCallOnClick) {
+                        add(ListMenuItem(R.string.action_view_details) { onItemClick(group) })
+                    }
                     if (number.isNotEmpty()) {
                         add(ListMenuItem(R.string.action_copy_number) { onCopyClick(number) })
                         add(ListMenuItem(spamLabel) { onSpamClick(latest) })

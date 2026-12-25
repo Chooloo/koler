@@ -143,6 +143,8 @@
     <string name="pref_title_dialpad_tones">Dźwięki klawiatury</string>
     <string name="pref_title_donate">Wesprzyj</string>
     <string name="pref_title_group_recents">Grupuj ostatnie</string>
+    <string name="pref_title_tap_to_call">Dotknij, aby zadzwonić</string>
+    <string name="action_view_details">Pokaż szczegóły</string>
     <string name="recent_calls">Historia</string>
     <string name="show_all">Pokaż wszystko</string>
     <string name="show_less">Pokaż mniej</string>

@@ -2,10 +2,14 @@ package com.chooloo.www.chooloolib.ui.recents
 
 import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.model.Recent
+import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeNumberLabelRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeSpamRepository
+import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import java.io.IOException
@@ -14,6 +18,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -26,8 +31,47 @@ class RecentsViewModelTest {
     private val recents = FakeRecentRepository()
     private val spam = FakeSpamRepository(setOf(marked.number))
     private val labels = FakeNumberLabelRepository(mapOf("222" to "Plumber"))
+    private val telecom = FakeTelecomRepository()
+    private val preferences = FakePreferenceRepository(Settings(isTapToCallEnabled = true))
     private val viewModel by lazy {
-        RecentsViewModel(recents, spam, labels, FakePreferenceRepository())
+        RecentsViewModel(recents, spam, labels, CallNumber(telecom, preferences), preferences)
+    }
+
+    @Test
+    fun `tap to call setting reaches the ui state`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+
+        assertTrue(viewModel.uiState.value.isTapToCallEnabled)
+    }
+
+    @Test
+    fun `call click calls the number`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+
+        viewModel.onCallClick("0501234567")
+
+        assertEquals(listOf("0501234567"), telecom.calledNumbers)
+        assertNull(viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `call failure shows message`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+        telecom.callError = SecurityException("no CALL_PHONE")
+
+        viewModel.onCallClick("0501234567")
+
+        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `call with telephony unavailable shows message`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.uiState.launchIn(backgroundScope)
+        telecom.callError = TelephonyUnavailableException(IllegalStateException("no telephony"))
+
+        viewModel.onCallClick("0501234567")
+
+        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
     }
 
     @Test
