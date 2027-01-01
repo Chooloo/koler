@@ -1,6 +1,5 @@
 package com.chooloo.www.koler.ui.call
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -12,6 +11,7 @@ import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.chooloolib.ui.components.BottomSheet
 import com.chooloo.www.chooloolib.ui.components.DialpadNumber
 import com.chooloo.www.chooloolib.ui.components.Keypad
+import com.chooloo.www.chooloolib.ui.components.KeypadLayout
 import com.chooloo.www.chooloolib.ui.components.MessageToast
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
@@ -51,10 +51,10 @@ fun CallScreen(
         skipPartiallyExpanded = true,
         onDismiss = callViewModel::onSheetDismiss,
     ) {
-        Column {
-            DialpadNumber(number = uiState.keypadValue)
-            Keypad(onKeyClick = callViewModel::onKeypadKeyClick)
-        }
+        KeypadLayout(
+            number = { DialpadNumber(number = uiState.keypadValue) },
+            keypad = { Keypad(onKeyClick = callViewModel::onKeypadKeyClick) },
+        )
     }
 
     BottomSheet(

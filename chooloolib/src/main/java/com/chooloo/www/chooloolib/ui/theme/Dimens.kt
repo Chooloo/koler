@@ -20,7 +20,10 @@ object Sizes {
     val Button = 56.dp
     val ButtonLarge = 72.dp
     val KeypadKey = 80.dp
+    val KeypadKeyMin = 48.dp
+    val KeypadPaneMin = ButtonLarge + (Button + Spacing.Medium) * 2
     val KeypadHintIcon = 14.dp
+    val KeypadHintKeyMin = 64.dp
     val CompactListItem = 64.dp
     val FloatingBarInset = Bar + Spacing.Medium * 2
     val SwipeThreshold = 72.dp

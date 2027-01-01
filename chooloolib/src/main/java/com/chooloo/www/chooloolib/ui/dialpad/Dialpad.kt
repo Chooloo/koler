@@ -2,7 +2,6 @@ package com.chooloo.www.chooloolib.ui.dialpad
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +29,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.components.Keypad
+import com.chooloo.www.chooloolib.ui.components.KeypadLayout
 import com.chooloo.www.chooloolib.ui.components.Reveal
 import com.chooloo.www.chooloolib.ui.contacts.ContactListItem
 import com.chooloo.www.chooloolib.ui.theme.Sizes
@@ -51,70 +51,76 @@ fun Dialpad(
     onKeyClick: (key: Char) -> Unit,
     onKeyLongClick: ((key: Char) -> Unit)?,
 ) {
-    Column(
+    KeypadLayout(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Bottom,
-    ) {
-        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            items(suggestions, key = { "${it.id}_${it.number}" }) { contact ->
-                ContactListItem(
-                    contact = contact,
-                    onClick = { onSuggestionClick(contact) },
-                    menuItems = emptyList(),
-                )
+        suggestions = {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(suggestions, key = { "${it.id}_${it.number}" }) { contact ->
+                    ContactListItem(
+                        contact = contact,
+                        onClick = { onSuggestionClick(contact) },
+                        menuItems = emptyList(),
+                    )
+                }
             }
-        }
-        DialpadField(input = input, onInputChange = onInputChange)
-        Keypad(
-            onKeyClick = onKeyClick,
-            onKeyLongClick = onKeyLongClick,
-            voicemailKey = DialpadViewModel.VOICEMAIL_KEY,
-        )
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = Spacing.Medium),
-        ) {
-            val sideOffset = Sizes.Button / 2 + Spacing.Medium + Sizes.ButtonLarge / 2
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+        },
+        number = {
+            DialpadField(input = input, onInputChange = onInputChange)
+        },
+        keypad = {
+            Keypad(
+                onKeyClick = onKeyClick,
+                onKeyLongClick = onKeyLongClick,
+                voicemailKey = DialpadViewModel.VOICEMAIL_KEY,
+            )
+        },
+        actions = {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = Spacing.Medium),
             ) {
-                Reveal(
-                    visible = input.text.isNotEmpty(),
-                    hiddenOffsetX = sideOffset,
-                    hiddenScale = 1f,
+                val sideOffset = Sizes.Button / 2 + Spacing.Medium + Sizes.ButtonLarge / 2
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
                 ) {
-                    FloatingBubble(
-                        icon = Icons.Rounded.PersonAdd,
-                        contentDescription = stringResource(R.string.cd_add_contact),
-                        onClick = onAddContactClick,
-                        size = Sizes.Button,
+                    Reveal(
+                        visible = input.text.isNotEmpty(),
+                        hiddenOffsetX = sideOffset,
+                        hiddenScale = 1f,
+                    ) {
+                        FloatingBubble(
+                            icon = Icons.Rounded.PersonAdd,
+                            contentDescription = stringResource(R.string.cd_add_contact),
+                            onClick = onAddContactClick,
+                            size = Sizes.Button,
+                        )
+                    }
+                    CallBubble(
+                        isHiddenCallOffered = isHiddenCallOffered,
+                        onCallClick = onCallClick,
+                        onCallHiddenClick = onCallHiddenClick,
+                        modifier = Modifier.zIndex(1f),
                     )
-                }
-                CallBubble(
-                    isHiddenCallOffered = isHiddenCallOffered,
-                    onCallClick = onCallClick,
-                    onCallHiddenClick = onCallHiddenClick,
-                    modifier = Modifier.zIndex(1f),
-                )
-                Reveal(
-                    visible = input.text.isNotEmpty(),
-                    hiddenOffsetX = -sideOffset,
-                    hiddenScale = 1f,
-                ) {
-                    FloatingBubble(
-                        icon = Icons.AutoMirrored.Rounded.Backspace,
-                        contentDescription = stringResource(R.string.cd_backspace),
-                        onClick = onDeleteClick,
-                        onLongClick = onDeleteLongClick,
-                        size = Sizes.Button,
-                    )
+                    Reveal(
+                        visible = input.text.isNotEmpty(),
+                        hiddenOffsetX = -sideOffset,
+                        hiddenScale = 1f,
+                    ) {
+                        FloatingBubble(
+                            icon = Icons.AutoMirrored.Rounded.Backspace,
+                            contentDescription = stringResource(R.string.cd_backspace),
+                            onClick = onDeleteClick,
+                            onLongClick = onDeleteLongClick,
+                            size = Sizes.Button,
+                        )
+                    }
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
