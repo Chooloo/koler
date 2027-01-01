@@ -91,6 +91,7 @@
     <string name="settings">Einstellungen</string>
     <string name="cd_search">Suche</string>
     <string name="action_edit">Bearbeiten</string>
+    <string name="action_edit_before_calling">Vor dem Anrufen bearbeiten</string>
     <string name="action_delete">Löschen</string>
     <string name="action_block">Blockieren</string>
     <string name="action_cancel">Abbrechen</string>

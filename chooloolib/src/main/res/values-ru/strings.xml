@@ -89,6 +89,7 @@
     <string name="settings">Настройки</string>
     <string name="cd_search">Поиск</string>
     <string name="action_edit">Редактировать</string>
+    <string name="action_edit_before_calling">Редактировать перед вызовом</string>
     <string name="action_delete">Удалить</string>
     <string name="action_block">Заблокировать</string>
     <string name="action_cancel">Отмена</string>

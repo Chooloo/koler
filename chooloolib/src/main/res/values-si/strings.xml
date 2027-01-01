@@ -93,6 +93,7 @@
     <string name="settings">සැකසුම්</string>
     <string name="cd_search">සොයන්න</string>
     <string name="action_edit">සංස්කරණය</string>
+    <string name="action_edit_before_calling">ඇමතීමට පෙර සංස්කරණය කරන්න</string>
     <string name="action_delete">මකන්න</string>
     <string name="action_block">අවහිර කරන්න</string>
     <string name="action_cancel">අවලංගු කරන්න</string>

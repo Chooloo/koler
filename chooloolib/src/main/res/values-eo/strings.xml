@@ -51,6 +51,7 @@
     <string name="action_clear_recents">Forigi ĉiujn lastajn vokojn</string>
     <string name="action_delete">Forigi</string>
     <string name="action_edit">Redakti</string>
+    <string name="action_edit_before_calling">Redakti antaŭ ol voki</string>
     <string name="action_grant_access">Permesi aliron</string>
     <string name="action_less">Malpli</string>
     <string name="action_message">Mesaĝo</string>

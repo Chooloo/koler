@@ -1,8 +1,11 @@
 package com.chooloo.www.chooloolib.data.repository
 
 import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TelecomRepositoryImplTest {
@@ -10,6 +13,18 @@ class TelecomRepositoryImplTest {
 
     private fun hidden(number: String) =
         TelecomRepositoryImpl.hiddenNumber(number) { it in emergencyNumbers }
+
+    @Test
+    fun `internet call addresses are SIP addresses`() {
+        assertTrue(TelecomRepository.isSipAddress("1234@example.com"))
+        assertTrue(TelecomRepository.isSipAddress("1234%40example.com"))
+    }
+
+    @Test
+    fun `phone numbers and codes are not SIP addresses`() {
+        assertFalse(TelecomRepository.isSipAddress("+972501234567"))
+        assertFalse(TelecomRepository.isSipAddress("*21#"))
+    }
 
     @Test
     fun `regular number gets the hide prefix`() {

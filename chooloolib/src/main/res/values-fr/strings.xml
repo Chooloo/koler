@@ -82,6 +82,7 @@
     <string name="settings">Paramètres</string>
     <string name="cd_search">Recherche</string>
     <string name="action_edit">Modifier</string>
+    <string name="action_edit_before_calling">Modifier avant d\'appeler</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_block">Bloquer</string>
     <string name="action_call">Appeler</string>

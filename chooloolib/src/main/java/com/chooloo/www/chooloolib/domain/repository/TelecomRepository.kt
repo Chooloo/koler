@@ -6,4 +6,9 @@ interface TelecomRepository {
     suspend fun callVoicemail()
     suspend fun handleSecretCode(code: String)
     suspend fun cancelMissedCallsNotification()
+
+    companion object {
+        internal fun isSipAddress(number: String): Boolean =
+            number.contains("@") || number.contains("%40")
+    }
 }

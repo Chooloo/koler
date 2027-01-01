@@ -31,7 +31,7 @@ class TelecomRepositoryImpl @Inject constructor(
 
     @RequiresPermission(CALL_PHONE)
     override suspend fun callNumber(number: String, hidden: Boolean) {
-        val isSip = number.contains("@") || number.contains("%40")
+        val isSip = TelecomRepository.isSipAddress(number)
         val scheme = if (isSip) PhoneAccount.SCHEME_SIP else PhoneAccount.SCHEME_TEL
         withContext(ioDispatcher) {
             val dialed = if (hidden && !isSip) {

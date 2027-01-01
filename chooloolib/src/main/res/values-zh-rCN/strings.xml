@@ -60,6 +60,7 @@
     <string name="action_clear_recents">删除所有通话记录</string>
     <string name="action_delete">删除</string>
     <string name="action_edit">编辑</string>
+    <string name="action_edit_before_calling">呼叫前编辑</string>
     <string name="action_grant_access">授予权限</string>
     <string name="action_less">收起</string>
     <string name="action_message">短信</string>

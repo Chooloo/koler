@@ -59,6 +59,7 @@
     <string name="action_clear_recents">Izbriši sve nedavne pozive</string>
     <string name="action_delete">Izbriši</string>
     <string name="action_edit">Uredi</string>
+    <string name="action_edit_before_calling">Uredi prije poziva</string>
     <string name="action_grant_access">Dopusti pristup</string>
     <string name="action_less">Manje</string>
     <string name="action_message">Poruka</string>

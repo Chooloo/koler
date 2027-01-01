@@ -27,6 +27,7 @@ fun RecentsScreen(
     contentPadding: PaddingValues = PaddingValues(),
     filter: String,
     onItemClick: (RecentGroup) -> Unit,
+    onEditNumberClick: (String) -> Unit,
     viewModel: RecentsViewModel = hiltViewModel(),
 ) {
     Permissioned(
@@ -50,6 +51,7 @@ fun RecentsScreen(
             isTapToCallEnabled = uiState.isTapToCallEnabled,
             onItemClick = onItemClick,
             onCallClick = viewModel::onCallClick,
+            onEditNumberClick = onEditNumberClick,
             onCopyClick = externalActions::copyToClipboard,
             onSpamClick = viewModel::onSpamToggled,
             onLabelClick = { labelNumber = it.number },

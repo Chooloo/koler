@@ -34,6 +34,7 @@ fun MainScreen(
     viewModel: MainViewModel,
     dialpadViewModel: DialpadViewModel,
     contactsViewModel: ContactsViewModel,
+    onDialpadRequest: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val externalActions = rememberExternalActions()
@@ -103,6 +104,7 @@ fun MainScreen(
                 onItemClick = {
                     viewModel.onCallerSelected(CallerTarget.RecentTarget(it.latest.id))
                 },
+                onEditNumberClick = onDialpadRequest,
             )
 
             Tab.CONTACTS -> ContactsScreen(

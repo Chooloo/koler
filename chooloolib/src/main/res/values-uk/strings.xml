@@ -84,6 +84,7 @@
     <string name="action_clear_recents">Видалити всі недавні виклики</string>
     <string name="action_delete">Видалити</string>
     <string name="action_edit">Редагувати</string>
+    <string name="action_edit_before_calling">Редагувати перед викликом</string>
     <string name="action_grant_access">Надати доступ</string>
     <string name="action_less">Менше</string>
     <string name="action_message">Повідомлення</string>

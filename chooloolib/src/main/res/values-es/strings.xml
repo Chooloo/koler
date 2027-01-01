@@ -80,6 +80,7 @@
     <string name="action_clear_recents">Borrar todas las llamadas recientes</string>
     <string name="action_delete">Eliminar</string>
     <string name="action_edit">Editar</string>
+    <string name="action_edit_before_calling">Editar antes de llamar</string>
     <string name="action_grant_access">Permitir acceso</string>
     <string name="action_less">Menos</string>
     <string name="action_message">Mensaje</string>

@@ -80,6 +80,7 @@
     <string name="action_clear_recents">Usuń wszystkie ostatnie połączenia</string>
     <string name="action_delete">Usuń</string>
     <string name="action_edit">Edytuj</string>
+    <string name="action_edit_before_calling">Edytuj przed połączeniem</string>
     <string name="action_grant_access">Zezwól na dostęp</string>
     <string name="action_less">Mniej</string>
     <string name="action_message">Wiadomość</string>

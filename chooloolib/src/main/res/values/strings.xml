@@ -205,6 +205,7 @@
     <string name="error_call_failed">Couldn\'t place the call</string>
     <string name="error_loading_failed">Couldn\'t load this list</string>
     <string name="error_clear_recents_failed">Couldn\'t clear recent calls</string>
+    <string name="action_edit_before_calling">Edit before calling</string>
     <string name="action_copy_number">Copy number</string>
     <string name="action_view_details">View details</string>
     <string name="action_select">Select</string>

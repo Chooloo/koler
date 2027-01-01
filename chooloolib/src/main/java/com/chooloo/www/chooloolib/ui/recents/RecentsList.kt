@@ -11,6 +11,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.enum.RecentPresentation
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.RecentGroup
+import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
 import com.chooloo.www.chooloolib.ui.common.LoadingState
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
 import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
@@ -24,6 +25,7 @@ fun RecentsList(
     isTapToCallEnabled: Boolean,
     onItemClick: (item: RecentGroup) -> Unit,
     onCallClick: (String) -> Unit,
+    onEditNumberClick: (String) -> Unit,
     onCopyClick: (String) -> Unit,
     onSpamClick: (Recent) -> Unit,
     onLabelClick: (Recent) -> Unit,
@@ -61,6 +63,8 @@ fun RecentsList(
             val labelAction =
                 if (latest.label == null) R.string.action_add_label else R.string.action_edit_label
             val number = latest.number
+            val isNumberShown =
+                number.isNotEmpty() && latest.presentation == RecentPresentation.ALLOWED
             val isCallOnClick = isTapToCallEnabled && number.isNotEmpty()
             RecentListItem(
                 group = group,
@@ -69,15 +73,19 @@ fun RecentsList(
                     if (isCallOnClick) {
                         add(ListMenuItem(R.string.action_view_details) { onItemClick(group) })
                     }
+                    if (isNumberShown && !TelecomRepository.isSipAddress(number)) {
+                        add(
+                            ListMenuItem(R.string.action_edit_before_calling) {
+                                onEditNumberClick(number)
+                            },
+                        )
+                    }
                     if (number.isNotEmpty()) {
                         add(ListMenuItem(R.string.action_copy_number) { onCopyClick(number) })
                         add(ListMenuItem(spamLabel) { onSpamClick(latest) })
                     }
-                    val canBeLabelled = latest.label != null || (
-                        latest.name == null &&
-                            number.isNotEmpty() &&
-                            latest.presentation == RecentPresentation.ALLOWED
-                        )
+                    val canBeLabelled =
+                        latest.label != null || (latest.name == null && isNumberShown)
                     if (canBeLabelled) {
                         add(ListMenuItem(labelAction) { onLabelClick(latest) })
                     }
