@@ -15,7 +15,6 @@ import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import com.chooloo.www.chooloolib.ui.theme.Layout
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.text.Normalizer
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -192,15 +191,13 @@ class DialpadViewModel @Inject constructor(
             '9' to "wxyz",
         ).flatMap { (key, letters) -> letters.map { it to key } }.toMap()
         val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
-        val COMBINING_MARKS = Regex("\\p{Mn}+")
 
         fun isDialable(char: Char) = char.isDigit() || char in "+#*"
 
         fun keypadContact(contact: Contact) = KeypadContact(
             contact = contact,
             words = keypadWords(contact.name.orEmpty()),
-            numbers = (listOfNotNull(contact.number) + contact.otherNumbers)
-                .map { it.filter(Char::isDigit) },
+            numbers = contact.numberDigits(),
         )
 
         fun matches(keypadContact: KeypadContact, text: String): Boolean {
@@ -210,11 +207,8 @@ class DialpadViewModel @Inject constructor(
             return isNameMatch || keypadContact.numbers.any { digits in it }
         }
 
-        fun keypadWords(name: String): List<String> =
-            Normalizer.normalize(name, Normalizer.Form.NFD)
-                .replace(COMBINING_MARKS, "")
-                .lowercase()
-                .split(WORD_SEPARATOR)
-                .map { word -> word.map { LETTER_KEYS[it] ?: it }.joinToString("") }
+        fun keypadWords(name: String): List<String> = Contact.fold(name)
+            .split(WORD_SEPARATOR)
+            .map { word -> word.map { LETTER_KEYS[it] ?: it }.joinToString("") }
     }
 }

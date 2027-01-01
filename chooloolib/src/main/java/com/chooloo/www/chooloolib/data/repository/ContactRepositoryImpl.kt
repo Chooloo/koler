@@ -61,11 +61,7 @@ class ContactRepositoryImpl @Inject constructor(
         isCustom: Boolean,
     ): Flow<List<Contact>> = contentSource.observeAll(
         ContentQuery(
-            uri = if (filter.isEmpty()) {
-                Contacts.CONTENT_URI
-            } else {
-                Uri.withAppendedPath(Contacts.CONTENT_FILTER_URI, Uri.encode(filter))
-            },
+            uri = Contacts.CONTENT_URI,
             projection = PROJECTION,
             selection = listOfNotNull(
                 "${order.nameColumn} IS NOT NULL",
@@ -75,8 +71,9 @@ class ContactRepositoryImpl @Inject constructor(
         ),
     ) { row -> toContact(row, order.nameColumn) }
         .map { contacts ->
-            val numbers = primaryNumbers()
-            contacts.map { it.copy(number = numbers[it.id]) }
+            val matchedIds = providerMatches(filter)
+            withNumbers(contacts, phoneRows())
+                .filter { it.id in matchedIds || it.matches(filter) }
         }
         .flowOn(ioDispatcher)
 
@@ -130,9 +127,7 @@ class ContactRepositoryImpl @Inject constructor(
         ),
         ::toContact,
     )
-        .map { contacts ->
-            contacts.firstOrNull()?.let { it.copy(number = primaryNumbers(contactId)[it.id]) }
-        }
+        .map { contacts -> withNumbers(contacts, phoneRows(contactId)).firstOrNull() }
         .flowOn(ioDispatcher)
 
     override fun details(contactId: Long): Flow<ContactDetails> = combine(
@@ -281,18 +276,34 @@ class ContactRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun primaryNumbers(contactId: Long? = null): Map<Long, String> = contentSource.queryAll(
+    private fun providerMatches(filter: String): Set<Long> {
+        if (filter.isBlank()) return emptySet()
+        return contentSource.queryAll(
+            ContentQuery(
+                uri = Uri.withAppendedPath(Contacts.CONTENT_FILTER_URI, Uri.encode(filter)),
+                projection = arrayOf(Contacts._ID),
+            ),
+        ) { it.long(Contacts._ID) }.toSet()
+    }
+
+    private fun phoneRows(contactId: Long? = null): List<PhoneContactRow> = contentSource.queryAll(
         ContentQuery(
             uri = Phone.CONTENT_URI,
-            projection = arrayOf(Phone.CONTACT_ID, Phone.NUMBER),
+            projection = arrayOf(Phone.CONTACT_ID, Phone.NUMBER, Phone.NORMALIZED_NUMBER),
             selection = contactId?.let { "${Phone.CONTACT_ID} = ?" },
             selectionArgs = contactId?.let { arrayOf(it.toString()) },
             sortOrder = PRIMARY_FIRST,
         ),
-    ) { it.long(Phone.CONTACT_ID) to it.string(Phone.NUMBER) }
-        .filter { it.second != null }
-        .distinctBy { it.first }
-        .associate { it.first to it.second!! }
+    ) { row ->
+        PhoneContactRow(
+            contact = Contact(
+                id = row.long(Phone.CONTACT_ID),
+                name = null,
+                number = row.string(Phone.NUMBER),
+            ),
+            normalizedNumber = row.string(Phone.NORMALIZED_NUMBER),
+        )
+    }
 
     private fun accountsWithVisibleGroups(): Set<Pair<String?, String?>> = contentSource.queryAll(
         ContentQuery(
@@ -375,6 +386,24 @@ class ContactRepositoryImpl @Inject constructor(
                     ),
                 )
             }
+
+        internal fun withNumbers(
+            contacts: List<Contact>,
+            rows: List<PhoneContactRow>,
+        ): List<Contact> {
+            val rowsById = rows.groupBy { it.contact.id }
+            return contacts.map { contact ->
+                val contactRows = rowsById[contact.id].orEmpty()
+                val numbers = contactRows.mapNotNull { it.contact.number }
+                val normalizedNumbers = contactRows.mapNotNull { it.normalizedNumber }
+                contact.copy(
+                    number = numbers.firstOrNull(),
+                    otherNumbers = (numbers.drop(1) + normalizedNumbers)
+                        .filter(String::isNotBlank)
+                        .distinct(),
+                )
+            }
+        }
 
         internal fun chatsOf(rows: List<DataRow>): List<Chat> = ChatApp.entries.mapNotNull { app ->
             rows.firstOrNull { it.mimeType == CHAT_MIME_TYPES[app] }?.let { Chat(app, it.id) }

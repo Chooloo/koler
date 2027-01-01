@@ -3,6 +3,7 @@ package com.chooloo.www.chooloolib.data.repository
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.Companion.chatsOf
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.Companion.distinctPhoneContacts
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.Companion.distinctPhones
+import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.Companion.withNumbers
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.DataRow
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.PhoneContactRow
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl.PhoneRow
@@ -102,6 +103,28 @@ class ContactRepositoryImplTest {
                 listOf("+14155550100"),
             ),
             distinctPhoneContacts(rows, e164Numbers::get).map { it.otherNumbers },
+        )
+    }
+
+    @Test
+    fun `contacts keep their first number and carry all the others`() {
+        val sara = Contact(id = 1, name = "Sara")
+        val dana = Contact(id = 2, name = "Dana")
+        val rows = listOf(
+            PhoneContactRow(Contact(id = 1, name = null, number = null), null),
+            PhoneContactRow(Contact(id = 1, name = null, number = "050-111-1111"), "+972501111111"),
+            PhoneContactRow(Contact(id = 1, name = null, number = "03-333-3333"), ""),
+        )
+
+        assertEquals(
+            listOf(
+                sara.copy(
+                    number = "050-111-1111",
+                    otherNumbers = listOf("03-333-3333", "+972501111111"),
+                ),
+                dana,
+            ),
+            withNumbers(listOf(sara, dana), rows),
         )
     }
 
