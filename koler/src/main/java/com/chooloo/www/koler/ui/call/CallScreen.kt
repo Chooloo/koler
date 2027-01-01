@@ -89,10 +89,10 @@ fun CallScreen(
 
     BottomSheet(
         visible = uiState.callsState == CallsState.WAITING_FOR_ACCOUNT,
-        onDismiss = callViewModel::onHangup,
+        onDismiss = callViewModel::onPhoneAccountDismiss,
     ) {
         ItemList(
-            items = call?.phoneAccounts.orEmpty(),
+            items = uiState.waitingCall?.phoneAccounts.orEmpty(),
             key = { it.id },
             item = { account ->
                 ListItem(

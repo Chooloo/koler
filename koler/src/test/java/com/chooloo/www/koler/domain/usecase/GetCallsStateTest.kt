@@ -33,6 +33,30 @@ class GetCallsStateTest {
     }
 
     @Test
+    fun `a call waiting for an account beside another call is waiting for account`() {
+        val otherStates = listOf(CallState.ACTIVE, CallState.HOLDING, CallState.DISCONNECTED)
+
+        val states = otherStates.map { state ->
+            getCallsState(
+                listOf(call("a", state), call("b", CallState.SELECT_PHONE_ACCOUNT)),
+                hasPendingOutgoing = false,
+            )
+        }
+
+        assertEquals(otherStates.map { CallsState.WAITING_FOR_ACCOUNT }, states)
+    }
+
+    @Test
+    fun `a ringing call wins over a call waiting for an account`() {
+        val state = getCallsState(
+            listOf(call("a", CallState.SELECT_PHONE_ACCOUNT), call("b", CallState.INCOMING)),
+            hasPendingOutgoing = false,
+        )
+
+        assertEquals(CallsState.INCOMING, state)
+    }
+
+    @Test
     fun `ongoing calls are active or active multi`() {
         assertEquals(CallsState.ACTIVE, getCallsState(listOf(call("a", CallState.ACTIVE)), false))
         assertEquals(

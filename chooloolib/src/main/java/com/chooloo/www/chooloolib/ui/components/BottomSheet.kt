@@ -12,11 +12,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import com.chooloo.www.chooloolib.ui.theme.Spacing
+import kotlinx.coroutines.isActive
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,6 +29,7 @@ fun BottomSheet(
     content: @Composable () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
+    val isVisible by rememberUpdatedState(visible)
     var isShown by remember { mutableStateOf(false) }
     LaunchedEffect(visible) {
         when {
@@ -34,9 +37,10 @@ fun BottomSheet(
 
             visible -> isShown = true
 
-            isShown -> {
+            isShown -> try {
                 sheetState.hide()
-                isShown = false
+            } finally {
+                if (isActive) isShown = false
             }
         }
     }
@@ -44,7 +48,7 @@ fun BottomSheet(
     if (isShown) {
         ModalBottomSheet(
             sheetState = sheetState,
-            onDismissRequest = onDismiss,
+            onDismissRequest = { if (isVisible) onDismiss() },
             dragHandle = { BottomSheetDefaults.DragHandle() },
         ) {
             TransparentNavigationBar()

@@ -56,6 +56,7 @@ class CallViewModel @Inject constructor(
 
     data class UiState(
         val call: Call? = null,
+        val waitingCall: Call? = null,
         val calls: List<Call> = emptyList(),
         val callsState: CallsState = CallsState.NO_CALLS,
         val elapsedSeconds: Long? = null,
@@ -114,6 +115,7 @@ class CallViewModel @Inject constructor(
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
             call = call,
+            waitingCall = calls.firstOrNull { it.state == CallState.SELECT_PHONE_ACCOUNT },
             calls = calls,
             callsState = state,
             elapsedSeconds = elapsed,
@@ -201,7 +203,11 @@ class CallViewModel @Inject constructor(
     }
 
     fun onPhoneAccountSelected(account: PhoneAccount) {
-        uiState.value.call?.id?.let { callRepository.selectPhoneAccount(it, account.id) }
+        uiState.value.waitingCall?.id?.let { callRepository.selectPhoneAccount(it, account.id) }
+    }
+
+    fun onPhoneAccountDismiss() {
+        uiState.value.waitingCall?.id?.let(callRepository::decline)
     }
 
     fun onAudioOutputSelected(output: AudioOutput) {
