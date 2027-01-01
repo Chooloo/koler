@@ -68,7 +68,7 @@ fun Dialpad(
         Keypad(
             onKeyClick = onKeyClick,
             onKeyLongClick = onKeyLongClick,
-            showVoicemailHint = true,
+            voicemailKey = DialpadViewModel.VOICEMAIL_KEY,
         )
         Box(
             contentAlignment = Alignment.Center,

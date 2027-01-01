@@ -61,7 +61,6 @@ import com.chooloo.www.chooloolib.ui.components.list.HeaderListItem
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
 import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 import com.chooloo.www.chooloolib.ui.recents.RecentTypeIcon
-import com.chooloo.www.chooloolib.ui.theme.Layout
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 
@@ -302,8 +301,9 @@ private fun Actions(
         else -> primary + toggle
     }
 
+    val actionsPerRow = 4
     FlowRow(
-        maxItemsInEachRow = Layout.CALLER_ACTIONS_PER_ROW,
+        maxItemsInEachRow = actionsPerRow,
         horizontalArrangement = Arrangement.spacedBy(Spacing.Large, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
         modifier = Modifier
@@ -348,7 +348,8 @@ private fun PhoneRow(
 private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (String) -> Unit) {
     val context = LocalContext.current
     var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val visible = if (isExpanded) history else history.take(Layout.COLLAPSED_HISTORY_SIZE)
+    val collapsedSize = 3
+    val visible = if (isExpanded) history else history.take(collapsedSize)
 
     Section(R.string.recent_calls) {
         visible.forEach { recent ->
@@ -378,7 +379,7 @@ private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (St
                 )
             }
         }
-        if (history.size > Layout.COLLAPSED_HISTORY_SIZE) {
+        if (history.size > collapsedSize) {
             TextButton(
                 onClick = { isExpanded = !isExpanded },
                 modifier = Modifier.padding(horizontal = Spacing.Small),

@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.chooloo.www.chooloolib.ui.components.RoundAction
-import com.chooloo.www.chooloolib.ui.theme.Layout
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 
@@ -23,7 +22,7 @@ fun CallActions(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier.fillMaxWidth()) {
-        val perRow = Layout.CALL_ACTIONS_PER_ROW
+        val perRow = 3
         val rowShare = (maxWidth - Spacing.Medium * (perRow - 1)) / perRow
         val fontWidth = Sizes.CallActionWidth * LocalDensity.current.fontScale
         val cellWidth = fontWidth.coerceAtMost(rowShare)

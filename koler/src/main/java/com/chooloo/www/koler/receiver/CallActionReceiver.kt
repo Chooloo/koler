@@ -3,7 +3,6 @@ package com.chooloo.www.koler.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.chooloo.www.koler.AppConstants
 import com.chooloo.www.koler.domain.repository.CallRepository
 import com.chooloo.www.koler.domain.usecase.GetPrimaryCall
 import com.chooloo.www.koler.domain.usecase.SetSpeaker
@@ -21,11 +20,19 @@ class CallActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val primaryCallId = getPrimaryCall(callRepository.calls.value)?.id
         when (intent.action) {
-            AppConstants.ACTION_DECLINE -> primaryCallId?.let(callRepository::decline)
-            AppConstants.ACTION_MUTE_ON -> callRepository.setMuted(true)
-            AppConstants.ACTION_MUTE_OFF -> callRepository.setMuted(false)
-            AppConstants.ACTION_SPEAKER_ON -> setSpeaker(true)
-            AppConstants.ACTION_SPEAKER_OFF -> setSpeaker(false)
+            ACTION_DECLINE -> primaryCallId?.let(callRepository::decline)
+            ACTION_MUTE_ON -> callRepository.setMuted(true)
+            ACTION_MUTE_OFF -> callRepository.setMuted(false)
+            ACTION_SPEAKER_ON -> setSpeaker(true)
+            ACTION_SPEAKER_OFF -> setSpeaker(false)
         }
+    }
+
+    companion object {
+        const val ACTION_DECLINE = "action_decline"
+        const val ACTION_MUTE_ON = "action_mute_on"
+        const val ACTION_MUTE_OFF = "action_mute_off"
+        const val ACTION_SPEAKER_ON = "action_speaker_on"
+        const val ACTION_SPEAKER_OFF = "action_speaker_off"
     }
 }

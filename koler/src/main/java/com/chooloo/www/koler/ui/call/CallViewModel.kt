@@ -204,10 +204,6 @@ class CallViewModel @Inject constructor(
         uiState.value.call?.id?.let { callRepository.selectPhoneAccount(it, account.id) }
     }
 
-    fun onPhoneAccountDismiss() {
-        uiState.value.call?.id?.let(callRepository::decline)
-    }
-
     fun onAudioOutputSelected(output: AudioOutput) {
         if (output.bluetoothDevice == null) {
             callRepository.setAudioRoute(output.route)

@@ -12,7 +12,6 @@ import com.chooloo.www.chooloolib.R as LibR
 import com.chooloo.www.chooloolib.di.IoDispatcher
 import com.chooloo.www.chooloolib.domain.usecase.IdentifyCaller
 import com.chooloo.www.chooloolib.ui.common.forceLtr
-import com.chooloo.www.koler.AppConstants
 import com.chooloo.www.koler.R
 import com.chooloo.www.koler.receiver.MissedCallDismissReceiver
 import com.chooloo.www.koler.ui.main.MainActivity
@@ -39,7 +38,7 @@ class MissedCallNotification @Inject constructor(
             if (count > 0) {
                 show(count, number)
             } else {
-                notificationManager.cancel(AppConstants.MISSED_CALL_NOTIFICATION_ID)
+                notificationManager.cancel(MISSED_CALL_NOTIFICATION_ID)
             }
         }
     }
@@ -59,7 +58,7 @@ class MissedCallNotification @Inject constructor(
                     count,
                 )
         }
-        val notification = NotificationCompat.Builder(context, AppConstants.CHANNEL_ID_MISSED_CALLS)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID_MISSED_CALLS)
             .setSmallIcon(R.drawable.ic_call_missed)
             .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
             .setContentTitle(title)
@@ -68,7 +67,7 @@ class MissedCallNotification @Inject constructor(
             .setDeleteIntent(dismissIntent())
             .setAutoCancel(true)
             .build()
-        notificationManager.notify(AppConstants.MISSED_CALL_NOTIFICATION_ID, notification)
+        notificationManager.notify(MISSED_CALL_NOTIFICATION_ID, notification)
     }
 
     private suspend fun callerName(number: String?): String = number?.takeIf { it.isNotBlank() }
@@ -79,7 +78,7 @@ class MissedCallNotification @Inject constructor(
         context,
         0,
         Intent(context, MainActivity::class.java)
-            .setAction(AppConstants.ACTION_SHOW_MISSED_CALLS)
+            .setAction(MainActivity.ACTION_SHOW_MISSED_CALLS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
@@ -93,11 +92,16 @@ class MissedCallNotification @Inject constructor(
 
     // The phone already rang, and Telecom replays every unread call after a reboot, so this channel stays silent.
     private fun channel() = NotificationChannelCompat.Builder(
-        AppConstants.CHANNEL_ID_MISSED_CALLS,
+        CHANNEL_ID_MISSED_CALLS,
         IMPORTANCE_DEFAULT,
     )
         .setName(context.getString(LibR.string.missed_call_notification_channel_name))
         .setDescription(context.getString(LibR.string.missed_call_notification_channel_description))
         .setSound(null, null)
         .build()
+
+    private companion object {
+        const val MISSED_CALL_NOTIFICATION_ID = 421
+        const val CHANNEL_ID_MISSED_CALLS = "missed_calls"
+    }
 }

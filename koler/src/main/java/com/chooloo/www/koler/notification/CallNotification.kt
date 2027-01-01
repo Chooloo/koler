@@ -17,7 +17,6 @@ import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
 import com.chooloo.www.chooloolib.R as LibR
 import com.chooloo.www.chooloolib.di.ApplicationScope
-import com.chooloo.www.koler.AppConstants
 import com.chooloo.www.koler.R
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallAlert
@@ -69,7 +68,7 @@ class CallNotification @Inject constructor(
                 } else {
                     ServiceCompat.startForeground(
                         service,
-                        AppConstants.CALL_NOTIFICATION_ID,
+                        CALL_NOTIFICATION_ID,
                         build(call, audio, isCallScreenShown),
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL,
                     )
@@ -102,19 +101,19 @@ class CallNotification @Inject constructor(
         val style = if (isIncoming) {
             NotificationCompat.CallStyle.forIncomingCall(
                 caller,
-                receiverIntent(AppConstants.ACTION_DECLINE),
+                receiverIntent(CallActionReceiver.ACTION_DECLINE),
                 callScreenIntent(answer = true),
             )
         } else {
             NotificationCompat.CallStyle.forOngoingCall(
                 caller,
-                receiverIntent(AppConstants.ACTION_DECLINE),
+                receiverIntent(CallActionReceiver.ACTION_DECLINE),
             )
         }
 
         val channelId = when (alert) {
-            CallAlert.RING -> AppConstants.CHANNEL_ID_CALL_INCOMING
-            CallAlert.SILENT, CallAlert.NONE -> AppConstants.CHANNEL_ID_CALL_ONGOING
+            CallAlert.RING -> CHANNEL_ID_CALL_INCOMING
+            CallAlert.SILENT, CallAlert.NONE -> CHANNEL_ID_CALL_ONGOING
         }
         return NotificationCompat.Builder(context, channelId)
             .setStyle(style)
@@ -152,13 +151,13 @@ class CallNotification @Inject constructor(
                     action(
                         R.drawable.ic_mic_off,
                         LibR.string.call_action_unmute,
-                        AppConstants.ACTION_MUTE_OFF,
+                        CallActionReceiver.ACTION_MUTE_OFF,
                     )
                 } else {
                     action(
                         R.drawable.ic_mic_off,
                         LibR.string.call_action_mute,
-                        AppConstants.ACTION_MUTE_ON,
+                        CallActionReceiver.ACTION_MUTE_ON,
                     )
                 },
             )
@@ -168,13 +167,13 @@ class CallNotification @Inject constructor(
                 action(
                     R.drawable.ic_volume_up,
                     LibR.string.call_action_speaker_off,
-                    AppConstants.ACTION_SPEAKER_OFF,
+                    CallActionReceiver.ACTION_SPEAKER_OFF,
                 )
             } else {
                 action(
                     R.drawable.ic_volume_up,
                     LibR.string.call_action_speaker,
-                    AppConstants.ACTION_SPEAKER_ON,
+                    CallActionReceiver.ACTION_SPEAKER_ON,
                 )
             },
         )
@@ -204,11 +203,11 @@ class CallNotification @Inject constructor(
     )
 
     private fun createChannels() {
-        AppConstants.LEGACY_CALL_CHANNEL_IDS.forEach(notificationManager::deleteNotificationChannel)
+        LEGACY_CALL_CHANNEL_IDS.forEach(notificationManager::deleteNotificationChannel)
         notificationManager.createNotificationChannelsCompat(
             listOf(
                 channel(
-                    AppConstants.CHANNEL_ID_CALL_ONGOING,
+                    CHANNEL_ID_CALL_ONGOING,
                     IMPORTANCE_DEFAULT,
                     LibR.string.call_notification_channel_ongoing_name,
                     LibR.string.call_notification_channel_ongoing_description,
@@ -217,7 +216,7 @@ class CallNotification @Inject constructor(
                     .build(),
                 // Telecom plays the ringtone because the manifest doesn't declare IN_CALL_SERVICE_RINGING.
                 channel(
-                    AppConstants.CHANNEL_ID_CALL_INCOMING,
+                    CHANNEL_ID_CALL_INCOMING,
                     IMPORTANCE_HIGH,
                     LibR.string.call_notification_channel_incoming_name,
                     LibR.string.call_notification_channel_incoming_description,
@@ -232,4 +231,12 @@ class CallNotification @Inject constructor(
         NotificationChannelCompat.Builder(id, importance)
             .setName(context.getString(nameRes))
             .setDescription(context.getString(descriptionRes))
+
+    private companion object {
+        const val CALL_NOTIFICATION_ID = 420
+        const val CHANNEL_ID_CALL_ONGOING = "call_ongoing"
+        const val CHANNEL_ID_CALL_INCOMING = "call_incoming"
+        val LEGACY_CALL_CHANNEL_IDS =
+            listOf("cnc_priority_high", "cnc_priority_low", "call_notification_channel")
+    }
 }

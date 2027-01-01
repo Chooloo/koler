@@ -290,10 +290,10 @@ class CallViewModelTest {
     }
 
     @Test
-    fun `dismissing the phone account picker declines the pending call`() = runSubscribed {
+    fun `hanging up while choosing a phone account declines the pending call`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall(state = CallState.SELECT_PHONE_ACCOUNT))
 
-        viewModel.onPhoneAccountDismiss()
+        viewModel.onHangup()
 
         assertEquals(listOf("decline c1"), callRepository.actions)
     }
