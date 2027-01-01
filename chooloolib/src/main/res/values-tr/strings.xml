@@ -147,6 +147,8 @@
     <string name="pref_title_dialpad_tones">Tuş sesleri</string>
     <string name="pref_title_donate">Bağış yap</string>
     <string name="pref_title_group_recents">Son aramaları grupla</string>
+    <string name="pref_title_tap_to_call">Aramak için dokun</string>
+    <string name="action_view_details">Ayrıntıları göster</string>
     <string name="recent_calls">Geçmiş</string>
     <string name="show_all">Tümünü göster</string>
     <string name="show_less">Daha az göster</string>

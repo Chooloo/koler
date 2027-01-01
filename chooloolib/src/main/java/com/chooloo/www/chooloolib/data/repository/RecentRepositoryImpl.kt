@@ -1,14 +1,18 @@
 package com.chooloo.www.chooloolib.data.repository
 
 import android.Manifest.permission.WRITE_CALL_LOG
+import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.provider.CallLog.Calls
+import android.telecom.PhoneAccountHandle
 import android.util.Log
 import androidx.core.content.contentValuesOf
 import com.chooloo.www.chooloolib.data.source.ContentQuery
 import com.chooloo.www.chooloolib.data.source.ContentSource
+import com.chooloo.www.chooloolib.data.source.CursorRow
+import com.chooloo.www.chooloolib.data.source.PhoneAccountSource
 import com.chooloo.www.chooloolib.di.IoDispatcher
 import com.chooloo.www.chooloolib.domain.enum.RecentPresentation
 import com.chooloo.www.chooloolib.domain.enum.RecentType
@@ -37,6 +41,7 @@ class RecentRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val contentResolver: ContentResolver,
     private val contentSource: ContentSource,
+    private val phoneAccountSource: PhoneAccountSource,
     private val phoneRepository: PhoneRepository,
     private val spamRepository: SpamRepository,
     private val numberLabelRepository: NumberLabelRepository,
@@ -130,7 +135,7 @@ class RecentRepositoryImpl @Inject constructor(
                 sortOrder = "${Calls.DATE} DESC",
             ),
         ) { row ->
-            Recent(
+            phoneAccountHandle(row) to Recent(
                 id = row.long(Calls._ID),
                 number = row.string(Calls.NUMBER).orEmpty(),
                 dateMillis = row.long(Calls.DATE),
@@ -143,6 +148,7 @@ class RecentRepositoryImpl @Inject constructor(
                     Calls.BLOCKED_TYPE -> RecentType.BLOCKED
                     else -> RecentType.UNKNOWN
                 },
+                simName = null,
                 durationSeconds = row.long(Calls.DURATION),
                 name = row.string(Calls.CACHED_NAME)?.takeIf { it.isNotEmpty() },
                 photoUri = row.string(Calls.CACHED_PHOTO_URI),
@@ -155,6 +161,9 @@ class RecentRepositoryImpl @Inject constructor(
                     else -> RecentPresentation.ALLOWED
                 },
             )
+        }.map { rows ->
+            val simNames = phoneAccountSource.names()
+            rows.map { (handle, recent) -> recent.copy(simName = simNames[handle]) }
         }.flatMapLatest { recents ->
             val numbers = recents.mapTo(mutableSetOf()) { it.number }
             combine(
@@ -174,6 +183,13 @@ class RecentRepositoryImpl @Inject constructor(
             }
         }
 
+    private fun phoneAccountHandle(row: CursorRow): PhoneAccountHandle? {
+        val component = row.string(Calls.PHONE_ACCOUNT_COMPONENT_NAME)
+            ?.let(ComponentName::unflattenFromString) ?: return null
+        val id = row.string(Calls.PHONE_ACCOUNT_ID)?.takeIf { it.isNotEmpty() } ?: return null
+        return PhoneAccountHandle(component, id)
+    }
+
     private companion object {
         const val TAG = "RecentRepository"
         const val MATCH_DIGITS = 7
@@ -188,6 +204,8 @@ class RecentRepositoryImpl @Inject constructor(
             Calls.CACHED_NUMBER_TYPE,
             Calls.CACHED_NUMBER_LABEL,
             Calls.TYPE,
+            Calls.PHONE_ACCOUNT_COMPONENT_NAME,
+            Calls.PHONE_ACCOUNT_ID,
         )
     }
 }

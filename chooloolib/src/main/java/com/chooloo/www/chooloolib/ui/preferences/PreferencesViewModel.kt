@@ -58,6 +58,8 @@ class PreferencesViewModel @Inject constructor(
 
     fun onIsGroupRecentsEnabled(isEnabled: Boolean) = update { setIsGroupRecentsEnabled(isEnabled) }
 
+    fun onIsTapToCallEnabled(isEnabled: Boolean) = update { setIsTapToCallEnabled(isEnabled) }
+
     fun onIsDialpadTonesEnabled(isEnabled: Boolean) = update { setIsDialpadTonesEnabled(isEnabled) }
 
     fun onIsDialpadVibrateEnabled(isEnabled: Boolean) = update {

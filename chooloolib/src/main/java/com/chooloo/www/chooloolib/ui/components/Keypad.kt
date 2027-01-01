@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.min
 import com.chooloo.www.chooloolib.R
-import com.chooloo.www.chooloolib.ui.theme.Layout
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 
@@ -37,7 +36,7 @@ fun Keypad(
     modifier: Modifier = Modifier,
     onKeyClick: (key: Char) -> Unit,
     onKeyLongClick: ((key: Char) -> Unit)? = null,
-    showVoicemailHint: Boolean = false,
+    voicemailKey: Char? = null,
 ) {
     BoxWithConstraints(
         contentAlignment = Alignment.Center,
@@ -48,10 +47,10 @@ fun Keypad(
         val keySize = min((maxWidth - Spacing.Large * 2) / 3, Sizes.KeypadKey)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-                Layout.KEYPAD_ROWS.forEach { row ->
+                listOf("123", "456", "789", "*0#").forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
                         row.forEach { key ->
-                            val isVoicemail = showVoicemailHint && key == Layout.VOICEMAIL_KEY
+                            val isVoicemail = key == voicemailKey
                             KeypadKey(
                                 key = key,
                                 size = keySize,

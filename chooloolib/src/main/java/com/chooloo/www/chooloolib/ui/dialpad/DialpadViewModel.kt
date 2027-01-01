@@ -13,9 +13,7 @@ import com.chooloo.www.chooloolib.domain.repository.RecentRepository
 import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.ui.common.UserMessage
-import com.chooloo.www.chooloolib.ui.theme.Layout
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.text.Normalizer
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,8 +138,8 @@ class DialpadViewModel @Inject constructor(
 
     fun onKeyLongClick(key: Char) {
         when (key) {
-            Layout.PLUS_KEY -> _uiState.update { it.copy(input = it.input.replaceSelection("+")) }
-            Layout.VOICEMAIL_KEY -> launchCatching { telecomRepository.callVoicemail() }
+            PLUS_KEY -> _uiState.update { it.copy(input = it.input.replaceSelection("+")) }
+            VOICEMAIL_KEY -> launchCatching { telecomRepository.callVoicemail() }
         }
     }
 
@@ -178,10 +176,12 @@ class DialpadViewModel @Inject constructor(
         _uiState.update { it.copy(input = DialpadInput()) }
     }
 
-    private companion object {
-        const val TAG = "DialpadViewModel"
+    companion object {
+        const val VOICEMAIL_KEY = '1'
+        private const val PLUS_KEY = '0'
+        private const val TAG = "DialpadViewModel"
 
-        val LETTER_KEYS = mapOf(
+        private val LETTER_KEYS = mapOf(
             '2' to "abc",
             '3' to "def",
             '4' to "ghi",
@@ -191,33 +191,28 @@ class DialpadViewModel @Inject constructor(
             '8' to "tuv",
             '9' to "wxyz",
         ).flatMap { (key, letters) -> letters.map { it to key } }.toMap()
-        val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
-        val COMBINING_MARKS = Regex("\\p{Mn}+")
+        private val WORD_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
 
         // RFC 3966 parameters such as ";ext=89", which are not part of the number to dial.
-        val URI_PARAMETERS = Regex(";[A-Za-z-]+=.*")
+        private val URI_PARAMETERS = Regex(";[A-Za-z-]+=.*")
 
-        fun isDialable(char: Char) = char.isDigit() || char in "+#*,;"
+        private fun isDialable(char: Char) = char.isDigit() || char in "+#*,;"
 
-        fun keypadContact(contact: Contact) = KeypadContact(
+        private fun keypadContact(contact: Contact) = KeypadContact(
             contact = contact,
             words = keypadWords(contact.name.orEmpty()),
-            numbers = (listOfNotNull(contact.number) + contact.otherNumbers)
-                .map { it.filter(Char::isDigit) },
+            numbers = contact.numberDigits(),
         )
 
-        fun matches(keypadContact: KeypadContact, text: String): Boolean {
+        private fun matches(keypadContact: KeypadContact, text: String): Boolean {
             val digits = text.filter(Char::isDigit)
             if (digits.isEmpty()) return false
             val isNameMatch = digits == text && keypadContact.words.any { it.startsWith(digits) }
             return isNameMatch || keypadContact.numbers.any { digits in it }
         }
 
-        fun keypadWords(name: String): List<String> =
-            Normalizer.normalize(name, Normalizer.Form.NFD)
-                .replace(COMBINING_MARKS, "")
-                .lowercase()
-                .split(WORD_SEPARATOR)
-                .map { word -> word.map { LETTER_KEYS[it] ?: it }.joinToString("") }
+        private fun keypadWords(name: String): List<String> = Contact.fold(name)
+            .split(WORD_SEPARATOR)
+            .map { word -> word.map { LETTER_KEYS[it] ?: it }.joinToString("") }
     }
 }

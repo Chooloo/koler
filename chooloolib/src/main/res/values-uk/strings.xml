@@ -147,6 +147,8 @@
     <string name="pref_title_dialpad_tones">Звуки клавіатури</string>
     <string name="pref_title_donate">Підтримати</string>
     <string name="pref_title_group_recents">Групувати недавні</string>
+    <string name="pref_title_tap_to_call">Дзвінок натисканням</string>
+    <string name="action_view_details">Докладніше</string>
     <string name="recent_calls">Історія</string>
     <string name="show_all">Показати все</string>
     <string name="show_less">Згорнути</string>

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SwipeVertical
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
@@ -74,6 +75,12 @@ private enum class PreferenceItem(
         PreferenceSection.DIALER,
         Icons.AutoMirrored.Rounded.ViewList,
         R.string.pref_title_group_recents,
+        isDialerOnly = true,
+    ),
+    TAP_TO_CALL_ENABLED(
+        PreferenceSection.DIALER,
+        Icons.Rounded.TouchApp,
+        R.string.pref_title_tap_to_call,
         isDialerOnly = true,
     ),
     DIALPAD_TONES_ENABLED(
@@ -148,6 +155,7 @@ fun Preferences(
     isContactFilterCustom: Boolean,
     contactAccounts: List<ContactAccount>,
     isGroupRecentsEnabled: Boolean,
+    isTapToCallEnabled: Boolean,
     isDialpadTonesEnabled: Boolean,
     isDialpadVibrateEnabled: Boolean,
     isSwipeToAnswerEnabled: Boolean,
@@ -163,6 +171,7 @@ fun Preferences(
     onIsContactFilterCustom: (Boolean) -> Unit,
     onIsContactAccountVisible: (ContactAccount, Boolean) -> Unit,
     onIsGroupRecentsEnabled: (Boolean) -> Unit,
+    onIsTapToCallEnabled: (Boolean) -> Unit,
     onIsDialpadTonesEnabled: (Boolean) -> Unit,
     onIsDialpadVibrateEnabled: (Boolean) -> Unit,
     onIsSwipeToAnswerEnabled: (Boolean) -> Unit,
@@ -242,6 +251,14 @@ fun Preferences(
                         title,
                         isGroupRecentsEnabled,
                         onIsGroupRecentsEnabled,
+                    )
+
+                PreferenceItem.TAP_TO_CALL_ENABLED ->
+                    SwitchPreferenceListItem(
+                        icon,
+                        title,
+                        isTapToCallEnabled,
+                        onIsTapToCallEnabled,
                     )
 
                 PreferenceItem.DIALPAD_TONES_ENABLED ->

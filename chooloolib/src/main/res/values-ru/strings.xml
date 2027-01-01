@@ -58,6 +58,7 @@
     <string name="explain_pure_black">Только в тёмной теме</string>
     <string name="pref_title_default_page">Главная страница</string>
     <string name="pref_title_group_recents">Группировать похожие недавние</string>
+    <string name="pref_title_tap_to_call">Звонок по нажатию</string>
     <string name="pref_title_dialpad_tones">Звук при наборе номера</string>
     <string name="pref_title_dialpad_vibrate">Вибрация при наборе</string>
     <string name="pref_title_manage_blocked">Управление заблокированными номерами</string>
@@ -155,6 +156,7 @@
     <string name="show_less">Свернуть</string>
     <string name="action_call_number_hidden">Позвонить со скрытым номером</string>
     <string name="action_copy_number">Копировать номер</string>
+    <string name="action_view_details">Подробнее</string>
     <string name="action_done">Готово</string>
     <string name="cd_recent_blocked">Заблокированный вызов</string>
     <string name="cd_recent_incoming">Входящий вызов</string>

@@ -1,7 +1,5 @@
 package com.chooloo.www.koler.ui.call
 
-import android.app.Activity
-import android.app.KeyguardManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -19,6 +17,7 @@ import com.chooloo.www.chooloolib.ui.dialpad.DialpadScreen
 @Composable
 fun AddCallSheet(
     search: String?,
+    runWhenUnlocked: (action: () -> Unit) -> Unit,
     onSearchOpen: () -> Unit,
     onSearchChange: (String) -> Unit,
     onSearchClose: () -> Unit,
@@ -40,7 +39,7 @@ fun AddCallSheet(
                 isSearching = search != null,
                 searchText = search.orEmpty(),
                 searchHintRes = R.string.hint_search_contacts,
-                onSearchOpen = { runUnlocked(activity, onSearchOpen) },
+                onSearchOpen = { runWhenUnlocked(onSearchOpen) },
                 onSearchTextChange = onSearchChange,
                 onSearchClose = onSearchClose,
                 content = {},
@@ -52,18 +51,4 @@ fun AddCallSheet(
             }
         }
     }
-}
-
-private fun runUnlocked(activity: Activity, action: () -> Unit) {
-    val keyguardManager = activity.getSystemService(KeyguardManager::class.java)
-    if (!keyguardManager.isKeyguardLocked) {
-        action()
-        return
-    }
-    keyguardManager.requestDismissKeyguard(
-        activity,
-        object : KeyguardManager.KeyguardDismissCallback() {
-            override fun onDismissSucceeded() = action()
-        },
-    )
 }

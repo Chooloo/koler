@@ -143,6 +143,8 @@
     <string name="pref_title_dialpad_tones">صدای صفحه کلید</string>
     <string name="pref_title_donate">حمایت مالی</string>
     <string name="pref_title_group_recents">گروه‌بندی اخیر</string>
+    <string name="pref_title_tap_to_call">لمس برای تماس</string>
+    <string name="action_view_details">مشاهده جزئیات</string>
     <string name="recent_calls">سابقه</string>
     <string name="show_all">نمایش همه</string>
     <string name="show_less">نمایش کمتر</string>

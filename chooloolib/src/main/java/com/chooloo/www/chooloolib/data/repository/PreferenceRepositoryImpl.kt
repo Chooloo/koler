@@ -32,6 +32,7 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
                     ?: defaults.contactOrder,
                 isGroupRecentsEnabled =
                     preferences[GROUP_RECENTS] ?: defaults.isGroupRecentsEnabled,
+                isTapToCallEnabled = preferences[TAP_TO_CALL] ?: defaults.isTapToCallEnabled,
                 isDialpadTonesEnabled =
                     preferences[DIALPAD_TONES] ?: defaults.isDialpadTonesEnabled,
                 isDialpadVibrateEnabled =
@@ -63,6 +64,8 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
 
     override suspend fun setIsGroupRecentsEnabled(isEnabled: Boolean) =
         set(GROUP_RECENTS, isEnabled)
+
+    override suspend fun setIsTapToCallEnabled(isEnabled: Boolean) = set(TAP_TO_CALL, isEnabled)
 
     override suspend fun setIsDialpadTonesEnabled(isEnabled: Boolean) =
         set(DIALPAD_TONES, isEnabled)
@@ -103,6 +106,7 @@ class PreferenceRepositoryImpl @Inject constructor(private val dataStore: DataSt
         val DEFAULT_PAGE = stringPreferencesKey("default_page")
         val CONTACT_ORDER = stringPreferencesKey("contact_order")
         val GROUP_RECENTS = booleanPreferencesKey("group_recents")
+        val TAP_TO_CALL = booleanPreferencesKey("tap_to_call")
         val DIALPAD_TONES = booleanPreferencesKey("dialpad_tones")
         val DIALPAD_VIBRATE = booleanPreferencesKey("dialpad_vibrate")
         val SWIPE_TO_ANSWER = booleanPreferencesKey("swipe_to_answer")

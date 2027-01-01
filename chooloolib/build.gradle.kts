@@ -46,6 +46,7 @@ dependencies {
 
     debugApi(libs.compose.ui.tooling)
 
+    testFixturesImplementation(libs.datastore.preferences)
     testFixturesImplementation(libs.junit)
     testFixturesImplementation(libs.coroutines.test)
 

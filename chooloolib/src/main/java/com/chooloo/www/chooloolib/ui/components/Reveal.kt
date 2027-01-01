@@ -13,14 +13,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import com.chooloo.www.chooloolib.ui.theme.Layout
 
 @Composable
 fun Reveal(
     visible: Boolean,
     modifier: Modifier = Modifier,
     hiddenOffsetX: Dp = 0.dp,
-    hiddenScale: Float = Layout.REVEAL_HIDDEN_SCALE,
+    hiddenScale: Float = 0.6f,
     content: @Composable () -> Unit,
 ) {
     val progress by animateFloatAsState(

@@ -2,12 +2,11 @@ package com.chooloo.www.chooloolib.data.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
 import com.chooloo.www.chooloolib.testing.FakePhoneRepository
+import com.chooloo.www.chooloolib.testing.InMemoryDataStore
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
@@ -50,14 +49,6 @@ class NumberLabelRepositoryImplTest {
         FakePhoneRepository(),
         Dispatchers.Unconfined,
     )
-
-    private class InMemoryDataStore : DataStore<Preferences> {
-        override val data = MutableStateFlow(emptyPreferences())
-
-        override suspend fun updateData(
-            transform: suspend (t: Preferences) -> Preferences,
-        ): Preferences = transform(data.value).also { data.value = it }
-    }
 
     private class UnreadableDataStore : DataStore<Preferences> {
         override val data: Flow<Preferences> = flow { throw IOException("unreadable") }

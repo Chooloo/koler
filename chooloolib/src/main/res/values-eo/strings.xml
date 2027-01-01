@@ -129,6 +129,8 @@
     <string name="pref_title_dialpad_vibrate">Vibri ĉe klavoj</string>
     <string name="pref_title_donate">Donaci</string>
     <string name="pref_title_group_recents">Grupigi lastajn</string>
+    <string name="pref_title_tap_to_call">Tuŝi por voki</string>
+    <string name="action_view_details">Vidi detalojn</string>
     <string name="pref_title_manage_blocked">Blokitaj numeroj</string>
     <string name="pref_title_theme_mode">Etoso</string>
     <string name="pref_title_pure_black">Pura nigro</string>

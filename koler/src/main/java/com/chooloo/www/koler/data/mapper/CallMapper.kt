@@ -1,6 +1,5 @@
 package com.chooloo.www.koler.data.mapper
 
-import android.annotation.SuppressLint
 import android.os.Build
 import android.telecom.Call as TelecomCall
 import android.telecom.Call.Details
@@ -10,6 +9,7 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import androidx.annotation.RequiresApi
 import androidx.core.os.BundleCompat
+import com.chooloo.www.chooloolib.data.source.PhoneAccountSource
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallCapability
 import com.chooloo.www.koler.domain.enum.CallState
@@ -20,7 +20,10 @@ import com.chooloo.www.koler.domain.model.CallAudio
 import com.chooloo.www.koler.domain.model.PhoneAccount
 import javax.inject.Inject
 
-class CallMapper @Inject constructor(private val telecomManager: TelecomManager) {
+class CallMapper @Inject constructor(
+    private val telecomManager: TelecomManager,
+    private val phoneAccountSource: PhoneAccountSource,
+) {
     fun toCall(call: TelecomCall, id: String): Call {
         val details = call.details
         val state = telecomState(call)
@@ -68,10 +71,7 @@ class CallMapper @Inject constructor(private val telecomManager: TelecomManager)
                 emptyList()
             },
             phoneAccount = details.accountHandle
-                ?.takeIf {
-                    @SuppressLint("MissingPermission")
-                    telecomManager.callCapablePhoneAccounts.size > 1
-                }
+                ?.takeIf { phoneAccountSource.names().isNotEmpty() }
                 ?.let { handle -> label(handle)?.let { PhoneAccount(accountId(handle), it) } },
         )
     }

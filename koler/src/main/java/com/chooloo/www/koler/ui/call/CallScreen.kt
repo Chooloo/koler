@@ -38,6 +38,7 @@ fun CallScreen(
     ) {
         AddCallSheet(
             search = uiState.addCallSearch,
+            runWhenUnlocked = runWhenUnlocked,
             onSearchOpen = callViewModel::onAddCallSearchOpen,
             onSearchChange = callViewModel::onAddCallSearchChange,
             onSearchClose = callViewModel::onAddCallSearchClose,
@@ -89,7 +90,7 @@ fun CallScreen(
 
     BottomSheet(
         visible = uiState.callsState == CallsState.WAITING_FOR_ACCOUNT,
-        onDismiss = callViewModel::onPhoneAccountDismiss,
+        onDismiss = callViewModel::onHangup,
     ) {
         ItemList(
             items = call?.phoneAccounts.orEmpty(),

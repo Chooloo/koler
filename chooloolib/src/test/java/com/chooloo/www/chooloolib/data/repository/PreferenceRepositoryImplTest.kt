@@ -1,13 +1,12 @@
 package com.chooloo.www.chooloolib.data.repository
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
 import com.chooloo.www.chooloolib.domain.enum.SwipeAction
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.chooloo.www.chooloolib.testing.InMemoryDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PreferenceRepositoryImplTest {
@@ -38,11 +37,15 @@ class PreferenceRepositoryImplTest {
         assertEquals(SwipeAction.OFF, repository.settings.first().swipeEndAction)
     }
 
-    private class InMemoryDataStore : DataStore<Preferences> {
-        override val data = MutableStateFlow(emptyPreferences())
+    @Test
+    fun `tap to call never chosen reads as off`() = runTest {
+        assertFalse(repository.settings.first().isTapToCallEnabled)
+    }
 
-        override suspend fun updateData(
-            transform: suspend (t: Preferences) -> Preferences,
-        ): Preferences = transform(data.value).also { data.value = it }
+    @Test
+    fun `tap to call turned on reads back on`() = runTest {
+        repository.setIsTapToCallEnabled(true)
+
+        assertTrue(repository.settings.first().isTapToCallEnabled)
     }
 }

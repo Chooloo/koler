@@ -132,6 +132,8 @@
     <string name="pref_title_donate">捐赠</string>
     <string name="pref_title_email">联系我们</string>
     <string name="pref_title_group_recents">合并通话记录</string>
+    <string name="pref_title_tap_to_call">点按即可拨号</string>
+    <string name="action_view_details">查看详情</string>
     <string name="pref_title_manage_blocked">管理屏蔽号码</string>
     <string name="pref_title_report_bugs">报告问题</string>
     <string name="recent_calls">历史记录</string>

@@ -33,7 +33,13 @@ class CallerViewModelTest {
     private val internationalNumber = "+972551234567"
     private val secondNumber = "0557654321"
     private val contact = Contact(id = 7, name = "Dana", number = number)
-    private val recent = Recent(id = 1, number = number, dateMillis = 0, type = RecentType.BLOCKED)
+    private val recent = Recent(
+        id = 1,
+        number = number,
+        dateMillis = 0,
+        type = RecentType.BLOCKED,
+        simName = null,
+    )
     private val blocked = FakeBlockedRepository(initial = setOf(number))
     private val telecom = FakeTelecomRepository(defaultDialer = true)
     private val preferences = FakePreferenceRepository(Settings(isNumberHidden = true))

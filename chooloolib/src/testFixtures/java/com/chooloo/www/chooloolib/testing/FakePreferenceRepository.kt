@@ -33,6 +33,10 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
         it.copy(isGroupRecentsEnabled = isEnabled)
     }
 
+    override suspend fun setIsTapToCallEnabled(isEnabled: Boolean) = state.update {
+        it.copy(isTapToCallEnabled = isEnabled)
+    }
+
     override suspend fun setIsDialpadTonesEnabled(isEnabled: Boolean) = state.update {
         it.copy(isDialpadTonesEnabled = isEnabled)
     }

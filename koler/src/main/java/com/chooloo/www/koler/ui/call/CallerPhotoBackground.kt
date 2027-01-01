@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
-import com.chooloo.www.chooloolib.ui.theme.Layout
 
 @Composable
 fun CallerPhotoBackground(photoUri: String, onLoaded: () -> Unit) {
@@ -22,14 +21,15 @@ fun CallerPhotoBackground(photoUri: String, onLoaded: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .drawWithCache {
-                val fade = background.copy(alpha = Layout.CALLER_PHOTO_FADE)
+                val fadeAlpha = 0.75f
+                val bottomFadeAlpha = 0.2f
+                val fadeStart = 0.4f
+                val fade = background.copy(alpha = fadeAlpha)
+                val bottomFade = background.copy(alpha = bottomFadeAlpha)
                 val brush = if (size.width > size.height) {
                     SolidColor(fade)
                 } else {
-                    Brush.verticalGradient(
-                        Layout.CALLER_PHOTO_FADE_START to fade,
-                        1f to background.copy(alpha = Layout.CALLER_PHOTO_FADE_BOTTOM),
-                    )
+                    Brush.verticalGradient(fadeStart to fade, 1f to bottomFade)
                 }
                 onDrawWithContent {
                     drawContent()
