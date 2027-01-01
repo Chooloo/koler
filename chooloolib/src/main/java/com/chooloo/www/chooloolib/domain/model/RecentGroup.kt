@@ -19,6 +19,7 @@ data class RecentGroup(val recents: List<Recent>) {
             for (recent in recents) {
                 val current = groups.lastOrNull()
                 if (current != null && current.last().number == recent.number &&
+                    current.last().simName == recent.simName &&
                     dayOf(current.last(), zone) == dayOf(recent, zone)
                 ) {
                     current.add(recent)

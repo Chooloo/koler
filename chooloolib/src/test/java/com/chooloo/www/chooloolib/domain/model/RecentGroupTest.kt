@@ -7,7 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RecentGroupTest {
-    private fun recent(id: Long, number: String, dayOfMonth: Int, hour: Int = 12) = Recent(
+    private fun recent(
+        id: Long,
+        number: String,
+        dayOfMonth: Int,
+        hour: Int = 12,
+        simName: String? = null,
+    ) = Recent(
         id = id,
         number = number,
         dateMillis = LocalDateTime.of(
@@ -18,6 +24,7 @@ class RecentGroupTest {
             0,
         ).toInstant(ZoneOffset.UTC).toEpochMilli(),
         type = RecentType.INCOMING,
+        simName = simName,
     )
 
     @Test
@@ -50,6 +57,25 @@ class RecentGroupTest {
         val recents = listOf(recent(3, "111", 2), recent(2, "222", 2), recent(1, "111", 2))
 
         assertEquals(3, RecentGroup.groupedByNumberAndDay(recents, ZoneOffset.UTC).size)
+    }
+
+    @Test
+    fun `same number on another SIM starts a new group`() {
+        val recents = listOf(
+            recent(4, "111", 2, simName = "Home"),
+            recent(3, "111", 2, simName = "Work"),
+            recent(2, "111", 2, simName = "Work"),
+            recent(1, "111", 2),
+        )
+
+        val groups = RecentGroup.groupedByNumberAndDay(recents, ZoneOffset.UTC)
+
+        assertEquals(
+            listOf(listOf(4L), listOf(3L, 2L), listOf(1L)),
+            groups.map { group ->
+                group.recents.map { it.id }
+            },
+        )
     }
 
     @Test

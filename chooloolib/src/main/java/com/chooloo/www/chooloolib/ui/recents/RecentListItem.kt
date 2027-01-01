@@ -33,6 +33,7 @@ fun RecentListItem(
         stringResource(R.string.label_spam).takeIf { recent.isSpam },
         DateUtils.formatDateTime(context, recent.dateMillis, DateUtils.FORMAT_SHOW_TIME),
         group.recents.size.takeIf { it > 1 }?.let { "($it)" },
+        recent.simName,
         typeLabel,
         recent.number.takeIf { recent.name != null && it.isNotEmpty() }?.forceLtr(),
     ).joinToString(" · ")

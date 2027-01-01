@@ -157,6 +157,11 @@ class RecentsViewModelTest {
         assertEquals(UserMessage.NUMBER_LABEL_CHANGE_FAILED, viewModel.uiState.value.message)
     }
 
-    private fun recent(id: Long, number: String) =
-        Recent(id = id, number = number, dateMillis = 0, type = RecentType.INCOMING)
+    private fun recent(id: Long, number: String) = Recent(
+        id = id,
+        number = number,
+        dateMillis = 0,
+        type = RecentType.INCOMING,
+        simName = null,
+    )
 }

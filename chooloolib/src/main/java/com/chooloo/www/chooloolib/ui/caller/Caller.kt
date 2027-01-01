@@ -363,6 +363,7 @@ private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (St
             key(recent.id) {
                 ListItem(
                     title = listOfNotNull(time, duration).joinToString(" · "),
+                    subtitle = recent.simName,
                     onClick = { onCall(recent.number) },
                     menuItems = if (recent.number.isEmpty()) {
                         emptyList()
