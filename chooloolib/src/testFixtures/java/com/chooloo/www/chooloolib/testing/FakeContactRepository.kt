@@ -19,6 +19,7 @@ class FakeContactRepository(
     val contacts = MutableStateFlow(contacts)
     var deletedContactIds: List<Long>? = null
     var deleteError: Throwable? = null
+    var visibilityError: Exception? = null
 
     override fun contacts(
         filter: String,
@@ -48,5 +49,7 @@ class FakeContactRepository(
 
     override suspend fun setFavorite(contactId: Long, isFavorite: Boolean) = Unit
 
-    override suspend fun setIsAccountVisible(account: ContactAccount, isVisible: Boolean) = Unit
+    override suspend fun setIsAccountVisible(account: ContactAccount, isVisible: Boolean) {
+        visibilityError?.let { throw it }
+    }
 }

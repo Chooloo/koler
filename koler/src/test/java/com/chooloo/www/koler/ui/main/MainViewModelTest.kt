@@ -2,7 +2,9 @@ package com.chooloo.www.koler.ui.main
 
 import androidx.lifecycle.SavedStateHandle
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
@@ -133,5 +135,27 @@ class MainViewModelTest {
 
         assertEquals(1, telecomRepository.missedCallsNotificationCancels)
         assertEquals(1, recentRepository.missedCallsReadMarks)
+    }
+
+    @Test
+    fun `failed clearing of missed calls still opens recents`() = runSubscribed {
+        recentRepository.markReadError =
+            ContentException.RequestFailed("uri", SecurityException("no WRITE_CALL_LOG"))
+        viewModel.onTabSelected(MainViewModel.Tab.CONTACTS)
+
+        viewModel.onMissedCallsOpened()
+
+        assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.tab)
+    }
+
+    @Test
+    fun `failed cancel of the missed calls notification still opens recents`() = runSubscribed {
+        telecomRepository.cancelError =
+            TelecomException(SecurityException("not the default dialer"))
+        viewModel.onTabSelected(MainViewModel.Tab.CONTACTS)
+
+        viewModel.onMissedCallsOpened()
+
+        assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.tab)
     }
 }

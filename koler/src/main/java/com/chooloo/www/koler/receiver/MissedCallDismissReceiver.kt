@@ -3,9 +3,10 @@ package com.chooloo.www.koler.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import com.chooloo.www.chooloolib.di.ApplicationScope
+import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.koler.domain.usecase.ClearMissedCalls
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -24,11 +25,9 @@ class MissedCallDismissReceiver : BroadcastReceiver() {
         applicationScope.launch {
             try {
                 clearMissedCalls()
-            } catch (error: SecurityException) {
+            } catch (error: ContentException) {
                 onClearFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onClearFailed(error)
-            } catch (error: SQLiteException) {
+            } catch (error: TelecomException) {
                 onClearFailed(error)
             } finally {
                 pendingResult.finish()

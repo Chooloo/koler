@@ -1,7 +1,9 @@
 package com.chooloo.www.chooloolib.ui.dialpad
 
 import com.chooloo.www.chooloolib.domain.model.Contact
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
 import com.chooloo.www.chooloolib.testing.FakeContactRepository
@@ -151,7 +153,7 @@ class DialpadViewModelTest {
     @Test
     fun `failed secret code keeps the typed value`() = runTest(mainDispatcherRule.dispatcher) {
         val viewModel = viewModel()
-        telecom.secretCodeError = SecurityException()
+        telecom.secretCodeError = TelecomException(SecurityException("not the default dialer"))
 
         viewModel.onKeyClick('1')
 
@@ -219,7 +221,7 @@ class DialpadViewModelTest {
     @Test
     fun `failed call reports an error message`() {
         val viewModel = viewModel()
-        telecom.callError = SecurityException()
+        telecom.callError = TelecomException(SecurityException("no CALL_PHONE"))
         viewModel.setNumber("123")
 
         viewModel.onCallClick()
@@ -248,6 +250,17 @@ class DialpadViewModelTest {
 
         assertEquals("0501234567", viewModel.uiState.value.input.text)
         assertEquals(emptyList<String>(), telecom.calledNumbers)
+    }
+
+    @Test
+    fun `failed last outgoing number lookup reports an error message`() {
+        val viewModel = viewModel()
+        recents.lastOutgoingError =
+            ContentException.RequestFailed("uri", SecurityException("no READ_CALL_LOG"))
+
+        viewModel.onCallClick()
+
+        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
     }
 
     @Test

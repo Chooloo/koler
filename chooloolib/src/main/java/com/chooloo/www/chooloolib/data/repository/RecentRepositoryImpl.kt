@@ -91,21 +91,22 @@ class RecentRepositoryImpl @Inject constructor(
     }
 
     override suspend fun lastOutgoingNumber(): String? = withContext(ioDispatcher) {
-        Calls.getLastOutgoingCall(context)?.takeIf { it.isNotEmpty() }
-    }
-
-    override suspend fun deleteRecents(recentIds: List<Long>) {
-        withContext(ioDispatcher) {
-            contentResolver.delete(
-                Calls.CONTENT_URI,
-                "${Calls._ID} IN (${recentIds.joinToString(",") { "?" }})",
-                recentIds.map(Long::toString).toTypedArray(),
-            )
+        try {
+            Calls.getLastOutgoingCall(context)?.takeIf { it.isNotEmpty() }
+        } catch (error: Exception) {
+            throw ContentSource.failure(Calls.CONTENT_URI.toString(), error)
         }
     }
 
+    override suspend fun deleteRecents(recentIds: List<Long>) {
+        delete(
+            selection = "${Calls._ID} IN (${recentIds.joinToString(",") { "?" }})",
+            selectionArgs = recentIds.map(Long::toString).toTypedArray(),
+        )
+    }
+
     override suspend fun deleteAllRecents() {
-        withContext(ioDispatcher) { contentResolver.delete(Calls.CONTENT_URI, null, null) }
+        delete(selection = null, selectionArgs = null)
     }
 
     override suspend fun markMissedCallsRead() {
@@ -114,12 +115,26 @@ class RecentRepositoryImpl @Inject constructor(
             return
         }
         withContext(ioDispatcher) {
-            contentResolver.update(
-                Calls.CONTENT_URI,
-                contentValuesOf(Calls.NEW to 0, Calls.IS_READ to 1),
-                "${Calls.TYPE} = ? AND ${Calls.NEW} = 1",
-                arrayOf(Calls.MISSED_TYPE.toString()),
-            )
+            try {
+                contentResolver.update(
+                    Calls.CONTENT_URI,
+                    contentValuesOf(Calls.NEW to 0, Calls.IS_READ to 1),
+                    "${Calls.TYPE} = ? AND ${Calls.NEW} = 1",
+                    arrayOf(Calls.MISSED_TYPE.toString()),
+                )
+            } catch (error: Exception) {
+                throw ContentSource.failure(Calls.CONTENT_URI.toString(), error)
+            }
+        }
+    }
+
+    private suspend fun delete(selection: String?, selectionArgs: Array<String>?) {
+        withContext(ioDispatcher) {
+            try {
+                contentResolver.delete(Calls.CONTENT_URI, selection, selectionArgs)
+            } catch (error: Exception) {
+                throw ContentSource.failure(Calls.CONTENT_URI.toString(), error)
+            }
         }
     }
 

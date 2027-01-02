@@ -3,10 +3,12 @@ package com.chooloo.www.chooloolib.ui.caller
 import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Phone
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeBlockedRepository
 import com.chooloo.www.chooloolib.testing.FakeContactRepository
@@ -40,6 +42,14 @@ class CallerViewModelTest {
         type = RecentType.BLOCKED,
         simName = null,
     )
+    private val contacts = FakeContactRepository(
+        contacts = listOf(contact),
+        details = mapOf(
+            contact.id to ContactDetails(
+                phones = listOf(Phone(number, MOBILE, null), Phone(secondNumber, WORK, null)),
+            ),
+        ),
+    )
     private val blocked = FakeBlockedRepository(initial = setOf(number))
     private val telecom = FakeTelecomRepository(defaultDialer = true)
     private val preferences = FakePreferenceRepository(Settings(isNumberHidden = true))
@@ -72,6 +82,16 @@ class CallerViewModelTest {
 
         assertEquals(true, viewModel.uiState.value.isBlocked)
         assertEquals(listOf(number), blocked.checkedNumbers)
+    }
+
+    @Test
+    fun `failed blocked check shows no blocked state`() = runTest(mainDispatcherRule.dispatcher) {
+        blocked.checkError = ContentException.RequestFailed("uri", Exception("provider died"))
+        val viewModel = viewModel(isDefaultDialer = true)
+        viewModel.uiState.launchIn(backgroundScope)
+
+        assertEquals(number, viewModel.uiState.value.number)
+        assertNull(viewModel.uiState.value.isBlocked)
     }
 
     @Test
@@ -133,11 +153,23 @@ class CallerViewModelTest {
     fun `failed call shows call failed`() = runTest(mainDispatcherRule.dispatcher) {
         val viewModel = contactViewModel(blocked)
         viewModel.uiState.launchIn(backgroundScope)
-        telecom.callError = SecurityException("no CALL_PHONE")
+        telecom.callError = TelecomException(SecurityException("no CALL_PHONE"))
 
         viewModel.onCall(number)
 
         assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `failed contact deletion shows message`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = contactViewModel(blocked)
+        viewModel.uiState.launchIn(backgroundScope)
+        contacts.deleteError =
+            ContentException.RequestFailed("uri", SecurityException("no WRITE_CONTACTS"))
+
+        viewModel.onDeleteConfirmed()
+
+        assertEquals(UserMessage.CONTACT_DELETION_FAILED, viewModel.uiState.value.message)
     }
 
     @Test
@@ -211,14 +243,7 @@ class CallerViewModelTest {
         FakePhoneRepository(lookups = mapOf(recent.number to lookup)),
         FakeRecentRepository(recents = listOf(recent)),
         blocked,
-        FakeContactRepository(
-            contacts = listOf(contact),
-            details = mapOf(
-                contact.id to ContactDetails(
-                    phones = listOf(Phone(number, MOBILE, null), Phone(secondNumber, WORK, null)),
-                ),
-            ),
-        ),
+        contacts,
         telecom,
         CallNumber(telecom, preferences),
     )

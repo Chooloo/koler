@@ -8,4 +8,6 @@ class ContentQuery(
     val selection: String? = null,
     val selectionArgs: Array<String>? = null,
     val sortOrder: String? = null,
-)
+) {
+    fun tableUri(): String = "content://${uri.authority}/${uri.pathSegments.firstOrNull()}"
+}

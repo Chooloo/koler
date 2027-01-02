@@ -1,6 +1,5 @@
 package com.chooloo.www.chooloolib.ui.preferences
 
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -85,12 +84,6 @@ class PreferencesViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 contactRepository.setIsAccountVisible(account, isVisible)
-            } catch (error: SecurityException) {
-                onAccountVisibilityFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onAccountVisibilityFailed(error)
-            } catch (error: SQLiteException) {
-                onAccountVisibilityFailed(error)
             } catch (error: ContentException) {
                 onAccountVisibilityFailed(error)
             }
@@ -101,11 +94,7 @@ class PreferencesViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 recentRepository.deleteAllRecents()
-            } catch (error: SecurityException) {
-                onClearRecentsFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onClearRecentsFailed(error)
-            } catch (error: SQLiteException) {
+            } catch (error: ContentException) {
                 onClearRecentsFailed(error)
             }
         }

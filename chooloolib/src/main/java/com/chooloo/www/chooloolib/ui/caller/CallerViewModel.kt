@@ -1,6 +1,5 @@
 package com.chooloo.www.chooloolib.ui.caller
 
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,7 +8,7 @@ import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Phone
 import com.chooloo.www.chooloolib.domain.model.Recent
-import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.BlockedRepository
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
@@ -131,10 +130,9 @@ class CallerViewModel @AssistedInject constructor(
             if (numbers.isEmpty() || !telecomRepository.isDefaultDialer()) return@mapLatest null
             try {
                 numbers.all { blockedRepository.isBlocked(it) }
-            } catch (error: SecurityException) {
-                blockedStateUnknown(error)
-            } catch (error: IllegalArgumentException) {
-                blockedStateUnknown(error)
+            } catch (error: ContentException) {
+                Log.e(TAG, "Failed reading blocked state", error)
+                null
             }
         }
 
@@ -217,15 +215,9 @@ class CallerViewModel @AssistedInject constructor(
         viewModelScope.launch {
             try {
                 action()
-            } catch (error: SecurityException) {
-                onActionFailed(errorMessage, error)
-            } catch (error: IllegalArgumentException) {
-                onActionFailed(errorMessage, error)
-            } catch (error: SQLiteException) {
-                onActionFailed(errorMessage, error)
             } catch (error: ContentException) {
                 onActionFailed(errorMessage, error)
-            } catch (error: TelephonyUnavailableException) {
+            } catch (error: TelecomException) {
                 onActionFailed(errorMessage, error)
             }
         }
@@ -234,11 +226,6 @@ class CallerViewModel @AssistedInject constructor(
     private fun onActionFailed(errorMessage: UserMessage, error: Exception) {
         Log.e(TAG, "Caller action failed", error)
         message.value = errorMessage
-    }
-
-    private fun blockedStateUnknown(error: Exception): Boolean? {
-        Log.e(TAG, "Failed reading blocked state", error)
-        return null
     }
 
     private companion object {

@@ -6,8 +6,10 @@ class FakeBlockedRepository(initial: Set<String> = emptySet()) : BlockedReposito
     private val numbers = initial.toMutableSet()
     val blocked: Set<String> get() = numbers
     val checkedNumbers = mutableListOf<String>()
+    var checkError: Exception? = null
 
     override suspend fun isBlocked(number: String): Boolean {
+        checkError?.let { throw it }
         checkedNumbers += number
         return number in numbers
     }

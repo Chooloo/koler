@@ -12,6 +12,8 @@ class FakeRecentRepository(
     var missedCallsReadMarks = 0
     var deletedRecentIds: List<Long>? = null
     var deleteError: Throwable? = null
+    var lastOutgoingError: Exception? = null
+    var markReadError: Exception? = null
 
     override fun recents(filter: String): Flow<List<Recent>> = flowOf(emptyList())
 
@@ -19,16 +21,22 @@ class FakeRecentRepository(
 
     override fun recentsOfNumbers(numbers: List<String>): Flow<List<Recent>> = flowOf(emptyList())
 
-    override suspend fun lastOutgoingNumber() = lastOutgoingNumber
+    override suspend fun lastOutgoingNumber(): String? {
+        lastOutgoingError?.let { throw it }
+        return lastOutgoingNumber
+    }
 
     override suspend fun deleteRecents(recentIds: List<Long>) {
         deleteError?.let { throw it }
         deletedRecentIds = recentIds
     }
 
-    override suspend fun deleteAllRecents() = Unit
+    override suspend fun deleteAllRecents() {
+        deleteError?.let { throw it }
+    }
 
     override suspend fun markMissedCallsRead() {
+        markReadError?.let { throw it }
         missedCallsReadMarks++
     }
 }

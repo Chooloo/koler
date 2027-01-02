@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Contact
-import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
@@ -273,9 +273,7 @@ class CallViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 callNumber(number)
-            } catch (error: SecurityException) {
-                onAddCallFailed(error)
-            } catch (error: TelephonyUnavailableException) {
+            } catch (error: TelecomException) {
                 onAddCallFailed(error)
             }
         }

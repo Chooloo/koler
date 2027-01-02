@@ -3,6 +3,7 @@ package com.chooloo.www.koler.ui.call
 import com.chooloo.www.chooloolib.domain.model.CallerIdentity
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
@@ -592,7 +593,7 @@ class CallViewModelTest {
 
     @Test
     fun `a failed contact call shows call failed`() = runSubscribed {
-        telecomRepository.callError = SecurityException("no CALL_PHONE")
+        telecomRepository.callError = TelecomException(SecurityException("no CALL_PHONE"))
 
         viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
 
