@@ -194,4 +194,8 @@
     <string name="swipe_action_not_set">Non impostato</string>
     <string name="swipe_action_off">Disattivato</string>
     <string name="explain_set_swipe_actions">Imposta le azioni di scorrimento nelle impostazioni</string>
+    <string name="action_decline_and_send">Rifiuta e invia</string>
+    <string name="action_write_own">Scrivi un messaggio personalizzato</string>
+    <string name="action_send">Invia</string>
+    <string name="pref_title_quick_responses">Risposte rapide</string>
 </resources>

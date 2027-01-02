@@ -165,4 +165,8 @@
     <string name="swipe_action_not_set">Nicht festgelegt</string>
     <string name="swipe_action_off">Aus</string>
     <string name="explain_set_swipe_actions">Wischaktionen in den Einstellungen festlegen</string>
+    <string name="action_decline_and_send">Ablehnen und senden</string>
+    <string name="action_write_own">Eigene Nachricht schreiben</string>
+    <string name="action_send">Senden</string>
+    <string name="pref_title_quick_responses">Schnellantworten</string>
 </resources>

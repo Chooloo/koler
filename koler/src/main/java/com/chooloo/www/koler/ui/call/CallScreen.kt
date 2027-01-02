@@ -88,6 +88,21 @@ fun CallScreen(
     }
 
     BottomSheet(
+        visible = uiState.sheet == Sheet.DECLINE_MESSAGE,
+        skipPartiallyExpanded = true,
+        onDismiss = callViewModel::onSheetDismiss,
+    ) {
+        DeclineMessageSheet(
+            replies = call?.textReplies.orEmpty(),
+            message = uiState.declineMessage,
+            onReplyClick = callViewModel::onDeclineMessageClick,
+            onWriteClick = callViewModel::onDeclineMessageWrite,
+            onMessageChange = callViewModel::onDeclineMessageChange,
+            onSendClick = callViewModel::onDeclineMessageSend,
+        )
+    }
+
+    BottomSheet(
         visible = uiState.callsState == CallsState.WAITING_FOR_ACCOUNT,
         onDismiss = callViewModel::onPhoneAccountDismiss,
     ) {

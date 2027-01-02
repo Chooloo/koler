@@ -163,4 +163,8 @@
     <string name="swipe_action_not_set">Non défini</string>
     <string name="swipe_action_off">Désactivé</string>
     <string name="explain_set_swipe_actions">Définissez les actions de balayage dans les paramètres</string>
+    <string name="action_decline_and_send">Rejeter et envoyer</string>
+    <string name="action_write_own">Écrire votre propre message</string>
+    <string name="action_send">Envoyer</string>
+    <string name="pref_title_quick_responses">Réponses rapides</string>
 </resources>

@@ -5,9 +5,10 @@ import org.junit.Test
 
 class CallsStateTest {
     @Test
-    fun `actions show only for active, multi, conference and outgoing calls`() {
+    fun `actions show only for incoming, outgoing, active, multi and conference calls`() {
         assertEquals(
             listOf(
+                CallsState.INCOMING,
                 CallsState.OUTGOING,
                 CallsState.ACTIVE,
                 CallsState.ACTIVE_MULTI,

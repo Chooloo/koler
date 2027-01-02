@@ -8,6 +8,7 @@ data class Call(
     val id: String,
     val state: CallState,
     val number: String?,
+    val textReplies: List<String>,
     val displayName: String? = null,
     val isConference: Boolean = false,
     val connectTimeMillis: Long = 0,

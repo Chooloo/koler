@@ -6,8 +6,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CallTest {
-    private fun call(state: CallState, connectTimeMillis: Long) =
-        Call(id = "a", state = state, number = "a", connectTimeMillis = connectTimeMillis)
+    private fun call(state: CallState, connectTimeMillis: Long) = Call(
+        id = "a",
+        state = state,
+        number = "a",
+        textReplies = emptyList(),
+        connectTimeMillis = connectTimeMillis,
+    )
 
     @Test
     fun `call has started only once connected outside setup states`() {

@@ -38,6 +38,9 @@ class MainViewModelTest {
         )
     }
 
+    private fun aCall(state: CallState, id: String = "c1") =
+        Call(id = id, state = state, number = "111", textReplies = emptyList())
+
     private fun runSubscribed(block: suspend () -> Unit) = runTest(mainDispatcherRule.dispatcher) {
         viewModel.ongoingCall.launchIn(backgroundScope)
         viewModel.uiState.launchIn(backgroundScope)
@@ -46,8 +49,8 @@ class MainViewModelTest {
 
     @Test
     fun `ongoing call follows the primary call`() = runSubscribed {
-        val held = Call(id = "c1", state = CallState.HOLDING, number = "222")
-        val active = Call(id = "c2", state = CallState.ACTIVE, number = "111")
+        val held = aCall(CallState.HOLDING)
+        val active = aCall(CallState.ACTIVE, id = "c2")
 
         callRepository.calls.value = listOf(held, active)
 
@@ -56,8 +59,7 @@ class MainViewModelTest {
 
     @Test
     fun `ongoing call clears when the last call ends`() = runSubscribed {
-        callRepository.calls.value =
-            listOf(Call(id = "c1", state = CallState.ACTIVE, number = "111"))
+        callRepository.calls.value = listOf(aCall(CallState.ACTIVE))
 
         callRepository.calls.value = emptyList()
 
@@ -68,8 +70,7 @@ class MainViewModelTest {
     fun `dial sheet closes when a call starts`() = runSubscribed {
         viewModel.onDialpadOpen()
 
-        callRepository.calls.value =
-            listOf(Call(id = "c1", state = CallState.DIALING, number = "111"))
+        callRepository.calls.value = listOf(aCall(CallState.DIALING))
 
         assertFalse(viewModel.uiState.value.isDialpadOpen)
     }
@@ -78,16 +79,14 @@ class MainViewModelTest {
     fun `dial sheet stays open while a call only rings`() = runSubscribed {
         viewModel.onDialpadOpen()
 
-        callRepository.calls.value =
-            listOf(Call(id = "c1", state = CallState.INCOMING, number = "111"))
+        callRepository.calls.value = listOf(aCall(CallState.INCOMING))
 
         assertTrue(viewModel.uiState.value.isDialpadOpen)
     }
 
     @Test
     fun `dial sheet can reopen during a call`() = runSubscribed {
-        callRepository.calls.value =
-            listOf(Call(id = "c1", state = CallState.ACTIVE, number = "111"))
+        callRepository.calls.value = listOf(aCall(CallState.ACTIVE))
 
         viewModel.onDialpadOpen()
 
@@ -97,8 +96,7 @@ class MainViewModelTest {
     @Test
     fun `dialer default page does not open the sheet during a call`() =
         runTest(mainDispatcherRule.dispatcher) {
-            callRepository.calls.value =
-                listOf(Call(id = "c1", state = CallState.ACTIVE, number = "111"))
+            callRepository.calls.value = listOf(aCall(CallState.ACTIVE))
             val viewModel = MainViewModel(
                 SavedStateHandle(),
                 FakePreferenceRepository(Settings(defaultPage = Page.DIALER)),

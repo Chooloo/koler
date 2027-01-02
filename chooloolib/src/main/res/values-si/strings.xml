@@ -165,4 +165,8 @@
     <string name="swipe_action_not_set">සකසා නැත</string>
     <string name="swipe_action_off">අක්‍රියයි</string>
     <string name="explain_set_swipe_actions">සැකසීම් තුළ ස්වයිප් ක්‍රියා සකසන්න</string>
+    <string name="action_decline_and_send">ප්‍රතික්‍ෂේප කර යවන්න</string>
+    <string name="action_write_own">ඔබේම පණිවිඩයක් ලියන්න</string>
+    <string name="action_send">යවන්න</string>
+    <string name="pref_title_quick_responses">ඉක්මන් පිළිතුරු</string>
 </resources>

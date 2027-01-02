@@ -162,4 +162,8 @@
     <string name="swipe_action_not_set">Ayarlanmadı</string>
     <string name="swipe_action_off">Kapalı</string>
     <string name="explain_set_swipe_actions">Kaydırma işlemlerini Ayarlar\'da belirleyin</string>
+    <string name="action_decline_and_send">Reddet ve gönder</string>
+    <string name="action_write_own">Kendi mesajınızı yazın</string>
+    <string name="action_send">Gönder</string>
+    <string name="pref_title_quick_responses">Hızlı yanıtlar</string>
 </resources>

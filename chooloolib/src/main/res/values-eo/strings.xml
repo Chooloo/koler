@@ -153,4 +153,8 @@
     <string name="swipe_action_not_set">Ne agordita</string>
     <string name="swipe_action_off">Malŝaltita</string>
     <string name="explain_set_swipe_actions">Agordu ŝovajn agojn en Agordoj</string>
+    <string name="action_decline_and_send">Malakcepti kaj sendi</string>
+    <string name="action_write_own">Skribi propran mesaĝon</string>
+    <string name="action_send">Sendi</string>
+    <string name="pref_title_quick_responses">Rapidaj respondoj</string>
 </resources>

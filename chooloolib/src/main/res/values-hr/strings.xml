@@ -157,4 +157,8 @@
     <string name="swipe_action_not_set">Nije postavljeno</string>
     <string name="swipe_action_off">Isključeno</string>
     <string name="explain_set_swipe_actions">Postavite radnje povlačenja u postavkama</string>
+    <string name="action_decline_and_send">Odbij i pošalji</string>
+    <string name="action_write_own">Napiši vlastitu poruku</string>
+    <string name="action_send">Pošalji</string>
+    <string name="pref_title_quick_responses">Brzi odgovori</string>
 </resources>

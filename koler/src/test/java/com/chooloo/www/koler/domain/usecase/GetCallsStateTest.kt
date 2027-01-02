@@ -9,7 +9,8 @@ import org.junit.Test
 class GetCallsStateTest {
     private val getCallsState = GetCallsState()
 
-    private fun call(id: String, state: CallState) = Call(id = id, state = state, number = id)
+    private fun call(id: String, state: CallState) =
+        Call(id = id, state = state, number = id, textReplies = emptyList())
 
     @Test
     fun `no calls is outgoing only while an outgoing call is pending`() {

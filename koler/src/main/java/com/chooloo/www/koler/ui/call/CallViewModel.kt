@@ -52,7 +52,7 @@ class CallViewModel @Inject constructor(
     private val getCallsState: GetCallsState,
     private val setSpeaker: SetSpeaker,
 ) : ViewModel() {
-    enum class Sheet { KEYPAD, ADD_CALL, MANAGE, AUDIO_ROUTE }
+    enum class Sheet { KEYPAD, ADD_CALL, MANAGE, AUDIO_ROUTE, DECLINE_MESSAGE }
 
     data class UiState(
         val call: Call? = null,
@@ -66,6 +66,7 @@ class CallViewModel @Inject constructor(
         val keypadValue: String = "",
         val sheet: Sheet? = null,
         val addCallSearch: String? = null,
+        val declineMessage: String? = null,
         val message: UserMessage? = null,
         val isSwipeToAnswerEnabled: Boolean = false,
     )
@@ -74,6 +75,8 @@ class CallViewModel @Inject constructor(
         val keypadValue: String = "",
         val sheet: Sheet? = null,
         val addCallSearch: String? = null,
+        val declineCallId: String? = null,
+        val declineMessage: String? = null,
         val message: UserMessage? = null,
     )
 
@@ -131,8 +134,9 @@ class CallViewModel @Inject constructor(
             audio = audio,
             actions = actions(state, call, audio, canAddCall, canSwap),
             keypadValue = local.keypadValue,
-            sheet = local.sheet,
+            sheet = sheet(local, call),
             addCallSearch = local.addCallSearch,
+            declineMessage = local.declineMessage,
             message = local.message,
             isSwipeToAnswerEnabled = settings.isSwipeToAnswerEnabled,
         )
@@ -171,6 +175,14 @@ class CallViewModel @Inject constructor(
                 } else {
                     setSpeaker(state.audio.route != AudioRoute.SPEAKER)
                 }
+
+            CallActionType.MESSAGE -> localState.update {
+                it.copy(
+                    sheet = Sheet.DECLINE_MESSAGE,
+                    declineCallId = callId,
+                    declineMessage = null,
+                )
+            }
         }
     }
 
@@ -253,6 +265,26 @@ class CallViewModel @Inject constructor(
         }
     }
 
+    fun onDeclineMessageClick(message: String) {
+        val state = localState.value
+        if (state.sheet != Sheet.DECLINE_MESSAGE) return
+        state.declineCallId?.let { callRepository.declineWithMessage(it, message) }
+        onSheetDismiss()
+    }
+
+    fun onDeclineMessageWrite() = onDeclineMessageChange("")
+
+    fun onDeclineMessageChange(text: String) {
+        if (uiState.value.sheet != Sheet.DECLINE_MESSAGE) return
+        localState.update { it.copy(declineMessage = text) }
+    }
+
+    fun onDeclineMessageSend() {
+        val message = localState.value.declineMessage?.trim()
+        if (message.isNullOrEmpty()) return
+        onDeclineMessageClick(message)
+    }
+
     fun onMessageShown() = localState.update { it.copy(message = null) }
 
     private fun onAddCallFailed(error: Exception) {
@@ -294,6 +326,11 @@ class CallViewModel @Inject constructor(
 
     private fun showSheet(sheet: Sheet) = localState.update { it.copy(sheet = sheet) }
 
+    private fun sheet(local: LocalState, call: Call?): Sheet? {
+        val isDeclinable = call?.id == local.declineCallId && call?.state == CallState.INCOMING
+        return local.sheet.takeIf { it != Sheet.DECLINE_MESSAGE || isDeclinable }
+    }
+
     private fun actions(
         state: CallsState,
         call: Call?,
@@ -302,6 +339,10 @@ class CallViewModel @Inject constructor(
         canSwap: Boolean,
     ): List<CallAction> {
         if (call == null) return emptyList()
+        if (state == CallsState.INCOMING) {
+            if (call.textReplies.isEmpty()) return emptyList()
+            return listOf(CallAction(CallActionType.MESSAGE, isEnabled = true))
+        }
         val common = listOf(
             CallAction(CallActionType.KEYPAD, isEnabled = true),
             CallAction(

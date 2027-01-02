@@ -51,6 +51,8 @@ class ExternalActions(private val context: Context) {
         context.getSystemService(TelecomManager::class.java).createManageBlockedNumbersIntent(),
     )
 
+    fun openQuickResponses() = launch(Intent(TelecomManager.ACTION_SHOW_RESPOND_VIA_SMS_SETTINGS))
+
     fun createContact(number: String? = null) = launch(
         Intent(Intent.ACTION_INSERT)
             .setType(ContactsContract.Contacts.CONTENT_TYPE)

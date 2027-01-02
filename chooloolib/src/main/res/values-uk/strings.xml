@@ -164,4 +164,8 @@
     <string name="swipe_action_not_set">Не задано</string>
     <string name="swipe_action_off">Вимк.</string>
     <string name="explain_set_swipe_actions">Задайте дії проведення в налаштуваннях</string>
+    <string name="action_decline_and_send">Відхилити й надіслати</string>
+    <string name="action_write_own">Написати своє повідомлення</string>
+    <string name="action_send">Надіслати</string>
+    <string name="pref_title_quick_responses">Швидкі відповіді</string>
 </resources>

@@ -161,4 +161,8 @@
     <string name="swipe_action_not_set">Nie ustawiono</string>
     <string name="swipe_action_off">Wyłączone</string>
     <string name="explain_set_swipe_actions">Ustaw akcje przesunięcia w ustawieniach</string>
+    <string name="action_decline_and_send">Odrzuć i wyślij</string>
+    <string name="action_write_own">Napisz własną wiadomość</string>
+    <string name="action_send">Wyślij</string>
+    <string name="pref_title_quick_responses">Szybkie odpowiedzi</string>
 </resources>

@@ -75,6 +75,7 @@ fun PreferencesScreen(
             onSwipeStartAction = viewModel::onSwipeStartAction,
             onIsNumberHidden = viewModel::onIsNumberHidden,
             onIsCallerPhotoFullScreen = viewModel::onIsCallerPhotoFullScreen,
+            onQuickResponsesClick = externalActions::openQuickResponses,
             onManageBlockedClick = externalActions::openManageBlockedNumbers,
             onClearRecentsClick = { isClearConfirming = true },
             onRateClick = externalActions::openStoreListing,

@@ -27,6 +27,8 @@ class CallMapper @Inject constructor(
     fun toCall(call: TelecomCall, id: String): Call {
         val details = call.details
         val state = telecomState(call)
+        val number = details.gatewayInfo?.originalAddress?.schemeSpecificPart
+            ?: details.handle?.schemeSpecificPart
         return Call(
             id = id,
             state = if (call.parent != null) {
@@ -44,8 +46,10 @@ class CallMapper @Inject constructor(
                     else -> CallState.UNKNOWN
                 }
             },
-            number = details.gatewayInfo?.originalAddress?.schemeSpecificPart
-                ?: details.handle?.schemeSpecificPart,
+            number = number,
+            textReplies = call.cannedTextResponses
+                ?.takeIf { state == TelecomCall.STATE_RINGING && !number.isNullOrBlank() }
+                .orEmpty(),
             displayName = details.callerDisplayName?.takeIf { it.isNotEmpty() },
             isConference = details.hasProperty(Details.PROPERTY_CONFERENCE),
             connectTimeMillis = details.connectTimeMillis,

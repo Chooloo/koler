@@ -11,7 +11,8 @@ import org.junit.Test
 class CallLabelsTest {
     @Test
     fun `no caller leaves the phone number, kept left to right, as the title`() {
-        val call = Call(id = "c1", state = CallState.INCOMING, number = "111")
+        val call =
+            Call(id = "c1", state = CallState.INCOMING, number = "111", textReplies = emptyList())
 
         assertEquals("\u2066111\u2069", CallLabels.title(call, ContextWrapper(null)))
     }
@@ -22,6 +23,7 @@ class CallLabelsTest {
             id = "c1",
             state = CallState.HOLDING,
             number = "111",
+            textReplies = emptyList(),
             caller = CallerIdentity(
                 name = "Dana",
                 contact = PhoneLookup(contactId = 1, name = "Dana"),
@@ -37,6 +39,7 @@ class CallLabelsTest {
             id = "c1",
             state = CallState.INCOMING,
             number = "111",
+            textReplies = emptyList(),
             displayName = "CARRIER",
             caller = CallerIdentity(name = "Plumber", label = "Plumber"),
         )

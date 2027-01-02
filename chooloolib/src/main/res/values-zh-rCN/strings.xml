@@ -149,4 +149,8 @@
     <string name="swipe_action_not_set">未设置</string>
     <string name="swipe_action_off">关闭</string>
     <string name="explain_set_swipe_actions">请在设置中设定滑动操作</string>
+    <string name="action_decline_and_send">拒接并发送</string>
+    <string name="action_write_own">编写自定义短信</string>
+    <string name="action_send">发送</string>
+    <string name="pref_title_quick_responses">快捷回复</string>
 </resources>

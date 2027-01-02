@@ -61,6 +61,8 @@ class CallRepositoryImpl @Inject constructor(
             publishCalls()
         override fun onConferenceableCallsChanged(call: TelecomCall, calls: List<TelecomCall>) =
             publishCalls()
+        override fun onCannedTextResponsesLoaded(call: TelecomCall, responses: List<String>) =
+            publishCalls()
     }
 
     private val _calls = MutableStateFlow<List<Call>>(emptyList())
@@ -96,6 +98,14 @@ class CallRepositoryImpl @Inject constructor(
 
             else -> reject(false, null)
         }
+    }
+
+    override fun declineWithMessage(callId: String, message: String) = withCall(callId) {
+        if (callMapper.telecomState(this) != TelecomCall.STATE_RINGING) {
+            Log.w(TAG, "Ignoring decline with message, call $callId is not ringing")
+            return@withCall
+        }
+        reject(true, message)
     }
 
     override fun hold(callId: String) = withCall(callId) { hold() }

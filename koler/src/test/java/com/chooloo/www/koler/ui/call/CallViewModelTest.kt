@@ -54,6 +54,7 @@ class CallViewModelTest {
         id = id,
         state = state,
         number = "111",
+        textReplies = emptyList(),
         capabilities = setOf(CallCapability.MUTE, CallCapability.HOLD),
     )
 
@@ -73,6 +74,9 @@ class CallViewModelTest {
             ),
         ),
     )
+
+    private fun ringingCall(id: String = "c1", textReplies: List<String> = listOf("Busy")) =
+        activeCall(id, CallState.INCOMING).copy(textReplies = textReplies)
 
     private val scheduler get() = mainDispatcherRule.dispatcher.scheduler
 
@@ -409,6 +413,128 @@ class CallViewModelTest {
             listOf(CallActionType.ADD_CALL),
             CallActionType.entries.filter { it.requiresUnlock },
         )
+    }
+
+    @Test
+    fun `a ringing call with text replies shows only the message button`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+
+        assertEquals(
+            listOf(CallAction(CallActionType.MESSAGE, isEnabled = true)),
+            viewModel.uiState.value.actions,
+        )
+    }
+
+    @Test
+    fun `a ringing call without text replies shows no actions`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall(textReplies = emptyList()))
+
+        assertTrue(viewModel.uiState.value.actions.isEmpty())
+    }
+
+    @Test
+    fun `a ready-made message declines only the ringing call and closes the sheet`() =
+        runSubscribed {
+            callRepository.calls.value = listOf(activeCall("c1"), ringingCall("c2"))
+            viewModel.onCallActionClick(CallActionType.MESSAGE)
+
+            viewModel.onDeclineMessageClick("Busy")
+
+            assertEquals(listOf("decline c2 with Busy"), callRepository.actions)
+            assertNull(viewModel.uiState.value.sheet)
+        }
+
+    @Test
+    fun `a typed message is trimmed and sent`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageWrite()
+        viewModel.onDeclineMessageChange(" On my way \n")
+
+        viewModel.onDeclineMessageSend()
+
+        assertEquals(listOf("decline c1 with On my way"), callRepository.actions)
+    }
+
+    @Test
+    fun `a blank message is not sent`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageWrite()
+        viewModel.onDeclineMessageChange(" \n")
+
+        viewModel.onDeclineMessageSend()
+
+        assertTrue(callRepository.actions.isEmpty())
+        assertEquals(CallViewModel.Sheet.DECLINE_MESSAGE, viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `a second tap on a message sends nothing`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageClick("Busy")
+
+        viewModel.onDeclineMessageClick("Busy")
+
+        assertEquals(listOf("decline c1 with Busy"), callRepository.actions)
+    }
+
+    @Test
+    fun `decline message sheet closes when the call stops ringing`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        assertEquals(CallViewModel.Sheet.DECLINE_MESSAGE, viewModel.uiState.value.sheet)
+
+        callRepository.calls.value = listOf(activeCall(state = CallState.DISCONNECTED))
+
+        assertNull(viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `decline message sheet closes when another call rings instead`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall("c1"))
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        assertEquals(CallViewModel.Sheet.DECLINE_MESSAGE, viewModel.uiState.value.sheet)
+
+        callRepository.calls.value = listOf(ringingCall("c2"))
+
+        assertNull(viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `a message tapped after another call took over never goes to that call`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall("c1"))
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        callRepository.calls.value = listOf(ringingCall("c2"))
+
+        viewModel.onDeclineMessageClick("Busy")
+
+        assertEquals(listOf("decline c1 with Busy"), callRepository.actions)
+    }
+
+    @Test
+    fun `write your own does nothing once the sheet is closing`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        callRepository.calls.value = emptyList()
+
+        viewModel.onDeclineMessageWrite()
+
+        assertNull(viewModel.uiState.value.declineMessage)
+    }
+
+    @Test
+    fun `decline message sheet reopens on the list`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageWrite()
+        viewModel.onDeclineMessageChange("On my way")
+        viewModel.onSheetDismiss()
+
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+
+        assertNull(viewModel.uiState.value.declineMessage)
     }
 
     @Test

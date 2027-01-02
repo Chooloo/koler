@@ -160,4 +160,8 @@
     <string name="swipe_action_not_set">Não definido</string>
     <string name="swipe_action_off">Desativado</string>
     <string name="explain_set_swipe_actions">Defina as ações de deslizar nas configurações</string>
+    <string name="action_decline_and_send">Recusar e enviar</string>
+    <string name="action_write_own">Escrever sua própria mensagem</string>
+    <string name="action_send">Enviar</string>
+    <string name="pref_title_quick_responses">Respostas rápidas</string>
 </resources>
