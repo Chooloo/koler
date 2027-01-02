@@ -23,8 +23,14 @@ data class Call(
 
     fun can(capability: CallCapability) = capability in capabilities
 
-    private companion object {
-        val NOT_STARTED_STATES = setOf(
+    fun elapsedSeconds(nowMillis: Long): Long? {
+        if (!hasStarted) return null
+        return ((nowMillis - connectTimeMillis) / MILLIS_PER_SECOND).coerceAtLeast(0)
+    }
+
+    companion object {
+        const val MILLIS_PER_SECOND = 1000L
+        private val NOT_STARTED_STATES = setOf(
             CallState.DIALING,
             CallState.INCOMING,
             CallState.CONNECTING,

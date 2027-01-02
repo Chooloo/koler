@@ -17,12 +17,24 @@ object Motion {
         visibilityThreshold = SCALE_VISIBILITY_THRESHOLD,
     )
 
+    val Grow: SpringSpec<Float> = spring(
+        dampingRatio = MOVE_DAMPING,
+        stiffness = Spring.StiffnessMediumLow,
+        visibilityThreshold = SCALE_VISIBILITY_THRESHOLD,
+    )
+
     fun <T> settle(): SpringSpec<T> = spring(
         dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = Spring.StiffnessMediumLow,
     )
 
+    fun <T> move(): SpringSpec<T> = spring(
+        dampingRatio = MOVE_DAMPING,
+        stiffness = Spring.StiffnessMediumLow,
+    )
+
     private const val PRESS_MILLIS = 80
     private const val RELEASE_DAMPING = 0.65f
+    private const val MOVE_DAMPING = 0.8f
     private const val SCALE_VISIBILITY_THRESHOLD = 0.001f
 }

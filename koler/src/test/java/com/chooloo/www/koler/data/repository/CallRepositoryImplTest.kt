@@ -147,12 +147,15 @@ class CallRepositoryImplTest {
     }
 
     @Test
-    fun `the shown call screen is reset with the service when no failure waits`() {
+    fun `the shown call screen stays shown after the service until the screen reports it`() {
         val service = object : InCallService() {}
         repository.onServiceCreated(service)
         repository.setCallScreenShown(true)
 
         repository.onServiceDestroyed(service)
+        assertTrue(repository.isCallScreenShown.value)
+
+        repository.setCallScreenShown(false)
 
         assertFalse(repository.isCallScreenShown.value)
     }

@@ -17,6 +17,7 @@ import com.chooloo.www.chooloolib.ui.components.MessageToast
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
 import com.chooloo.www.chooloolib.ui.components.list.RadioListItem
+import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.enum.CallsState
 import com.chooloo.www.koler.domain.model.CallFailure
 import com.chooloo.www.koler.ui.call.CallViewModel.Sheet
@@ -30,7 +31,9 @@ fun CallScreen(
     val context = LocalContext.current
     val externalActions = rememberExternalActions()
     val uiState by callViewModel.uiState.collectAsStateWithLifecycle()
+    val elapsedSeconds = callViewModel.elapsedSeconds.collectAsStateWithLifecycle()
     val call = uiState.call
+    val statesShownWithTime = setOf(CallState.HOLDING, CallState.DISCONNECTED)
 
     MessageToast(message = uiState.message, onShown = callViewModel::onMessageShown)
 
@@ -129,10 +132,12 @@ fun CallScreen(
                 ?.takeIf { call.caller?.label != null && !call.isConference }
                 ?.forceLtr(),
             company = call?.caller?.contact?.company?.takeUnless { call.isConference },
-            status = callStatus(
-                uiState.elapsedSeconds,
-                call?.state?.let { stringResource(CallLabels.labelRes(it)) },
-            ),
+            status = call
+                ?.takeUnless { it.hasStarted && it.state !in statesShownWithTime }
+                ?.let { stringResource(CallLabels.labelRes(it.state)) },
+            elapsedSeconds = { elapsedSeconds.value },
+            isConnected = call?.hasStarted == true,
+            isOnHold = call?.state == CallState.HOLDING,
             phoneAccountLabel = call?.phoneAccount?.label,
             avatarName = call?.caller?.name?.takeUnless { call.isConference },
             callerPhotoUri = call?.caller?.contact?.photoUri,
@@ -150,9 +155,8 @@ fun CallScreen(
             callId = call?.id,
             isSwipeToAnswerEnabled = uiState.isSwipeToAnswerEnabled,
             onAccept = { call?.let(callViewModel::onAnswerCall) },
-            onDecline = { call?.let(callViewModel::onHangupCall) },
+            onDecline = { call?.let(callViewModel::onDeclineCall) },
             onHangup = callViewModel::onHangup,
-            onManage = callViewModel::onManage,
         )
     }
 

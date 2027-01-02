@@ -11,3 +11,9 @@ val ChoolooShapes = Shapes(
     large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
+
+object Corners {
+    val CallPanel = 36.dp
+    val CallTile = 24.dp
+    val CallTileActive = 44.dp
+}

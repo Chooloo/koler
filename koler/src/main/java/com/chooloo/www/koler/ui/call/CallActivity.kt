@@ -44,6 +44,7 @@ class CallActivity : BaseActivity() {
     }
 
     override fun finish() {
+        callViewModel.onScreenHidden()
         finishAndRemoveTask()
     }
 

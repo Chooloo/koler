@@ -201,7 +201,7 @@ class CallRepositoryImpl @Inject constructor(
         _canAddCall.value = false
         _canSwap.value = false
         _hasPendingOutgoing.value = false
-        if (_failure.value == null) setCallScreenShown(false)
+        if (_failure.value == null) _isCallScreenOpening.value = false
     }
 
     fun onCallAdded(call: TelecomCall): Call {

@@ -1,5 +1,9 @@
 package com.chooloo.www.koler.ui.call
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.chooloo.www.chooloolib.domain.model.CallerIdentity
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
@@ -23,9 +27,15 @@ import com.chooloo.www.koler.domain.model.PhoneAccount
 import com.chooloo.www.koler.domain.usecase.GetCallsState
 import com.chooloo.www.koler.domain.usecase.GetPrimaryCall
 import com.chooloo.www.koler.domain.usecase.SetSpeaker
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,6 +51,14 @@ class CallViewModelTest {
     private val callRepository = FakeCallRepository()
     private val telecomRepository = FakeTelecomRepository()
     private val preferenceRepository = FakePreferenceRepository()
+    private val clock = object : Clock() {
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+
+        override fun withZone(zone: ZoneId): Clock = this
+
+        override fun instant(): Instant =
+            Instant.ofEpochMilli(START_MILLIS + mainDispatcherRule.dispatcher.scheduler.currentTime)
+    }
     private val viewModel by lazy {
         CallViewModel(
             callRepository,
@@ -50,6 +68,7 @@ class CallViewModelTest {
             GetPrimaryCall(),
             GetCallsState(),
             SetSpeaker(callRepository),
+            clock,
         )
     }
 
@@ -84,12 +103,28 @@ class CallViewModelTest {
     private fun toggleTypes() =
         viewModel.uiState.value.actions.filter { it.isToggle }.map { it.type }
 
+    private fun connectedCall(id: String = "c1", state: CallState = CallState.ACTIVE) =
+        activeCall(id, state).copy(connectTimeMillis = START_MILLIS)
+
+    private fun mergedCalls() = listOf(
+        activeCall("conf").copy(isConference = true),
+        activeCall("c1", CallState.CONFERENCED),
+        activeCall("c2", CallState.CONFERENCED),
+    )
+
+    private fun shownTypes() = viewModel.uiState.value.actions.map { it.type }
+
+    private fun awaitEnd(scope: TestScope): Job =
+        scope.backgroundScope.launch { viewModel.awaitCallsEnded() }
+
     private val scheduler get() = mainDispatcherRule.dispatcher.scheduler
 
-    private fun runSubscribed(block: suspend () -> Unit) = runTest(mainDispatcherRule.dispatcher) {
-        viewModel.uiState.launchIn(backgroundScope)
-        block()
-    }
+    private fun runSubscribed(block: suspend TestScope.() -> Unit) =
+        runTest(mainDispatcherRule.dispatcher) {
+            viewModel.uiState.launchIn(backgroundScope)
+            viewModel.elapsedSeconds.launchIn(backgroundScope)
+            block()
+        }
 
     @Test
     fun `state follows the primary call`() = runSubscribed {
@@ -98,6 +133,16 @@ class CallViewModelTest {
         val state = viewModel.uiState.value
         assertEquals("c1", state.call?.id)
         assertEquals(CallsState.ACTIVE, state.callsState)
+    }
+
+    @Test
+    fun `a held call is shown as soon as the other call disconnects`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall(), activeCall("c2", CallState.HOLDING))
+
+        callRepository.calls.value =
+            listOf(activeCall(state = CallState.DISCONNECTED), activeCall("c2", CallState.HOLDING))
+
+        assertEquals("c2", viewModel.uiState.value.call?.id)
     }
 
     @Test
@@ -218,19 +263,57 @@ class CallViewModelTest {
     }
 
     @Test
-    fun `keypad, add call, swap and merge are not toggles`() = runSubscribed {
+    fun `keypad, swap, merge and manage are not toggles`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING))
 
-        assertEquals(listOf(CallActionType.MUTE, CallActionType.HOLD), toggleTypes())
+        assertEquals(listOf(CallActionType.MUTE, CallActionType.SPEAKER), toggleTypes())
     }
 
     @Test
-    fun `multiple calls show swap and merge instead of speaker`() = runSubscribed {
+    fun `two calls show swap, merge and manage in the second row`() = runSubscribed {
         callRepository.calls.value = listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING))
 
-        val types = viewModel.uiState.value.actions.map { it.type }
-        assertTrue(CallActionType.SWAP in types && CallActionType.MERGE in types)
-        assertTrue(CallActionType.SPEAKER !in types)
+        assertEquals(
+            listOf(CallActionType.SWAP, CallActionType.MERGE, CallActionType.MANAGE),
+            shownTypes().drop(3),
+        )
+    }
+
+    @Test
+    fun `a merged call shows hold, add call and manage in the second row`() = runSubscribed {
+        callRepository.calls.value = mergedCalls()
+
+        assertEquals(
+            listOf(CallActionType.HOLD, CallActionType.ADD_CALL, CallActionType.MANAGE),
+            shownTypes().drop(3),
+        )
+    }
+
+    @Test
+    fun `mute, speaker and keypad come first in every call state`() = runSubscribed {
+        listOf(
+            listOf(activeCall(state = CallState.DIALING)),
+            listOf(activeCall()),
+            listOf(activeCall(state = CallState.HOLDING)),
+            listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING)),
+            mergedCalls(),
+        ).forEach { calls ->
+            callRepository.calls.value = calls
+
+            assertEquals(
+                listOf(CallActionType.MUTE, CallActionType.SPEAKER, CallActionType.KEYPAD),
+                shownTypes().take(3),
+            )
+        }
+    }
+
+    @Test
+    fun `manage opens the calls list`() = runSubscribed {
+        callRepository.calls.value = mergedCalls()
+
+        viewModel.onCallActionClick(CallActionType.MANAGE)
+
+        assertEquals(CallViewModel.Sheet.MANAGE, viewModel.uiState.value.sheet)
     }
 
     @Test
@@ -722,6 +805,20 @@ class CallViewModelTest {
     }
 
     @Test
+    fun `a screen destroyed without being hidden is reported hidden once`() {
+        val store = ViewModelStore()
+        ViewModelProvider.create(
+            store,
+            viewModelFactory { initializer { viewModel } },
+        )[CallViewModel::class].onScreenShown()
+
+        store.clear()
+        viewModel.onScreenHidden()
+
+        assertEquals(listOf("screen shown true", "screen shown false"), callRepository.actions)
+    }
+
+    @Test
     fun `hiding the screen clears the failure`() = runSubscribed {
         callRepository.failure.value = CallFailure.NoSignal
 
@@ -753,4 +850,251 @@ class CallViewModelTest {
 
             assertFalse(ended.isCompleted)
         }
+
+    @Test
+    fun `a connected call closes one and a half seconds after it ends`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        val ended = awaitEnd(this)
+
+        callRepository.calls.value = emptyList()
+        scheduler.advanceTimeBy(1_499)
+        assertFalse(ended.isCompleted)
+
+        scheduler.advanceTimeBy(2)
+        assertTrue(ended.isCompleted)
+    }
+
+    @Test
+    fun `the close waits until a disconnected call is removed`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        val ended = awaitEnd(this)
+        callRepository.calls.value = listOf(connectedCall(state = CallState.DISCONNECTED))
+        scheduler.advanceTimeBy(5_000)
+        assertFalse(ended.isCompleted)
+
+        callRepository.calls.value = emptyList()
+
+        assertTrue(ended.isCompleted)
+    }
+
+    @Test
+    fun `waiting again after a rotation does not restart the close`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        callRepository.calls.value = emptyList()
+        awaitEnd(this).cancel()
+        scheduler.advanceTimeBy(1_000)
+
+        val ended = awaitEnd(this)
+        scheduler.advanceTimeBy(501)
+
+        assertTrue(ended.isCompleted)
+    }
+
+    @Test
+    fun `a call that never connected closes at once`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        val ended = awaitEnd(this)
+
+        callRepository.calls.value = emptyList()
+
+        assertTrue(ended.isCompleted)
+    }
+
+    @Test
+    fun `a new call during the final time cancels the close`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        val ended = awaitEnd(this)
+        callRepository.calls.value = emptyList()
+        scheduler.advanceTimeBy(1_000)
+
+        callRepository.calls.value = listOf(ringingCall("c2"))
+        scheduler.advanceTimeBy(5_000)
+
+        assertFalse(ended.isCompleted)
+        assertEquals("c2", viewModel.uiState.value.call?.id)
+    }
+
+    @Test
+    fun `a call ringing during the final time ignores taps at first`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        callRepository.calls.value = emptyList()
+        scheduler.advanceTimeBy(1_000)
+        callRepository.calls.value = listOf(ringingCall("c2"))
+
+        viewModel.onDeclineCall(ringingCall("c2"))
+        assertTrue(callRepository.actions.isEmpty())
+
+        scheduler.advanceTimeBy(501)
+        viewModel.onDeclineCall(ringingCall("c2"))
+
+        assertEquals(listOf("decline c2"), callRepository.actions)
+    }
+
+    @Test
+    fun `a failure dismissed after the final time closes at once`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        val ended = awaitEnd(this)
+        callRepository.failure.value = CallFailure.NoSignal
+        callRepository.calls.value = emptyList()
+        scheduler.advanceTimeBy(5_000)
+        assertFalse(ended.isCompleted)
+
+        viewModel.onFailureDismiss()
+
+        assertTrue(ended.isCompleted)
+    }
+
+    @Test
+    fun `one of two calls ending does not close the screen`() = runSubscribed {
+        val held = connectedCall("c2", CallState.HOLDING)
+        callRepository.calls.value = listOf(connectedCall(), held)
+        val ended = awaitEnd(this)
+
+        callRepository.calls.value = listOf(held)
+        scheduler.advanceTimeBy(5_000)
+
+        assertFalse(ended.isCompleted)
+        assertEquals("c2", viewModel.uiState.value.call?.id)
+    }
+
+    @Test
+    fun `the last caller stays as disconnected after the call is removed`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+
+        callRepository.calls.value = emptyList()
+
+        val state = viewModel.uiState.value
+        assertEquals("c1", state.call?.id)
+        assertEquals(CallState.DISCONNECTED, state.call?.state)
+        assertTrue(state.callsState.isEnded)
+    }
+
+    @Test
+    fun `the screen never loses its caller while the call ends`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        val shownIds = mutableListOf<String?>()
+        backgroundScope.launch { viewModel.uiState.collect { shownIds += it.call?.id } }
+
+        callRepository.calls.value = emptyList()
+
+        assertEquals(setOf<String?>("c1"), shownIds.toSet())
+    }
+
+    @Test
+    fun `the time ticks each second and stops at the end`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        scheduler.advanceTimeBy(3_500)
+        assertEquals(3L, viewModel.elapsedSeconds.value)
+
+        callRepository.calls.value = emptyList()
+        scheduler.advanceTimeBy(5_000)
+
+        assertEquals(3L, viewModel.elapsedSeconds.value)
+    }
+
+    @Test
+    fun `a pending outgoing call does not show the time of the ended call`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        scheduler.advanceTimeBy(3_500)
+        callRepository.calls.value = emptyList()
+
+        callRepository.hasPendingOutgoing.value = true
+
+        assertNull(viewModel.elapsedSeconds.value)
+    }
+
+    @Test
+    fun `the time changes on the full second of the call`() = runSubscribed {
+        scheduler.advanceTimeBy(400)
+        callRepository.calls.value = listOf(connectedCall())
+
+        scheduler.advanceTimeBy(601)
+
+        assertEquals(1L, viewModel.elapsedSeconds.value)
+    }
+
+    @Test
+    fun `the open sheet and the keypad digits are cleared at the end`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        viewModel.onShowKeypad()
+        viewModel.onKeypadKeyClick('5')
+
+        callRepository.calls.value = emptyList()
+        viewModel.onKeypadKeyClick('6')
+
+        assertNull(viewModel.uiState.value.sheet)
+        assertEquals("", viewModel.uiState.value.keypadValue)
+    }
+
+    @Test
+    fun `a double tap on answer does not hang up`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onAnswerCall(ringingCall())
+        callRepository.calls.value = listOf(connectedCall())
+
+        scheduler.advanceTimeBy(499)
+        viewModel.onHangup()
+
+        assertEquals(listOf("answer c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `end works half a second after answering`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        callRepository.calls.value = listOf(connectedCall())
+
+        scheduler.advanceTimeBy(501)
+        viewModel.onHangup()
+
+        assertEquals(listOf("decline c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `the first ring can be answered at once`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+
+        viewModel.onAnswerCall(ringingCall())
+
+        assertEquals(listOf("answer c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `choosing a phone account does not block end`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall(state = CallState.SELECT_PHONE_ACCOUNT))
+        callRepository.calls.value = listOf(activeCall(state = CallState.DIALING))
+
+        viewModel.onHangup()
+
+        assertEquals(listOf("decline c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `a second call ringing over a live call ignores taps at first`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        callRepository.calls.value = listOf(connectedCall(), ringingCall("c2"))
+
+        viewModel.onAnswerCall(ringingCall("c2"))
+        viewModel.onDeclineCall(ringingCall("c2"))
+        assertTrue(callRepository.actions.isEmpty())
+
+        scheduler.advanceTimeBy(501)
+        viewModel.onDeclineCall(ringingCall("c2"))
+
+        assertEquals(listOf("decline c2"), callRepository.actions)
+    }
+
+    @Test
+    fun `the manage list and the notification answer work at once`() = runSubscribed {
+        callRepository.calls.value = listOf(connectedCall())
+        callRepository.calls.value = listOf(connectedCall(), ringingCall("c2"))
+
+        viewModel.onAccept()
+        viewModel.onHangupCall(connectedCall())
+
+        assertEquals(listOf("answer c2", "decline c1"), callRepository.actions)
+    }
+
+    private companion object {
+        const val START_MILLIS = 1_000_000L
+    }
 }

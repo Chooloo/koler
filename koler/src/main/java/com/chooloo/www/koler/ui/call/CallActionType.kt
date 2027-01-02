@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.AddIcCall
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PeopleAlt
 import androidx.compose.material.icons.rounded.SwapCalls
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.chooloo.www.chooloolib.R
@@ -25,5 +26,6 @@ enum class CallActionType(
     SPEAKER(Icons.AutoMirrored.Rounded.VolumeUp, R.string.call_action_speaker),
     SWAP(Icons.Rounded.SwapCalls, R.string.call_action_swap),
     MERGE(Icons.AutoMirrored.Rounded.CallMerge, R.string.call_action_merge),
+    MANAGE(Icons.Rounded.PeopleAlt, R.string.cd_manage_call),
     MESSAGE(Icons.AutoMirrored.Rounded.Message, R.string.action_message),
 }

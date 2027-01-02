@@ -16,6 +16,7 @@ object Spacing {
 object Sizes {
     val AvatarSmall = 44.dp
     val AvatarLarge = 96.dp
+    val AvatarCall = 136.dp
     val Bar = 64.dp
     val NavigationBarMax = 360.dp
     val Button = 56.dp
@@ -29,5 +30,7 @@ object Sizes {
     val FloatingBarInset = Bar + Spacing.Medium * 2
     val SwipeThreshold = 72.dp
     val SwipeTravel = 96.dp
-    val CallActionWidth = Button + Spacing.Large + Spacing.Medium
+    val SwipeTravelMin = 40.dp
+    val CallTileMin = 88.dp
+    val CallTileIcon = 24.dp
 }
