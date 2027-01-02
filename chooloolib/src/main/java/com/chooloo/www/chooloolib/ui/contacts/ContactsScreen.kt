@@ -3,6 +3,8 @@ package com.chooloo.www.chooloolib.ui.contacts
 import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +22,7 @@ import com.chooloo.www.chooloolib.ui.components.Permissioned
 fun ContactsScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    state: LazyListState = rememberLazyListState(),
     filter: String,
     withFavorites: Boolean = true,
     isSelectable: Boolean = false,
@@ -44,6 +47,7 @@ fun ContactsScreen(
         ContactsList(
             modifier = modifier,
             contentPadding = contentPadding,
+            state = state,
             items = uiState.items,
             selectedIds = selectedIds,
             withFavorites = withFavorites && filter.isEmpty(),

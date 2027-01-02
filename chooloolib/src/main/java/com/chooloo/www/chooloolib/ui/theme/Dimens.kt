@@ -17,6 +17,7 @@ object Sizes {
     val AvatarSmall = 44.dp
     val AvatarLarge = 96.dp
     val Bar = 64.dp
+    val NavigationBarMax = 360.dp
     val Button = 56.dp
     val ButtonLarge = 72.dp
     val KeypadKey = 80.dp

@@ -2,6 +2,8 @@ package com.chooloo.www.chooloolib.ui.recents
 
 import android.Manifest
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +27,7 @@ import com.chooloo.www.chooloolib.ui.components.Permissioned
 fun RecentsScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    state: LazyListState = rememberLazyListState(),
     filter: String,
     onItemClick: (RecentGroup) -> Unit,
     onEditNumberClick: (String) -> Unit,
@@ -46,6 +49,7 @@ fun RecentsScreen(
         RecentsList(
             modifier = modifier,
             contentPadding = contentPadding,
+            state = state,
             items = uiState.items,
             groupSimilar = uiState.isGroupRecentsEnabled && filter.isEmpty(),
             isTapToCallEnabled = uiState.isTapToCallEnabled,

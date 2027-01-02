@@ -3,9 +3,12 @@ package com.chooloo.www.chooloolib.ui.components.list
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -20,6 +23,7 @@ fun <ItemType> ItemList(
     item: @Composable (ItemType) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    state: LazyListState = rememberLazyListState(),
     loadingState: LoadingState = LoadingState.SUCCESS,
     @StringRes loadingTitle: Int? = null,
     @StringRes emptyTitle: Int? = null,
@@ -40,13 +44,16 @@ fun <ItemType> ItemList(
             titleRes = R.string.error_loading_failed,
         )
 
-        items.isEmpty() -> Empty(
-            modifier = modifier,
-            titleRes = emptyTitle,
-            image = emptyIcon?.let { icon -> { Icon(icon, contentDescription = null) } },
-        )
+        items.isEmpty() -> {
+            LaunchedEffect(state) { state.requestScrollToItem(0) }
+            Empty(
+                modifier = modifier,
+                titleRes = emptyTitle,
+                image = emptyIcon?.let { icon -> { Icon(icon, contentDescription = null) } },
+            )
+        }
 
-        else -> LazyColumn(modifier = modifier, contentPadding = contentPadding) {
+        else -> LazyColumn(modifier = modifier, state = state, contentPadding = contentPadding) {
             itemsIndexed(
                 items = items,
                 key = key?.let {

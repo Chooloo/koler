@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.ui.caller.CallerTarget
@@ -42,20 +43,25 @@ class MainViewModel @Inject constructor(
 
     data class UiState(
         val tab: Tab? = null,
+        val startTab: Tab = Tab.RECENTS,
         val isDialpadOpen: Boolean = false,
         val isSearching: Boolean = false,
         val searchText: String = "",
         val selectedCaller: CallerTarget? = null,
         val isSettingsOpen: Boolean = false,
+        val isNewestCallRequested: Boolean = false,
     )
 
     private data class TransientState(
         val selectedCaller: CallerTarget? = null,
         val isSettingsOpen: Boolean = false,
+        val isNewestCallRequested: Boolean = false,
     )
 
     private val tab = savedStateHandle.getStateFlow<Tab?>(KEY_TAB, null)
     private val isDialpadOpen = savedStateHandle.getStateFlow(KEY_DIALPAD_OPEN, false)
+    private val startTab =
+        preferenceRepository.settings.map(::startTabOf).distinctUntilChanged()
     private val transientState = MutableStateFlow(TransientState())
 
     val search = HomeSearch(savedStateHandle)
@@ -74,13 +80,16 @@ class MainViewModel @Inject constructor(
             transient,
         ->
         UiState(
-            tab,
-            isDialpadOpen,
-            isSearching,
-            searchText,
-            transient.selectedCaller,
-            transient.isSettingsOpen,
+            tab = tab,
+            isDialpadOpen = isDialpadOpen,
+            isSearching = isSearching,
+            searchText = searchText,
+            selectedCaller = transient.selectedCaller,
+            isSettingsOpen = transient.isSettingsOpen,
+            isNewestCallRequested = transient.isNewestCallRequested,
         )
+    }.combine(startTab) { state, startTab ->
+        state.copy(startTab = startTab)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
     val ongoingCall: StateFlow<Call?> = callRepository.calls
@@ -91,11 +100,10 @@ class MainViewModel @Inject constructor(
         closeDialSheetsWhenCallStarts()
         viewModelScope.launch {
             if (tab.value != null) return@launch
-            val defaultPage = preferenceRepository.settings.first().defaultPage
+            val settings = preferenceRepository.settings.first()
             if (tab.value != null) return@launch
-            savedStateHandle[KEY_TAB] =
-                if (defaultPage == Page.CONTACTS) Tab.CONTACTS else Tab.RECENTS
-            if (defaultPage == Page.DIALER && callRepository.calls.value.isEmpty()) {
+            savedStateHandle[KEY_TAB] = startTabOf(settings)
+            if (settings.defaultPage == Page.DIALER && callRepository.calls.value.isEmpty()) {
                 savedStateHandle[KEY_DIALPAD_OPEN] = true
             }
         }
@@ -105,7 +113,7 @@ class MainViewModel @Inject constructor(
         onTabSelected(Tab.RECENTS)
         onDialpadClose()
         search.close()
-        transientState.value = TransientState()
+        transientState.value = TransientState(isNewestCallRequested = true)
         viewModelScope.launch(NonCancellable) {
             try {
                 clearMissedCalls()
@@ -115,6 +123,10 @@ class MainViewModel @Inject constructor(
                 onClearMissedCallsFailed(error)
             }
         }
+    }
+
+    fun onNewestCallShown() {
+        transientState.update { it.copy(isNewestCallRequested = false) }
     }
 
     fun onTabSelected(tab: Tab) {
@@ -144,6 +156,9 @@ class MainViewModel @Inject constructor(
     fun onSettingsClose() {
         transientState.update { it.copy(isSettingsOpen = false) }
     }
+
+    private fun startTabOf(settings: Settings): Tab =
+        if (settings.defaultPage == Page.CONTACTS) Tab.CONTACTS else Tab.RECENTS
 
     private fun closeDialSheetsWhenCallStarts() {
         viewModelScope.launch {

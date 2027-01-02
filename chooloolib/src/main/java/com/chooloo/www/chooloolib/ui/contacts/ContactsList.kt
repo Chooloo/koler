@@ -1,6 +1,8 @@
 package com.chooloo.www.chooloolib.ui.contacts
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ private data class ContactRow(val contact: Contact, val isFavorite: Boolean)
 fun ContactsList(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    state: LazyListState = rememberLazyListState(),
     items: List<Contact>,
     selectedIds: Set<Long>,
     withFavorites: Boolean = false,
@@ -44,6 +47,7 @@ fun ContactsList(
         items = rows,
         modifier = modifier,
         contentPadding = contentPadding,
+        state = state,
         loadingState = loadingState,
         key = { row -> "${row.isFavorite}_${row.contact.id}" },
         loadingTitle = R.string.loading_contacts,

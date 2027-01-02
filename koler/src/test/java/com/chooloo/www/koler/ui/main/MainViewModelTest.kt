@@ -30,15 +30,18 @@ class MainViewModelTest {
     private val callRepository = FakeCallRepository()
     private val telecomRepository = FakeTelecomRepository()
     private val recentRepository = FakeRecentRepository()
-    private val viewModel by lazy {
-        MainViewModel(
-            SavedStateHandle(),
-            FakePreferenceRepository(),
-            callRepository,
-            ClearMissedCalls(telecomRepository, recentRepository),
-            GetPrimaryCall(),
-        )
-    }
+    private val viewModel by lazy { aViewModel() }
+
+    private fun aViewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+        preferenceRepository: FakePreferenceRepository = FakePreferenceRepository(),
+    ) = MainViewModel(
+        savedStateHandle,
+        preferenceRepository,
+        callRepository,
+        ClearMissedCalls(telecomRepository, recentRepository),
+        GetPrimaryCall(),
+    )
 
     private fun aCall(state: CallState, id: String = "c1") =
         Call(id = id, state = state, number = "111", textReplies = emptyList())
@@ -99,12 +102,9 @@ class MainViewModelTest {
     fun `dialer default page does not open the sheet during a call`() =
         runTest(mainDispatcherRule.dispatcher) {
             callRepository.calls.value = listOf(aCall(CallState.ACTIVE))
-            val viewModel = MainViewModel(
-                SavedStateHandle(),
-                FakePreferenceRepository(Settings(defaultPage = Page.DIALER)),
-                callRepository,
-                ClearMissedCalls(telecomRepository, recentRepository),
-                GetPrimaryCall(),
+            val viewModel = aViewModel(
+                preferenceRepository =
+                    FakePreferenceRepository(Settings(defaultPage = Page.DIALER)),
             )
             viewModel.uiState.launchIn(backgroundScope)
 
@@ -127,6 +127,16 @@ class MainViewModelTest {
         assertFalse(state.isSettingsOpen)
         assertFalse(state.isSearching)
         assertEquals("", state.searchText)
+    }
+
+    @Test
+    fun `opening missed calls asks for the newest call until it is shown`() = runSubscribed {
+        viewModel.onMissedCallsOpened()
+        assertTrue(viewModel.uiState.value.isNewestCallRequested)
+
+        viewModel.onNewestCallShown()
+
+        assertFalse(viewModel.uiState.value.isNewestCallRequested)
     }
 
     @Test
@@ -158,4 +168,85 @@ class MainViewModelTest {
 
         assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.tab)
     }
+
+    @Test
+    fun `recents default page starts on recents`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = aViewModel(
+            preferenceRepository = FakePreferenceRepository(Settings(defaultPage = Page.RECENTS)),
+        )
+
+        viewModel.uiState.launchIn(backgroundScope)
+
+        assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.startTab)
+        assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.tab)
+    }
+
+    @Test
+    fun `contacts default page starts on contacts`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = aViewModel(
+            preferenceRepository = FakePreferenceRepository(Settings(defaultPage = Page.CONTACTS)),
+        )
+
+        viewModel.uiState.launchIn(backgroundScope)
+
+        assertEquals(MainViewModel.Tab.CONTACTS, viewModel.uiState.value.startTab)
+        assertEquals(MainViewModel.Tab.CONTACTS, viewModel.uiState.value.tab)
+    }
+
+    @Test
+    fun `dialer default page starts on recents`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = aViewModel(
+            preferenceRepository = FakePreferenceRepository(Settings(defaultPage = Page.DIALER)),
+        )
+
+        viewModel.uiState.launchIn(backgroundScope)
+
+        assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.startTab)
+        assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.tab)
+    }
+
+    @Test
+    fun `start tab is right when the open tab comes from saved state`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val savedStateHandle = SavedStateHandle()
+            val preferenceRepository =
+                FakePreferenceRepository(Settings(defaultPage = Page.CONTACTS))
+            aViewModel(savedStateHandle, preferenceRepository)
+                .onTabSelected(MainViewModel.Tab.RECENTS)
+
+            val restored = aViewModel(savedStateHandle, preferenceRepository)
+            restored.uiState.launchIn(backgroundScope)
+
+            assertEquals(MainViewModel.Tab.RECENTS, restored.uiState.value.tab)
+            assertEquals(MainViewModel.Tab.CONTACTS, restored.uiState.value.startTab)
+        }
+
+    @Test
+    fun `changing the default page changes the start tab and keeps the open tab`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val preferenceRepository =
+                FakePreferenceRepository(Settings(defaultPage = Page.RECENTS))
+            val viewModel = aViewModel(preferenceRepository = preferenceRepository)
+            viewModel.uiState.launchIn(backgroundScope)
+
+            preferenceRepository.setDefaultPage(Page.CONTACTS)
+
+            assertEquals(MainViewModel.Tab.CONTACTS, viewModel.uiState.value.startTab)
+            assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.tab)
+        }
+
+    @Test
+    fun `opening missed calls keeps contacts as the start tab`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = aViewModel(
+                preferenceRepository =
+                    FakePreferenceRepository(Settings(defaultPage = Page.CONTACTS)),
+            )
+            viewModel.uiState.launchIn(backgroundScope)
+
+            viewModel.onMissedCallsOpened()
+
+            assertEquals(MainViewModel.Tab.RECENTS, viewModel.uiState.value.tab)
+            assertEquals(MainViewModel.Tab.CONTACTS, viewModel.uiState.value.startTab)
+        }
 }

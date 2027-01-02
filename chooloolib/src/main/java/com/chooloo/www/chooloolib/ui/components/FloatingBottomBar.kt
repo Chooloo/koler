@@ -6,14 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
+
+private const val HIDDEN_TABS_SCALE = 0.8f
 
 @Composable
 fun FloatingBottomBar(
@@ -34,23 +33,25 @@ fun FloatingBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.Small, vertical = Spacing.Medium),
+            .padding(vertical = Spacing.Medium),
     ) {
-        Reveal(visible = !isSearching && !isSelecting, hiddenScale = 1f) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                content()
-                FloatingBubble(
-                    icon = Icons.Rounded.Search,
-                    contentDescription = stringResource(R.string.cd_search),
-                    onClick = onSearchOpen,
-                    modifier = Modifier.align(Alignment.CenterEnd),
-                )
-            }
+        Reveal(
+            visible = !isSearching && !isSelecting,
+            modifier = Modifier.padding(end = Sizes.Bar + Spacing.Small),
+            hiddenScale = HIDDEN_TABS_SCALE,
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
+                content = content,
+            )
         }
-        Reveal(visible = isSearching && !isSelecting, hiddenScale = 1f) {
+        Reveal(visible = !isSelecting, hiddenScale = 1f) {
             FloatingSearchField(
+                isOpen = isSearching,
                 text = searchText,
                 hintRes = searchHintRes,
+                onOpen = onSearchOpen,
                 onTextChange = onSearchTextChange,
                 onClose = onSearchClose,
             )

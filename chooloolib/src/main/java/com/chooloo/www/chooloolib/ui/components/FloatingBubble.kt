@@ -30,7 +30,6 @@ fun FloatingBubble(
     size: Dp = Sizes.Bar,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    hasShadow: Boolean = true,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Surface(
@@ -39,7 +38,7 @@ fun FloatingBubble(
         contentColor = contentColor,
         modifier = modifier
             .pressScale(interactionSource)
-            .then(if (hasShadow) Modifier.softShadow() else Modifier)
+            .softShadow()
             .size(size),
     ) {
         Box(

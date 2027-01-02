@@ -2,6 +2,8 @@ package com.chooloo.www.chooloolib.ui.recents
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.runtime.Composable
@@ -20,6 +22,7 @@ import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 fun RecentsList(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    state: LazyListState = rememberLazyListState(),
     items: List<Recent>,
     groupSimilar: Boolean = false,
     isTapToCallEnabled: Boolean,
@@ -43,6 +46,7 @@ fun RecentsList(
     ItemList(
         modifier = modifier,
         contentPadding = contentPadding,
+        state = state,
         loadingState = loadingState,
         emptyIcon = Icons.Rounded.History,
         loadingTitle = R.string.loading_recents,

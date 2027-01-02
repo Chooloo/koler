@@ -1,20 +1,12 @@
 package com.chooloo.www.kontacts.ui.main
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.caller.CallerScreen
-import com.chooloo.www.chooloolib.ui.common.rememberExternalActions
 import com.chooloo.www.chooloolib.ui.components.BottomSheet
-import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.contacts.ContactsScreen
 import com.chooloo.www.chooloolib.ui.contacts.ContactsSelectionBar
 import com.chooloo.www.chooloolib.ui.contacts.ContactsViewModel
@@ -23,7 +15,6 @@ import com.chooloo.www.chooloolib.ui.preferences.PreferencesScreen
 
 @Composable
 fun MainScreen(viewModel: MainViewModel, contactsViewModel: ContactsViewModel) {
-    val externalActions = rememberExternalActions()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedIds by contactsViewModel.selectedIds.collectAsStateWithLifecycle()
 
@@ -35,6 +26,7 @@ fun MainScreen(viewModel: MainViewModel, contactsViewModel: ContactsViewModel) {
         onSearchOpen = viewModel.search::open,
         onSearchTextChange = viewModel.search::changeText,
         onSearchClose = viewModel.search::close,
+        canAddContact = true,
         onSettingsOpen = viewModel::onSettingsOpen,
         selectionContent = if (selectedIds.isNotEmpty()) {
             {
@@ -46,14 +38,6 @@ fun MainScreen(viewModel: MainViewModel, contactsViewModel: ContactsViewModel) {
             }
         } else {
             null
-        },
-        bottomBarContent = {
-            FloatingBubble(
-                icon = Icons.Rounded.PersonAdd,
-                contentDescription = stringResource(R.string.cd_add_contact),
-                onClick = { externalActions.createContact() },
-                modifier = Modifier.align(Alignment.CenterStart),
-            )
         },
     ) { listPadding ->
         ContactsScreen(
