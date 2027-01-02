@@ -1,5 +1,6 @@
 package com.chooloo.www.koler.ui.call
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -21,8 +22,16 @@ fun AddCallSheet(
     onSearchChange: (String) -> Unit,
     onSearchClose: () -> Unit,
     onContactClick: (Contact) -> Unit,
+    onClose: () -> Unit,
 ) {
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onSearchClose() }
+    val activity = checkNotNull(LocalActivity.current) { "AddCallSheet needs an activity" }
+    // The call screen shows over the lock screen, so contacts must not stay browsable there.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (!activity.isChangingConfigurations) {
+            onSearchClose()
+            onClose()
+        }
+    }
 
     CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
         Column {

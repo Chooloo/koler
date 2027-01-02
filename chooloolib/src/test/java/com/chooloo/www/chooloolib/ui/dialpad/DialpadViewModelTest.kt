@@ -126,6 +126,17 @@ class DialpadViewModelTest {
     }
 
     @Test
+    fun `set number keeps pause and wait characters and drops uri parameters`() {
+        val viewModel = viewModel()
+
+        viewModel.setNumber("+18005550100,,1234#;5")
+        assertEquals("+18005550100,,1234#;5", viewModel.uiState.value.input.text)
+
+        viewModel.setNumber("5551234;ext=89")
+        assertEquals("5551234", viewModel.uiState.value.input.text)
+    }
+
+    @Test
     fun `set number again replaces an edited number`() {
         val viewModel = viewModel()
         viewModel.setNumber("123")

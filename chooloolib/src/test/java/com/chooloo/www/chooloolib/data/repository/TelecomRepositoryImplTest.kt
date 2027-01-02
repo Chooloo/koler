@@ -45,6 +45,15 @@ class TelecomRepositoryImplTest {
     }
 
     @Test
+    fun `known emergency number is placed even when the check fails`() {
+        val number = TelecomRepositoryImpl.hiddenNumber("911") {
+            throw IllegalStateException("telephony down")
+        }
+
+        assertEquals("911", number)
+    }
+
+    @Test
     fun `failed emergency check throws a telecom error`() {
         assertThrows(TelecomException::class.java) {
             TelecomRepositoryImpl.hiddenNumber("0501234567") {

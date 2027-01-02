@@ -52,6 +52,8 @@
             android:configChanges="screenSize|keyboardHidden"
             android:exported="false"
             android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
             android:taskAffinity="${applicationId}.call" />
 
         <service

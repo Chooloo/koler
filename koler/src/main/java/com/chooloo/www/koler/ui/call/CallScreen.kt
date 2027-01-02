@@ -46,6 +46,7 @@ fun CallScreen(
             onSearchChange = callViewModel::onAddCallSearchChange,
             onSearchClose = callViewModel::onAddCallSearchClose,
             onContactClick = callViewModel::onAddCallContactClick,
+            onClose = callViewModel::onSheetDismiss,
         )
     }
 
