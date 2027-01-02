@@ -35,6 +35,9 @@
     <string name="call_state_unknown">Anrufstatus unbekannt</string>
     <string name="call_state_disconnecting">Trenne Verbindung…</string>
     <string name="call_state_phone_account">Telefonkonto auswählen</string>
+    <string name="call_failure_airplane_mode">Der Flugmodus ist aktiviert. Deaktiviere ihn, um zu telefonieren.</string>
+    <string name="call_failure_no_signal">Der Anruf wurde beendet, weil kein Netz verfügbar ist.</string>
+    <string name="call_failure_other">Anruf fehlgeschlagen</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -91,6 +94,7 @@
     <string name="settings">Einstellungen</string>
     <string name="cd_search">Suche</string>
     <string name="action_edit">Bearbeiten</string>
+    <string name="action_edit_before_calling">Vor dem Anrufen bearbeiten</string>
     <string name="action_delete">Löschen</string>
     <string name="action_block">Blockieren</string>
     <string name="action_cancel">Abbrechen</string>
@@ -164,4 +168,8 @@
     <string name="swipe_action_not_set">Nicht festgelegt</string>
     <string name="swipe_action_off">Aus</string>
     <string name="explain_set_swipe_actions">Wischaktionen in den Einstellungen festlegen</string>
+    <string name="action_decline_and_send">Ablehnen und senden</string>
+    <string name="action_write_own">Eigene Nachricht schreiben</string>
+    <string name="action_send">Senden</string>
+    <string name="pref_title_quick_responses">Schnellantworten</string>
 </resources>

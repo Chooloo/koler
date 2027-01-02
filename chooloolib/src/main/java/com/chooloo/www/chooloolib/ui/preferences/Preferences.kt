@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Message
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.AccountBox
 import androidx.compose.material.icons.rounded.Block
@@ -102,6 +103,12 @@ private enum class PreferenceItem(
         R.string.explain_swipe_to_answer,
         isDialerOnly = true,
     ),
+    QUICK_RESPONSES(
+        PreferenceSection.DIALER,
+        Icons.AutoMirrored.Rounded.Message,
+        R.string.pref_title_quick_responses,
+        isDialerOnly = true,
+    ),
     SWIPE_END_ACTION(
         PreferenceSection.DIALER,
         Icons.AutoMirrored.Rounded.ArrowForward,
@@ -179,6 +186,7 @@ fun Preferences(
     onSwipeStartAction: (SwipeAction) -> Unit,
     onIsNumberHidden: (Boolean) -> Unit,
     onIsCallerPhotoFullScreen: (Boolean) -> Unit,
+    onQuickResponsesClick: () -> Unit,
     onManageBlockedClick: () -> Unit,
     onClearRecentsClick: () -> Unit,
     onRateClick: () -> Unit,
@@ -285,6 +293,13 @@ fun Preferences(
                         onIsSwipeToAnswerEnabled,
                         description,
                     )
+
+                PreferenceItem.QUICK_RESPONSES -> ActionPreferenceListItem(
+                    icon,
+                    title,
+                    description,
+                    onQuickResponsesClick,
+                )
 
                 PreferenceItem.SWIPE_END_ACTION -> ChoicePreferenceListItem(
                     icon = icon,

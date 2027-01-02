@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Status da ligação desconhecido</string>
     <string name="call_state_disconnecting">A ligação está desconectando…</string>
     <string name="call_state_phone_account">Selecione conta de telefone</string>
+    <string name="call_failure_airplane_mode">O modo avião está ativado. Desative-o para fazer ligações.</string>
+    <string name="call_failure_no_signal">A ligação foi encerrada porque não há sinal.</string>
+    <string name="call_failure_other">Falha na ligação</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -80,6 +83,7 @@
     <string name="action_clear_recents">Apagar todas as chamadas recentes</string>
     <string name="action_delete">Excluir</string>
     <string name="action_edit">Editar</string>
+    <string name="action_edit_before_calling">Editar antes de ligar</string>
     <string name="action_grant_access">Permitir acesso</string>
     <string name="action_less">Menos</string>
     <string name="action_message">Mensagem</string>
@@ -159,4 +163,8 @@
     <string name="swipe_action_not_set">Não definido</string>
     <string name="swipe_action_off">Desativado</string>
     <string name="explain_set_swipe_actions">Defina as ações de deslizar nas configurações</string>
+    <string name="action_decline_and_send">Recusar e enviar</string>
+    <string name="action_write_own">Escrever sua própria mensagem</string>
+    <string name="action_send">Enviar</string>
+    <string name="pref_title_quick_responses">Respostas rápidas</string>
 </resources>

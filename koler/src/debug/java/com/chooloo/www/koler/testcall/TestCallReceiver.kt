@@ -13,6 +13,7 @@ class TestCallReceiver : BroadcastReceiver() {
             ACTION_INCOMING -> addIncoming(context, number(intent))
             ACTION_UPDATE -> TestConnectionService.updateRinging(number(intent))
             ACTION_HANGUP -> TestConnectionService.hangupAll()
+            ACTION_FAIL -> failAll(intent)
             else -> error("Unknown test call action ${intent.action}")
         }
         resultCode = Activity.RESULT_OK
@@ -26,6 +27,11 @@ class TestCallReceiver : BroadcastReceiver() {
             .addNewIncomingCall(TestConnectionService.accountHandle(context), extras)
     }
 
+    private fun failAll(intent: Intent) = TestConnectionService.failAll(
+        reason = intent.getStringExtra(EXTRA_REASON) ?: error("Missing --es $EXTRA_REASON"),
+        description = intent.getStringExtra(EXTRA_DESCRIPTION),
+    )
+
     private fun number(intent: Intent): String =
         intent.getStringExtra(EXTRA_NUMBER) ?: error("Missing --es $EXTRA_NUMBER")
 
@@ -33,6 +39,9 @@ class TestCallReceiver : BroadcastReceiver() {
         const val ACTION_INCOMING = "com.chooloo.www.koler.test.INCOMING"
         const val ACTION_UPDATE = "com.chooloo.www.koler.test.UPDATE"
         const val ACTION_HANGUP = "com.chooloo.www.koler.test.HANGUP"
+        const val ACTION_FAIL = "com.chooloo.www.koler.test.FAIL"
         const val EXTRA_NUMBER = "number"
+        const val EXTRA_REASON = "reason"
+        const val EXTRA_DESCRIPTION = "description"
     }
 }

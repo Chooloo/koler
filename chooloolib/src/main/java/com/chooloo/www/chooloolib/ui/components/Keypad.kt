@@ -26,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.dp
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
@@ -44,17 +44,23 @@ fun Keypad(
             .fillMaxWidth()
             .padding(vertical = Spacing.Medium),
     ) {
-        val keySize = min((maxWidth - Spacing.Large * 2) / 3, Sizes.KeypadKey)
+        val rowCount = KeypadRow.entries.size
+        val roomyKeyHeight = (maxHeight - Spacing.Medium * (rowCount - 1)) / rowCount
+        val rowGap = if (roomyKeyHeight < Sizes.KeypadKeyMin) Spacing.Small else Spacing.Medium
+        val keyHeight = (maxHeight - rowGap * (rowCount - 1)) / rowCount
+        val keyWidth = (maxWidth - Spacing.Large * 2) / 3
+        val keySize = minOf(keyWidth, keyHeight, Sizes.KeypadKey).coerceAtLeast(0.dp)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-                listOf("123", "456", "789", "*0#").forEach { row ->
+            Column(verticalArrangement = Arrangement.spacedBy(rowGap)) {
+                KeypadRow.entries.forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-                        row.forEach { key ->
+                        row.keys.forEach { key ->
                             val isVoicemail = key == voicemailKey
+                            val hasHintIcon = isVoicemail && keySize >= Sizes.KeypadHintKeyMin
                             KeypadKey(
                                 key = key,
                                 size = keySize,
-                                hintIcon = if (isVoicemail) Icons.Rounded.Voicemail else null,
+                                hintIcon = if (hasHintIcon) Icons.Rounded.Voicemail else null,
                                 onClick = { onKeyClick(key) },
                                 onLongClick = onKeyLongClick?.let { { it(key) } },
                                 onLongClickLabel =

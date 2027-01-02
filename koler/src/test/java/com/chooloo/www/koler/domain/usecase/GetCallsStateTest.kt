@@ -9,7 +9,8 @@ import org.junit.Test
 class GetCallsStateTest {
     private val getCallsState = GetCallsState()
 
-    private fun call(id: String, state: CallState) = Call(id = id, state = state, number = id)
+    private fun call(id: String, state: CallState) =
+        Call(id = id, state = state, number = id, textReplies = emptyList())
 
     @Test
     fun `no calls is outgoing only while an outgoing call is pending`() {
@@ -30,6 +31,30 @@ class GetCallsStateTest {
                 false,
             ),
         )
+    }
+
+    @Test
+    fun `a call waiting for an account beside another call is waiting for account`() {
+        val otherStates = listOf(CallState.ACTIVE, CallState.HOLDING, CallState.DISCONNECTED)
+
+        val states = otherStates.map { state ->
+            getCallsState(
+                listOf(call("a", state), call("b", CallState.SELECT_PHONE_ACCOUNT)),
+                hasPendingOutgoing = false,
+            )
+        }
+
+        assertEquals(otherStates.map { CallsState.WAITING_FOR_ACCOUNT }, states)
+    }
+
+    @Test
+    fun `a ringing call wins over a call waiting for an account`() {
+        val state = getCallsState(
+            listOf(call("a", CallState.SELECT_PHONE_ACCOUNT), call("b", CallState.INCOMING)),
+            hasPendingOutgoing = false,
+        )
+
+        assertEquals(CallsState.INCOMING, state)
     }
 
     @Test

@@ -7,7 +7,7 @@ sealed class ContentException(val uri: String) : Exception() {
 
     class InsertFailed(uri: String) : ContentException(uri)
 
-    class BatchFailed(uri: String, override val cause: Throwable) : ContentException(uri)
+    class RequestFailed(uri: String, override val cause: Throwable) : ContentException(uri)
 
     class NoMatchingRow(uri: String) : ContentException(uri)
 

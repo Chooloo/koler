@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.ContactsContract
+import android.provider.Settings
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.widget.Toast
@@ -49,6 +50,12 @@ class ExternalActions(private val context: Context) {
 
     fun openManageBlockedNumbers() = launch(
         context.getSystemService(TelecomManager::class.java).createManageBlockedNumbersIntent(),
+    )
+
+    fun openQuickResponses() = launch(Intent(TelecomManager.ACTION_SHOW_RESPOND_VIA_SMS_SETTINGS))
+
+    fun openAirplaneModeSettings() = launch(
+        Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 
     fun createContact(number: String? = null) = launch(

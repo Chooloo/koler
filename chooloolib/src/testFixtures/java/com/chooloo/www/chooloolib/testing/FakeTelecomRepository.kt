@@ -10,6 +10,7 @@ class FakeTelecomRepository(private val defaultDialer: Boolean = true) : Telecom
     var missedCallsNotificationCancels = 0
     var callError: Exception? = null
     var secretCodeError: Exception? = null
+    var cancelError: Exception? = null
 
     override fun isDefaultDialer() = defaultDialer
 
@@ -29,6 +30,7 @@ class FakeTelecomRepository(private val defaultDialer: Boolean = true) : Telecom
     }
 
     override suspend fun cancelMissedCallsNotification() {
+        cancelError?.let { throw it }
         missedCallsNotificationCancels++
     }
 }

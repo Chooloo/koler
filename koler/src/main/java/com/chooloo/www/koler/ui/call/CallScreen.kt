@@ -1,6 +1,5 @@
 package com.chooloo.www.koler.ui.call
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -9,14 +8,17 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.common.forceLtr
+import com.chooloo.www.chooloolib.ui.common.rememberExternalActions
 import com.chooloo.www.chooloolib.ui.components.BottomSheet
 import com.chooloo.www.chooloolib.ui.components.DialpadNumber
 import com.chooloo.www.chooloolib.ui.components.Keypad
+import com.chooloo.www.chooloolib.ui.components.KeypadLayout
 import com.chooloo.www.chooloolib.ui.components.MessageToast
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
 import com.chooloo.www.chooloolib.ui.components.list.RadioListItem
 import com.chooloo.www.koler.domain.enum.CallsState
+import com.chooloo.www.koler.domain.model.CallFailure
 import com.chooloo.www.koler.ui.call.CallViewModel.Sheet
 import com.chooloo.www.koler.ui.common.CallLabels
 
@@ -26,6 +28,7 @@ fun CallScreen(
     callViewModel: CallViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val externalActions = rememberExternalActions()
     val uiState by callViewModel.uiState.collectAsStateWithLifecycle()
     val call = uiState.call
 
@@ -52,10 +55,10 @@ fun CallScreen(
         skipPartiallyExpanded = true,
         onDismiss = callViewModel::onSheetDismiss,
     ) {
-        Column {
-            DialpadNumber(number = uiState.keypadValue)
-            Keypad(onKeyClick = callViewModel::onKeypadKeyClick)
-        }
+        KeypadLayout(
+            number = { DialpadNumber(number = uiState.keypadValue) },
+            keypad = { Keypad(onKeyClick = callViewModel::onKeypadKeyClick) },
+        )
     }
 
     BottomSheet(
@@ -89,11 +92,26 @@ fun CallScreen(
     }
 
     BottomSheet(
+        visible = uiState.sheet == Sheet.DECLINE_MESSAGE,
+        skipPartiallyExpanded = true,
+        onDismiss = callViewModel::onSheetDismiss,
+    ) {
+        DeclineMessageSheet(
+            replies = call?.textReplies.orEmpty(),
+            message = uiState.declineMessage,
+            onReplyClick = callViewModel::onDeclineMessageClick,
+            onWriteClick = callViewModel::onDeclineMessageWrite,
+            onMessageChange = callViewModel::onDeclineMessageChange,
+            onSendClick = callViewModel::onDeclineMessageSend,
+        )
+    }
+
+    BottomSheet(
         visible = uiState.callsState == CallsState.WAITING_FOR_ACCOUNT,
-        onDismiss = callViewModel::onHangup,
+        onDismiss = callViewModel::onPhoneAccountDismiss,
     ) {
         ItemList(
-            items = call?.phoneAccounts.orEmpty(),
+            items = uiState.waitingCall?.phoneAccounts.orEmpty(),
             key = { it.id },
             item = { account ->
                 ListItem(
@@ -104,36 +122,55 @@ fun CallScreen(
         )
     }
 
-    CallContent(
-        callerName = call?.let { CallLabels.title(it, context) }
-            ?: stringResource(R.string.caller_unknown),
-        number = call?.number
-            ?.takeIf { call.caller?.label != null && !call.isConference }
-            ?.forceLtr(),
-        company = call?.caller?.contact?.company?.takeUnless { call.isConference },
-        status = callStatus(
-            uiState.elapsedSeconds,
-            call?.state?.let { stringResource(CallLabels.labelRes(it)) },
-        ),
-        phoneAccountLabel = call?.phoneAccount?.label,
-        avatarName = call?.caller?.name?.takeUnless { call.isConference },
-        callerPhotoUri = call?.caller?.contact?.photoUri,
-        isSpam = call?.isSpam == true,
-        fullScreenPhotoUri = uiState.fullScreenPhotoUri,
-        callsState = uiState.callsState,
-        actions = uiState.actions,
-        onActionClick = { type ->
-            if (type.requiresUnlock) {
-                runWhenUnlocked { callViewModel.onCallActionClick(type) }
+    if (call != null || uiState.callsState != CallsState.NO_CALLS) {
+        CallContent(
+            callerName = call?.let { CallLabels.title(it, context) }
+                ?: stringResource(R.string.caller_unknown),
+            number = call?.number
+                ?.takeIf { call.caller?.label != null && !call.isConference }
+                ?.forceLtr(),
+            company = call?.caller?.contact?.company?.takeUnless { call.isConference },
+            status = callStatus(
+                uiState.elapsedSeconds,
+                call?.state?.let { stringResource(CallLabels.labelRes(it)) },
+            ),
+            phoneAccountLabel = call?.phoneAccount?.label,
+            avatarName = call?.caller?.name?.takeUnless { call.isConference },
+            callerPhotoUri = call?.caller?.contact?.photoUri,
+            isSpam = call?.isSpam == true,
+            fullScreenPhotoUri = uiState.fullScreenPhotoUri,
+            callsState = uiState.callsState,
+            actions = uiState.actions,
+            onActionClick = { type ->
+                if (type.requiresUnlock) {
+                    runWhenUnlocked { callViewModel.onCallActionClick(type) }
+                } else {
+                    callViewModel.onCallActionClick(type)
+                }
+            },
+            callId = call?.id,
+            isSwipeToAnswerEnabled = uiState.isSwipeToAnswerEnabled,
+            onAccept = { call?.let(callViewModel::onAnswerCall) },
+            onDecline = { call?.let(callViewModel::onHangupCall) },
+            onHangup = callViewModel::onHangup,
+            onManage = callViewModel::onManage,
+        )
+    }
+
+    uiState.failure?.let { failure ->
+        CallFailureDialog(
+            text = CallLabels.text(failure, context),
+            onOpenSettings = if (failure == CallFailure.AirplaneMode) {
+                {
+                    runWhenUnlocked {
+                        externalActions.openAirplaneModeSettings()
+                        callViewModel.onFailureDismiss()
+                    }
+                }
             } else {
-                callViewModel.onCallActionClick(type)
-            }
-        },
-        callId = call?.id,
-        isSwipeToAnswerEnabled = uiState.isSwipeToAnswerEnabled,
-        onAccept = { call?.let(callViewModel::onAnswerCall) },
-        onDecline = { call?.let(callViewModel::onHangupCall) },
-        onHangup = callViewModel::onHangup,
-        onManage = callViewModel::onManage,
-    )
+                null
+            },
+            onDismiss = callViewModel::onFailureDismiss,
+        )
+    }
 }

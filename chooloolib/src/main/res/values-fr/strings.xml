@@ -34,6 +34,9 @@
     <string name="call_state_unknown">Statut d\'appel inconnu</string>
     <string name="call_state_disconnecting">Déconnexion de l\'appel…</string>
     <string name="call_state_phone_account">Sélectionnez le compte téléphonique</string>
+    <string name="call_failure_airplane_mode">Le mode avion est activé. Désactivez-le pour passer des appels.</string>
+    <string name="call_failure_no_signal">L\'appel s\'est terminé car il n\'y a pas de réseau.</string>
+    <string name="call_failure_other">Échec de l\'appel</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -82,6 +85,7 @@
     <string name="settings">Paramètres</string>
     <string name="cd_search">Recherche</string>
     <string name="action_edit">Modifier</string>
+    <string name="action_edit_before_calling">Modifier avant d\'appeler</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_block">Bloquer</string>
     <string name="action_call">Appeler</string>
@@ -162,4 +166,8 @@
     <string name="swipe_action_not_set">Non défini</string>
     <string name="swipe_action_off">Désactivé</string>
     <string name="explain_set_swipe_actions">Définissez les actions de balayage dans les paramètres</string>
+    <string name="action_decline_and_send">Rejeter et envoyer</string>
+    <string name="action_write_own">Écrire votre propre message</string>
+    <string name="action_send">Envoyer</string>
+    <string name="pref_title_quick_responses">Réponses rapides</string>
 </resources>

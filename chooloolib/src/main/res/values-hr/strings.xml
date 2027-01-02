@@ -19,6 +19,9 @@
     <string name="call_state_incoming">Dolazni poziv</string>
     <string name="call_state_active">Poziv u tijeku</string>
     <string name="call_state_disconnected">Poziv završen</string>
+    <string name="call_failure_airplane_mode">Način rada u zrakoplovu je uključen. Isključi ga za pozivanje.</string>
+    <string name="call_failure_no_signal">Poziv je završen jer nema signala.</string>
+    <string name="call_failure_other">Poziv nije uspio</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -59,6 +62,7 @@
     <string name="action_clear_recents">Izbriši sve nedavne pozive</string>
     <string name="action_delete">Izbriši</string>
     <string name="action_edit">Uredi</string>
+    <string name="action_edit_before_calling">Uredi prije poziva</string>
     <string name="action_grant_access">Dopusti pristup</string>
     <string name="action_less">Manje</string>
     <string name="action_message">Poruka</string>
@@ -156,4 +160,8 @@
     <string name="swipe_action_not_set">Nije postavljeno</string>
     <string name="swipe_action_off">Isključeno</string>
     <string name="explain_set_swipe_actions">Postavite radnje povlačenja u postavkama</string>
+    <string name="action_decline_and_send">Odbij i pošalji</string>
+    <string name="action_write_own">Napiši vlastitu poruku</string>
+    <string name="action_send">Pošalji</string>
+    <string name="pref_title_quick_responses">Brzi odgovori</string>
 </resources>

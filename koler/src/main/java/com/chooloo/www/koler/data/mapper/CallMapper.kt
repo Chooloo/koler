@@ -1,10 +1,13 @@
 package com.chooloo.www.koler.data.mapper
 
+import android.content.ContentResolver
 import android.os.Build
+import android.provider.Settings
 import android.telecom.Call as TelecomCall
 import android.telecom.Call.Details
 import android.telecom.CallAudioState
 import android.telecom.CallEndpoint
+import android.telecom.DisconnectCause
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import androidx.annotation.RequiresApi
@@ -17,16 +20,20 @@ import com.chooloo.www.koler.domain.model.AudioOutput
 import com.chooloo.www.koler.domain.model.BluetoothAudioDevice
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
+import com.chooloo.www.koler.domain.model.CallFailure
 import com.chooloo.www.koler.domain.model.PhoneAccount
 import javax.inject.Inject
 
 class CallMapper @Inject constructor(
     private val telecomManager: TelecomManager,
     private val phoneAccountSource: PhoneAccountSource,
+    private val contentResolver: ContentResolver,
 ) {
     fun toCall(call: TelecomCall, id: String): Call {
         val details = call.details
         val state = telecomState(call)
+        val number = details.gatewayInfo?.originalAddress?.schemeSpecificPart
+            ?: details.handle?.schemeSpecificPart
         return Call(
             id = id,
             state = if (call.parent != null) {
@@ -44,8 +51,10 @@ class CallMapper @Inject constructor(
                     else -> CallState.UNKNOWN
                 }
             },
-            number = details.gatewayInfo?.originalAddress?.schemeSpecificPart
-                ?: details.handle?.schemeSpecificPart,
+            number = number,
+            textReplies = call.cannedTextResponses
+                ?.takeIf { state == TelecomCall.STATE_RINGING && !number.isNullOrBlank() }
+                .orEmpty(),
             displayName = details.callerDisplayName?.takeIf { it.isNotEmpty() },
             isConference = details.hasProperty(Details.PROPERTY_CONFERENCE),
             connectTimeMillis = details.connectTimeMillis,
@@ -74,6 +83,40 @@ class CallMapper @Inject constructor(
                 ?.takeIf { phoneAccountSource.names().isNotEmpty() }
                 ?.let { handle -> label(handle)?.let { PhoneAccount(accountId(handle), it) } },
         )
+    }
+
+    fun toFailure(call: TelecomCall): CallFailure? {
+        val details = call.details
+        val cause = details.disconnectCause ?: return null
+        return toFailure(
+            code = cause.code,
+            reason = cause.reason,
+            description = cause.description?.toString(),
+            hasConnected = details.connectTimeMillis > 0,
+            isAirplaneModeOn =
+                Settings.Global.getInt(contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0,
+        )
+    }
+
+    internal fun toFailure(
+        code: Int,
+        reason: String?,
+        description: String?,
+        hasConnected: Boolean,
+        isAirplaneModeOn: Boolean,
+    ): CallFailure? {
+        if (code != DisconnectCause.ERROR && code != DisconnectCause.RESTRICTED) return null
+        val hasNoSignal = reason != null &&
+            (
+                REASON_OUT_OF_SERVICE in reason ||
+                    REASON_LOST_SIGNAL in reason ||
+                    reason == DisconnectCause.REASON_WIFI_ON_BUT_WFC_OFF
+                )
+        return when {
+            !hasConnected && isAirplaneModeOn -> CallFailure.AirplaneMode
+            hasNoSignal -> CallFailure.NoSignal
+            else -> CallFailure.Other(description?.trim()?.takeIf { it.isNotEmpty() })
+        }
     }
 
     private fun label(handle: PhoneAccountHandle): String? =
@@ -144,4 +187,10 @@ class CallMapper @Inject constructor(
 
     fun accountId(handle: PhoneAccountHandle): String =
         "${handle.componentName.flattenToString()}/${handle.id}"
+
+    private companion object {
+        // WORKAROUND: the telephony cause is SystemApi, so the logging text is the only source.
+        const val REASON_OUT_OF_SERVICE = "OUT_OF_SERVICE"
+        const val REASON_LOST_SIGNAL = "LOST_SIGNAL"
+    }
 }

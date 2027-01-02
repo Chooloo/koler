@@ -36,6 +36,9 @@
     <string name="call_state_unknown">ඇමතුමේ තත්‍වය නොදනී</string>
     <string name="call_state_disconnecting">විසන්ධි වෙමින්…</string>
     <string name="call_state_phone_account">දුරකථන ගිණුම තෝරන්න</string>
+    <string name="call_failure_airplane_mode">ගුවන් යානා ප්‍රකාරය සක්‍රියයි. ඇමතුම් ගැනීමට එය අක්‍රිය කරන්න.</string>
+    <string name="call_failure_no_signal">සංඥා නොමැති නිසා ඇමතුම නිමා විය.</string>
+    <string name="call_failure_other">ඇමතුම අසාර්ථක විය</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -93,6 +96,7 @@
     <string name="settings">සැකසුම්</string>
     <string name="cd_search">සොයන්න</string>
     <string name="action_edit">සංස්කරණය</string>
+    <string name="action_edit_before_calling">ඇමතීමට පෙර සංස්කරණය කරන්න</string>
     <string name="action_delete">මකන්න</string>
     <string name="action_block">අවහිර කරන්න</string>
     <string name="action_cancel">අවලංගු කරන්න</string>
@@ -164,4 +168,8 @@
     <string name="swipe_action_not_set">සකසා නැත</string>
     <string name="swipe_action_off">අක්‍රියයි</string>
     <string name="explain_set_swipe_actions">සැකසීම් තුළ ස්වයිප් ක්‍රියා සකසන්න</string>
+    <string name="action_decline_and_send">ප්‍රතික්‍ෂේප කර යවන්න</string>
+    <string name="action_write_own">ඔබේම පණිවිඩයක් ලියන්න</string>
+    <string name="action_send">යවන්න</string>
+    <string name="pref_title_quick_responses">ඉක්මන් පිළිතුරු</string>
 </resources>

@@ -30,6 +30,9 @@
     <string name="call_state_unknown">通话状态未知</string>
     <string name="call_state_disconnecting">电话停止连接</string>
     <string name="call_state_phone_account">选择手机账号</string>
+    <string name="call_failure_airplane_mode">飞行模式已开启。请关闭后再拨打电话。</string>
+    <string name="call_failure_no_signal">通话已结束，因为没有信号。</string>
+    <string name="call_failure_other">通话失败</string>
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->
@@ -60,6 +63,7 @@
     <string name="action_clear_recents">删除所有通话记录</string>
     <string name="action_delete">删除</string>
     <string name="action_edit">编辑</string>
+    <string name="action_edit_before_calling">呼叫前编辑</string>
     <string name="action_grant_access">授予权限</string>
     <string name="action_less">收起</string>
     <string name="action_message">短信</string>
@@ -148,4 +152,8 @@
     <string name="swipe_action_not_set">未设置</string>
     <string name="swipe_action_off">关闭</string>
     <string name="explain_set_swipe_actions">请在设置中设定滑动操作</string>
+    <string name="action_decline_and_send">拒接并发送</string>
+    <string name="action_write_own">编写自定义短信</string>
+    <string name="action_send">发送</string>
+    <string name="pref_title_quick_responses">快捷回复</string>
 </resources>

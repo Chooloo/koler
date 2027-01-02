@@ -1,9 +1,10 @@
 package com.chooloo.www.chooloolib.ui.recents
 
 import com.chooloo.www.chooloolib.domain.enum.RecentType
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.Settings
-import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeNumberLabelRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
@@ -57,17 +58,7 @@ class RecentsViewModelTest {
     @Test
     fun `call failure shows message`() = runTest(mainDispatcherRule.dispatcher) {
         viewModel.uiState.launchIn(backgroundScope)
-        telecom.callError = SecurityException("no CALL_PHONE")
-
-        viewModel.onCallClick("0501234567")
-
-        assertEquals(UserMessage.CALL_FAILED, viewModel.uiState.value.message)
-    }
-
-    @Test
-    fun `call with telephony unavailable shows message`() = runTest(mainDispatcherRule.dispatcher) {
-        viewModel.uiState.launchIn(backgroundScope)
-        telecom.callError = TelephonyUnavailableException(IllegalStateException("no telephony"))
+        telecom.callError = TelecomException(SecurityException("no CALL_PHONE"))
 
         viewModel.onCallClick("0501234567")
 
@@ -116,7 +107,8 @@ class RecentsViewModelTest {
     @Test
     fun `delete failure shows message`() = runTest(mainDispatcherRule.dispatcher) {
         viewModel.uiState.launchIn(backgroundScope)
-        recents.deleteError = SecurityException("no WRITE_CALL_LOG")
+        recents.deleteError =
+            ContentException.RequestFailed("uri", SecurityException("no WRITE_CALL_LOG"))
 
         viewModel.onDeleteConfirmed(listOf(7L))
 

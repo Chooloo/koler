@@ -6,10 +6,8 @@ import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
-import android.content.OperationApplicationException
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
-import android.os.RemoteException
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Organization
@@ -210,12 +208,17 @@ class ContactRepositoryImpl @Inject constructor(
 
     override suspend fun contactIdOf(link: String): Long? = withContext(ioDispatcher) {
         val uri = link.toUri()
-        val lookupUri = if (contentResolver.getType(uri) == RawContacts.CONTENT_ITEM_TYPE) {
-            RawContacts.getContactLookupUri(contentResolver, uri)
-        } else {
-            uri
+        try {
+            val lookupUri = if (contentResolver.getType(uri) == RawContacts.CONTENT_ITEM_TYPE) {
+                RawContacts.getContactLookupUri(contentResolver, uri)
+            } else {
+                uri
+            }
+            lookupUri?.let { Contacts.lookupContact(contentResolver, it) }
+                ?.let(ContentUris::parseId)
+        } catch (error: Exception) {
+            throw ContentSource.failure(Contacts.CONTENT_URI.toString(), error)
         }
-        lookupUri?.let { Contacts.lookupContact(contentResolver, it) }?.let(ContentUris::parseId)
     }
 
     override suspend fun deleteContacts(contactIds: List<Long>) = withContext(ioDispatcher) {
@@ -227,10 +230,8 @@ class ContactRepositoryImpl @Inject constructor(
             }
             try {
                 contentResolver.applyBatch(ContactsContract.AUTHORITY, operations)
-            } catch (error: OperationApplicationException) {
-                throw ContentException.BatchFailed(Contacts.CONTENT_URI.toString(), error)
-            } catch (error: RemoteException) {
-                throw ContentException.BatchFailed(Contacts.CONTENT_URI.toString(), error)
+            } catch (error: Exception) {
+                throw ContentSource.failure(Contacts.CONTENT_URI.toString(), error)
             }
         }
     }
@@ -238,11 +239,11 @@ class ContactRepositoryImpl @Inject constructor(
     override suspend fun setFavorite(contactId: Long, isFavorite: Boolean) {
         val values = ContentValues().apply { put(Contacts.STARRED, if (isFavorite) 1 else 0) }
         val updated = withContext(ioDispatcher) {
-            contentResolver.update(
-                ContentUris.withAppendedId(Contacts.CONTENT_URI, contactId),
-                values,
-                null,
-                null,
+            update(
+                uri = ContentUris.withAppendedId(Contacts.CONTENT_URI, contactId),
+                values = values,
+                selection = null,
+                selectionArgs = null,
             )
         }
         if (updated == 0) {
@@ -261,19 +262,32 @@ class ContactRepositoryImpl @Inject constructor(
         }
         val selectionArgs = columns.mapNotNull { it.second }.toTypedArray()
         withContext(ioDispatcher) {
-            val updated = contentResolver.update(
+            val updated = update(
                 Settings.CONTENT_URI,
                 ContentValues().apply { put(Settings.UNGROUPED_VISIBLE, flag) },
                 selection,
                 selectionArgs,
             )
             if (updated == 0) throw ContentException.NoMatchingRow(Settings.CONTENT_URI.toString())
-            contentResolver.update(
+            update(
                 Groups.CONTENT_URI,
                 ContentValues().apply { put(Groups.GROUP_VISIBLE, flag) },
                 selection,
                 selectionArgs,
             )
+        }
+    }
+
+    private fun update(
+        uri: Uri,
+        values: ContentValues,
+        selection: String?,
+        selectionArgs: Array<String>?,
+    ): Int {
+        try {
+            return contentResolver.update(uri, values, selection, selectionArgs)
+        } catch (error: Exception) {
+            throw ContentSource.failure(uri.toString(), error)
         }
     }
 

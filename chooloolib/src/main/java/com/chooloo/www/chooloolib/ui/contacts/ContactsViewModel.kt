@@ -1,13 +1,12 @@
 package com.chooloo.www.chooloolib.ui.contacts
 
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContentException
-import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
@@ -91,12 +90,6 @@ class ContactsViewModel @Inject constructor(
             try {
                 contactRepository.deleteContacts(contactIds.toList())
                 _selectedIds.update { it - contactIds }
-            } catch (error: SecurityException) {
-                onDeleteFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onDeleteFailed(error)
-            } catch (error: SQLiteException) {
-                onDeleteFailed(error)
             } catch (error: ContentException) {
                 onDeleteFailed(error)
             }
@@ -107,11 +100,7 @@ class ContactsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 callNumber(number)
-            } catch (error: SecurityException) {
-                onCallFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onCallFailed(error)
-            } catch (error: TelephonyUnavailableException) {
+            } catch (error: TelecomException) {
                 onCallFailed(error)
             }
         }

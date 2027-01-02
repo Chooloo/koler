@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Stato della chiamata sconosciuto</string>
     <string name="call_state_disconnecting">Chiamata In Disconnessione…</string>
     <string name="call_state_phone_account">Seleziona account telefono</string>
+    <string name="call_failure_airplane_mode">La modalità aereo è attiva. Disattivala per effettuare chiamate.</string>
+    <string name="call_failure_no_signal">La chiamata è terminata perché non c\'è segnale.</string>
+    <string name="call_failure_other">Chiamata non riuscita</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -81,6 +84,7 @@
     <string name="action_clear_recents">Elimina tutte le chiamate recenti</string>
     <string name="action_delete">Elimina</string>
     <string name="action_edit">Modifica</string>
+    <string name="action_edit_before_calling">Modifica prima di chiamare</string>
     <string name="action_grant_access">Consenti accesso</string>
     <string name="action_less">Meno</string>
     <string name="action_message">Messaggio</string>
@@ -193,4 +197,8 @@
     <string name="swipe_action_not_set">Non impostato</string>
     <string name="swipe_action_off">Disattivato</string>
     <string name="explain_set_swipe_actions">Imposta le azioni di scorrimento nelle impostazioni</string>
+    <string name="action_decline_and_send">Rifiuta e invia</string>
+    <string name="action_write_own">Scrivi un messaggio personalizzato</string>
+    <string name="action_send">Invia</string>
+    <string name="pref_title_quick_responses">Risposte rapide</string>
 </resources>

@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Nieznany status połączenia</string>
     <string name="call_state_disconnecting">Rozłączanie…</string>
     <string name="call_state_phone_account">Wybierz konto telefonu</string>
+    <string name="call_failure_airplane_mode">Tryb samolotowy jest włączony. Wyłącz go, aby dzwonić.</string>
+    <string name="call_failure_no_signal">Połączenie zakończone z powodu braku zasięgu.</string>
+    <string name="call_failure_other">Połączenie nie powiodło się</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -80,6 +83,7 @@
     <string name="action_clear_recents">Usuń wszystkie ostatnie połączenia</string>
     <string name="action_delete">Usuń</string>
     <string name="action_edit">Edytuj</string>
+    <string name="action_edit_before_calling">Edytuj przed połączeniem</string>
     <string name="action_grant_access">Zezwól na dostęp</string>
     <string name="action_less">Mniej</string>
     <string name="action_message">Wiadomość</string>
@@ -160,4 +164,8 @@
     <string name="swipe_action_not_set">Nie ustawiono</string>
     <string name="swipe_action_off">Wyłączone</string>
     <string name="explain_set_swipe_actions">Ustaw akcje przesunięcia w ustawieniach</string>
+    <string name="action_decline_and_send">Odrzuć i wyślij</string>
+    <string name="action_write_own">Napisz własną wiadomość</string>
+    <string name="action_send">Wyślij</string>
+    <string name="pref_title_quick_responses">Szybkie odpowiedzi</string>
 </resources>

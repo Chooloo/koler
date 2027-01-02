@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Contact
-import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
@@ -16,6 +16,7 @@ import com.chooloo.www.koler.domain.enum.CallsState
 import com.chooloo.www.koler.domain.model.AudioOutput
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
+import com.chooloo.www.koler.domain.model.CallFailure
 import com.chooloo.www.koler.domain.model.PhoneAccount
 import com.chooloo.www.koler.domain.repository.CallRepository
 import com.chooloo.www.koler.domain.usecase.GetCallsState
@@ -52,10 +53,11 @@ class CallViewModel @Inject constructor(
     private val getCallsState: GetCallsState,
     private val setSpeaker: SetSpeaker,
 ) : ViewModel() {
-    enum class Sheet { KEYPAD, ADD_CALL, MANAGE, AUDIO_ROUTE }
+    enum class Sheet { KEYPAD, ADD_CALL, MANAGE, AUDIO_ROUTE, DECLINE_MESSAGE }
 
     data class UiState(
         val call: Call? = null,
+        val waitingCall: Call? = null,
         val calls: List<Call> = emptyList(),
         val callsState: CallsState = CallsState.NO_CALLS,
         val elapsedSeconds: Long? = null,
@@ -65,14 +67,18 @@ class CallViewModel @Inject constructor(
         val keypadValue: String = "",
         val sheet: Sheet? = null,
         val addCallSearch: String? = null,
+        val declineMessage: String? = null,
         val message: UserMessage? = null,
         val isSwipeToAnswerEnabled: Boolean = false,
+        val failure: CallFailure? = null,
     )
 
     private data class LocalState(
         val keypadValue: String = "",
         val sheet: Sheet? = null,
         val addCallSearch: String? = null,
+        val declineCallId: String? = null,
+        val declineMessage: String? = null,
         val message: UserMessage? = null,
     )
 
@@ -108,12 +114,19 @@ class CallViewModel @Inject constructor(
             ::Triple,
         ),
         elapsedSeconds,
-        combine(localState, preferenceRepository.settings, ::Pair),
-    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), elapsed, (local, settings) ->
+        combine(localState, preferenceRepository.settings, callRepository.failure, ::Triple),
+    ) {
+            calls,
+            audio,
+            (hasPendingOutgoing, canAddCall, canSwap),
+            elapsed,
+            (local, settings, failure),
+        ->
         val call = getPrimaryCall(calls)
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
             call = call,
+            waitingCall = calls.firstOrNull { it.state == CallState.SELECT_PHONE_ACCOUNT },
             calls = calls,
             callsState = state,
             elapsedSeconds = elapsed,
@@ -129,10 +142,12 @@ class CallViewModel @Inject constructor(
             audio = audio,
             actions = actions(state, call, audio, canAddCall, canSwap),
             keypadValue = local.keypadValue,
-            sheet = local.sheet,
+            sheet = sheet(local, call),
             addCallSearch = local.addCallSearch,
+            declineMessage = local.declineMessage,
             message = local.message,
             isSwipeToAnswerEnabled = settings.isSwipeToAnswerEnabled,
+            failure = failure,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
@@ -169,16 +184,31 @@ class CallViewModel @Inject constructor(
                 } else {
                     setSpeaker(state.audio.route != AudioRoute.SPEAKER)
                 }
+
+            CallActionType.MESSAGE -> localState.update {
+                it.copy(
+                    sheet = Sheet.DECLINE_MESSAGE,
+                    declineCallId = callId,
+                    declineMessage = null,
+                )
+            }
         }
     }
 
     suspend fun awaitCallsEnded() {
-        callRepository.calls.first { it.isEmpty() }
+        combine(callRepository.calls, callRepository.failure) { _, _ ->
+            callRepository.calls.value.isEmpty() && callRepository.failure.value == null
+        }.first { it }
     }
 
     fun onScreenShown() = callRepository.setCallScreenShown(true)
 
-    fun onScreenHidden() = callRepository.setCallScreenShown(false)
+    fun onScreenHidden() {
+        callRepository.setCallScreenShown(false)
+        callRepository.clearFailure()
+    }
+
+    fun onFailureDismiss() = callRepository.clearFailure()
 
     fun onAccept() {
         getPrimaryCall(callRepository.calls.value)?.id?.let(callRepository::answer)
@@ -201,7 +231,11 @@ class CallViewModel @Inject constructor(
     }
 
     fun onPhoneAccountSelected(account: PhoneAccount) {
-        uiState.value.call?.id?.let { callRepository.selectPhoneAccount(it, account.id) }
+        uiState.value.waitingCall?.id?.let { callRepository.selectPhoneAccount(it, account.id) }
+    }
+
+    fun onPhoneAccountDismiss() {
+        uiState.value.waitingCall?.id?.let(callRepository::decline)
     }
 
     fun onAudioOutputSelected(output: AudioOutput) {
@@ -239,12 +273,30 @@ class CallViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 callNumber(number)
-            } catch (error: SecurityException) {
-                onAddCallFailed(error)
-            } catch (error: TelephonyUnavailableException) {
+            } catch (error: TelecomException) {
                 onAddCallFailed(error)
             }
         }
+    }
+
+    fun onDeclineMessageClick(message: String) {
+        val state = localState.value
+        if (state.sheet != Sheet.DECLINE_MESSAGE) return
+        state.declineCallId?.let { callRepository.declineWithMessage(it, message) }
+        onSheetDismiss()
+    }
+
+    fun onDeclineMessageWrite() = onDeclineMessageChange("")
+
+    fun onDeclineMessageChange(text: String) {
+        if (uiState.value.sheet != Sheet.DECLINE_MESSAGE) return
+        localState.update { it.copy(declineMessage = text) }
+    }
+
+    fun onDeclineMessageSend() {
+        val message = localState.value.declineMessage?.trim()
+        if (message.isNullOrEmpty()) return
+        onDeclineMessageClick(message)
     }
 
     fun onMessageShown() = localState.update { it.copy(message = null) }
@@ -288,6 +340,11 @@ class CallViewModel @Inject constructor(
 
     private fun showSheet(sheet: Sheet) = localState.update { it.copy(sheet = sheet) }
 
+    private fun sheet(local: LocalState, call: Call?): Sheet? {
+        val isDeclinable = call?.id == local.declineCallId && call?.state == CallState.INCOMING
+        return local.sheet.takeIf { it != Sheet.DECLINE_MESSAGE || isDeclinable }
+    }
+
     private fun actions(
         state: CallsState,
         call: Call?,
@@ -296,6 +353,10 @@ class CallViewModel @Inject constructor(
         canSwap: Boolean,
     ): List<CallAction> {
         if (call == null) return emptyList()
+        if (state == CallsState.INCOMING) {
+            if (call.textReplies.isEmpty()) return emptyList()
+            return listOf(CallAction(CallActionType.MESSAGE, isEnabled = true))
+        }
         val common = listOf(
             CallAction(CallActionType.KEYPAD, isEnabled = true),
             CallAction(

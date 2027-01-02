@@ -31,8 +31,8 @@ class CallActivity : BaseActivity() {
     }
 
     override fun onStop() {
-        val isInteractive = getSystemService(PowerManager::class.java).isInteractive
-        if (isInteractive && !isChangingConfigurations) {
+        val isScreenOn = getSystemService(PowerManager::class.java).isInteractive
+        if (isFinishing || (isScreenOn && !isChangingConfigurations)) {
             callViewModel.onScreenHidden()
         }
         super.onStop()

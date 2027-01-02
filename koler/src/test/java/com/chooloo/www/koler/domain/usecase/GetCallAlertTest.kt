@@ -9,7 +9,8 @@ import org.junit.Test
 class GetCallAlertTest {
     private val getCallAlert = GetCallAlert()
 
-    private fun call(state: CallState) = Call(id = "a", state = state, number = "a")
+    private fun call(state: CallState) =
+        Call(id = "a", state = state, number = "a", textReplies = emptyList())
 
     @Test
     fun `incoming call rings while the call screen is not shown`() {

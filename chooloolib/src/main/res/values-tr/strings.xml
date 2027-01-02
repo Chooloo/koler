@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Bilinmeyen arama durumu</string>
     <string name="call_state_disconnecting">Arama sonlandırılıyor…</string>
     <string name="call_state_phone_account">Telefon hesabı seç</string>
+    <string name="call_failure_airplane_mode">Uçak modu açık. Arama yapmak için kapatın.</string>
+    <string name="call_failure_no_signal">Sinyal olmadığı için arama sona erdi.</string>
+    <string name="call_failure_other">Arama başarısız oldu</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -84,6 +87,7 @@
     <string name="action_clear_recents">Tüm son aramaları sil</string>
     <string name="action_delete">Sil</string>
     <string name="action_edit">Düzenle</string>
+    <string name="action_edit_before_calling">Aramadan önce düzenle</string>
     <string name="action_grant_access">Erişime izin ver</string>
     <string name="action_less">Daha az</string>
     <string name="action_message">Mesaj</string>
@@ -161,4 +165,8 @@
     <string name="swipe_action_not_set">Ayarlanmadı</string>
     <string name="swipe_action_off">Kapalı</string>
     <string name="explain_set_swipe_actions">Kaydırma işlemlerini Ayarlar\'da belirleyin</string>
+    <string name="action_decline_and_send">Reddet ve gönder</string>
+    <string name="action_write_own">Kendi mesajınızı yazın</string>
+    <string name="action_send">Gönder</string>
+    <string name="pref_title_quick_responses">Hızlı yanıtlar</string>
 </resources>

@@ -35,6 +35,9 @@
     <string name="call_state_unknown">Статус вызова неизвестен</string>
     <string name="call_state_disconnecting">Отсоединение…</string>
     <string name="call_state_phone_account">Выбрать аккаунт</string>
+    <string name="call_failure_airplane_mode">Включён режим полёта. Выключите его, чтобы звонить.</string>
+    <string name="call_failure_no_signal">Вызов завершён, потому что нет сигнала сети.</string>
+    <string name="call_failure_other">Сбой вызова</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -89,6 +92,7 @@
     <string name="settings">Настройки</string>
     <string name="cd_search">Поиск</string>
     <string name="action_edit">Редактировать</string>
+    <string name="action_edit_before_calling">Редактировать перед вызовом</string>
     <string name="action_delete">Удалить</string>
     <string name="action_block">Заблокировать</string>
     <string name="action_cancel">Отмена</string>
@@ -201,4 +205,8 @@
     <string name="swipe_action_not_set">Не задано</string>
     <string name="swipe_action_off">Выкл.</string>
     <string name="explain_set_swipe_actions">Задайте действия смахивания в настройках</string>
+    <string name="action_decline_and_send">Отклонить и отправить</string>
+    <string name="action_write_own">Написать своё сообщение</string>
+    <string name="action_send">Отправить</string>
+    <string name="pref_title_quick_responses">Быстрые ответы</string>
 </resources>

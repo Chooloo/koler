@@ -10,7 +10,8 @@ import org.junit.Test
 class GetProximityScreenOffTest {
     private val getProximityScreenOff = GetProximityScreenOff()
 
-    private fun call(id: String, state: CallState) = Call(id = id, state = state, number = id)
+    private fun call(id: String, state: CallState) =
+        Call(id = id, state = state, number = id, textReplies = emptyList())
 
     @Test
     fun `proximity lock is held on the earpiece while a call is at the ear`() {

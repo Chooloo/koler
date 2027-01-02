@@ -1,11 +1,11 @@
 package com.chooloo.www.chooloolib.ui.dialpad
 
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.Contact
-import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
@@ -130,7 +130,7 @@ class DialpadViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 telecomRepository.handleSecretCode(state.input.text)
-            } catch (error: SecurityException) {
+            } catch (error: TelecomException) {
                 Log.e(TAG, "Secret code failed", error)
             }
         }
@@ -155,13 +155,9 @@ class DialpadViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 action()
-            } catch (error: SecurityException) {
+            } catch (error: ContentException) {
                 onCallFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onCallFailed(error)
-            } catch (error: SQLiteException) {
-                onCallFailed(error)
-            } catch (error: TelephonyUnavailableException) {
+            } catch (error: TelecomException) {
                 onCallFailed(error)
             }
         }

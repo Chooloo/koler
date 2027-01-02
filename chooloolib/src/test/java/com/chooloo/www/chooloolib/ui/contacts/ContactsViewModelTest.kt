@@ -3,6 +3,7 @@ package com.chooloo.www.chooloolib.ui.contacts
 import com.chooloo.www.chooloolib.domain.enum.SwipeAction
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeContactRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
@@ -102,7 +103,7 @@ class ContactsViewModelTest {
     fun `delete failure shows message`() = runTest(mainDispatcherRule.dispatcher) {
         viewModel.uiState.launchIn(backgroundScope)
 
-        contacts.deleteError = ContentException.BatchFailed("uri", Exception("provider died"))
+        contacts.deleteError = ContentException.RequestFailed("uri", Exception("provider died"))
         viewModel.onSelectionToggled(dana.id)
         viewModel.onDeleteConfirmed()
 
@@ -123,7 +124,7 @@ class ContactsViewModelTest {
     @Test
     fun `failed swipe call shows call failed`() = runTest(mainDispatcherRule.dispatcher) {
         viewModel.uiState.launchIn(backgroundScope)
-        telecom.callError = SecurityException("no CALL_PHONE")
+        telecom.callError = TelecomException(SecurityException("no CALL_PHONE"))
 
         viewModel.onCall("0501234567")
 

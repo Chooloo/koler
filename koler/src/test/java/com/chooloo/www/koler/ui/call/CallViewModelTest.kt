@@ -3,6 +3,7 @@ package com.chooloo.www.koler.ui.call
 import com.chooloo.www.chooloolib.domain.model.CallerIdentity
 import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.usecase.CallNumber
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
@@ -17,11 +18,14 @@ import com.chooloo.www.koler.domain.model.AudioOutput
 import com.chooloo.www.koler.domain.model.BluetoothAudioDevice
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
+import com.chooloo.www.koler.domain.model.CallFailure
+import com.chooloo.www.koler.domain.model.PhoneAccount
 import com.chooloo.www.koler.domain.usecase.GetCallsState
 import com.chooloo.www.koler.domain.usecase.GetPrimaryCall
 import com.chooloo.www.koler.domain.usecase.SetSpeaker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,8 +57,14 @@ class CallViewModelTest {
         id = id,
         state = state,
         number = "111",
+        textReplies = emptyList(),
         capabilities = setOf(CallCapability.MUTE, CallCapability.HOLD),
     )
+
+    private val simAccount = PhoneAccount(id = "sim", label = "SIM 1")
+
+    private fun waitingCall() = activeCall("waiting", CallState.SELECT_PHONE_ACCOUNT)
+        .copy(phoneAccounts = listOf(simAccount))
 
     private fun photoCall(state: CallState = CallState.INCOMING) = activeCall(state = state).copy(
         caller = CallerIdentity(
@@ -67,6 +77,9 @@ class CallViewModelTest {
             ),
         ),
     )
+
+    private fun ringingCall(id: String = "c1", textReplies: List<String> = listOf("Busy")) =
+        activeCall(id, CallState.INCOMING).copy(textReplies = textReplies)
 
     private val scheduler get() = mainDispatcherRule.dispatcher.scheduler
 
@@ -299,11 +312,232 @@ class CallViewModelTest {
     }
 
     @Test
+    fun `dismissing the phone account picker declines the pending call`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall(state = CallState.SELECT_PHONE_ACCOUNT))
+
+        viewModel.onPhoneAccountDismiss()
+
+        assertEquals(listOf("decline c1"), callRepository.actions)
+    }
+
+    @Test
+    fun `dismissing the account picker while the first call dials ends only the waiting call`() =
+        runSubscribed {
+            callRepository.calls.value =
+                listOf(activeCall(state = CallState.DIALING), waitingCall())
+
+            viewModel.onPhoneAccountDismiss()
+
+            assertEquals(CallsState.WAITING_FOR_ACCOUNT, viewModel.uiState.value.callsState)
+            assertEquals(listOf("decline waiting"), callRepository.actions)
+        }
+
+    @Test
+    fun `selecting an account during an active call uses it for the waiting call`() =
+        runSubscribed {
+            callRepository.calls.value = listOf(activeCall(), waitingCall())
+
+            viewModel.onPhoneAccountSelected(simAccount)
+
+            assertEquals(listOf("account waiting sim"), callRepository.actions)
+        }
+
+    @Test
+    fun `dismissing the account picker during an active call ends only the waiting call`() =
+        runSubscribed {
+            callRepository.calls.value = listOf(activeCall(), waitingCall())
+
+            viewModel.onPhoneAccountDismiss()
+
+            assertEquals(listOf("decline waiting"), callRepository.actions)
+        }
+
+    @Test
+    fun `selecting an account while another call rings leaves the ringing call alone`() =
+        runSubscribed {
+            callRepository.calls.value =
+                listOf(activeCall(), waitingCall(), activeCall("ringing", CallState.INCOMING))
+
+            viewModel.onPhoneAccountSelected(simAccount)
+
+            assertEquals(listOf("account waiting sim"), callRepository.actions)
+        }
+
+    @Test
+    fun `dismissing the account picker while another call rings leaves the ringing call alone`() =
+        runSubscribed {
+            callRepository.calls.value =
+                listOf(activeCall(), waitingCall(), activeCall("ringing", CallState.INCOMING))
+
+            viewModel.onPhoneAccountDismiss()
+
+            assertEquals(listOf("decline waiting"), callRepository.actions)
+        }
+
+    @Test
+    fun `the account picker keeps its accounts while another call rings`() = runSubscribed {
+        callRepository.calls.value =
+            listOf(activeCall(), waitingCall(), activeCall("ringing", CallState.INCOMING))
+
+        val state = viewModel.uiState.value
+
+        assertEquals("ringing", state.call?.id)
+        assertEquals(listOf(simAccount), state.waitingCall?.phoneAccounts)
+    }
+
+    @Test
+    fun `the account picker returns after the ringing call is declined`() = runSubscribed {
+        callRepository.calls.value =
+            listOf(activeCall(), waitingCall(), activeCall("ringing", CallState.INCOMING))
+        val ringingState = viewModel.uiState.value.callsState
+
+        callRepository.calls.value = listOf(activeCall(), waitingCall())
+
+        assertEquals(CallsState.INCOMING, ringingState)
+        assertEquals(CallsState.WAITING_FOR_ACCOUNT, viewModel.uiState.value.callsState)
+    }
+
+    @Test
+    fun `the account picker returns after the ringing call is answered`() = runSubscribed {
+        callRepository.calls.value =
+            listOf(activeCall(), waitingCall(), activeCall("ringing", CallState.INCOMING))
+        val ringingState = viewModel.uiState.value.callsState
+
+        callRepository.calls.value =
+            listOf(activeCall(state = CallState.HOLDING), waitingCall(), activeCall("ringing"))
+
+        assertEquals(CallsState.INCOMING, ringingState)
+        assertEquals(CallsState.WAITING_FOR_ACCOUNT, viewModel.uiState.value.callsState)
+    }
+
+    @Test
     fun `only add call requires unlocking the phone`() {
         assertEquals(
             listOf(CallActionType.ADD_CALL),
             CallActionType.entries.filter { it.requiresUnlock },
         )
+    }
+
+    @Test
+    fun `a ringing call with text replies shows only the message button`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+
+        assertEquals(
+            listOf(CallAction(CallActionType.MESSAGE, isEnabled = true)),
+            viewModel.uiState.value.actions,
+        )
+    }
+
+    @Test
+    fun `a ringing call without text replies shows no actions`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall(textReplies = emptyList()))
+
+        assertTrue(viewModel.uiState.value.actions.isEmpty())
+    }
+
+    @Test
+    fun `a ready-made message declines only the ringing call and closes the sheet`() =
+        runSubscribed {
+            callRepository.calls.value = listOf(activeCall("c1"), ringingCall("c2"))
+            viewModel.onCallActionClick(CallActionType.MESSAGE)
+
+            viewModel.onDeclineMessageClick("Busy")
+
+            assertEquals(listOf("decline c2 with Busy"), callRepository.actions)
+            assertNull(viewModel.uiState.value.sheet)
+        }
+
+    @Test
+    fun `a typed message is trimmed and sent`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageWrite()
+        viewModel.onDeclineMessageChange(" On my way \n")
+
+        viewModel.onDeclineMessageSend()
+
+        assertEquals(listOf("decline c1 with On my way"), callRepository.actions)
+    }
+
+    @Test
+    fun `a blank message is not sent`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageWrite()
+        viewModel.onDeclineMessageChange(" \n")
+
+        viewModel.onDeclineMessageSend()
+
+        assertTrue(callRepository.actions.isEmpty())
+        assertEquals(CallViewModel.Sheet.DECLINE_MESSAGE, viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `a second tap on a message sends nothing`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageClick("Busy")
+
+        viewModel.onDeclineMessageClick("Busy")
+
+        assertEquals(listOf("decline c1 with Busy"), callRepository.actions)
+    }
+
+    @Test
+    fun `decline message sheet closes when the call stops ringing`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        assertEquals(CallViewModel.Sheet.DECLINE_MESSAGE, viewModel.uiState.value.sheet)
+
+        callRepository.calls.value = listOf(activeCall(state = CallState.DISCONNECTED))
+
+        assertNull(viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `decline message sheet closes when another call rings instead`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall("c1"))
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        assertEquals(CallViewModel.Sheet.DECLINE_MESSAGE, viewModel.uiState.value.sheet)
+
+        callRepository.calls.value = listOf(ringingCall("c2"))
+
+        assertNull(viewModel.uiState.value.sheet)
+    }
+
+    @Test
+    fun `a message tapped after another call took over never goes to that call`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall("c1"))
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        callRepository.calls.value = listOf(ringingCall("c2"))
+
+        viewModel.onDeclineMessageClick("Busy")
+
+        assertEquals(listOf("decline c1 with Busy"), callRepository.actions)
+    }
+
+    @Test
+    fun `write your own does nothing once the sheet is closing`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        callRepository.calls.value = emptyList()
+
+        viewModel.onDeclineMessageWrite()
+
+        assertNull(viewModel.uiState.value.declineMessage)
+    }
+
+    @Test
+    fun `decline message sheet reopens on the list`() = runSubscribed {
+        callRepository.calls.value = listOf(ringingCall())
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+        viewModel.onDeclineMessageWrite()
+        viewModel.onDeclineMessageChange("On my way")
+        viewModel.onSheetDismiss()
+
+        viewModel.onCallActionClick(CallActionType.MESSAGE)
+
+        assertNull(viewModel.uiState.value.declineMessage)
     }
 
     @Test
@@ -359,7 +593,7 @@ class CallViewModelTest {
 
     @Test
     fun `a failed contact call shows call failed`() = runSubscribed {
-        telecomRepository.callError = SecurityException("no CALL_PHONE")
+        telecomRepository.callError = TelecomException(SecurityException("no CALL_PHONE"))
 
         viewModel.onAddCallContactClick(Contact(id = 2, name = "Noa", number = "222"))
 
@@ -432,4 +666,53 @@ class CallViewModelTest {
 
         assertNull(viewModel.uiState.value.fullScreenPhotoUri)
     }
+
+    @Test
+    fun `state carries the call failure`() = runSubscribed {
+        callRepository.failure.value = CallFailure.NoSignal
+
+        assertEquals(CallFailure.NoSignal, viewModel.uiState.value.failure)
+    }
+
+    @Test
+    fun `dismissing the failure clears it`() = runSubscribed {
+        callRepository.failure.value = CallFailure.NoSignal
+
+        viewModel.onFailureDismiss()
+
+        assertNull(viewModel.uiState.value.failure)
+    }
+
+    @Test
+    fun `hiding the screen clears the failure`() = runSubscribed {
+        callRepository.failure.value = CallFailure.NoSignal
+
+        viewModel.onScreenHidden()
+
+        assertNull(viewModel.uiState.value.failure)
+    }
+
+    @Test
+    fun `calls have not ended until the failure is dismissed`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            callRepository.failure.value = CallFailure.NoSignal
+            val ended = backgroundScope.launch { viewModel.awaitCallsEnded() }
+            assertFalse(ended.isCompleted)
+
+            viewModel.onFailureDismiss()
+
+            assertTrue(ended.isCompleted)
+        }
+
+    @Test
+    fun `calls have not ended after a dismiss while another call goes on`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            callRepository.calls.value = listOf(activeCall())
+            callRepository.failure.value = CallFailure.NoSignal
+            val ended = backgroundScope.launch { viewModel.awaitCallsEnded() }
+
+            viewModel.onFailureDismiss()
+
+            assertFalse(ended.isCompleted)
+        }
 }

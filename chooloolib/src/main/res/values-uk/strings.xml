@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Невідомий статус дзвінка</string>
     <string name="call_state_disconnecting">Відключення виклику…</string>
     <string name="call_state_phone_account">Вибрати акаунт</string>
+    <string name="call_failure_airplane_mode">Увімкнено режим польоту. Вимкніть його, щоб телефонувати.</string>
+    <string name="call_failure_no_signal">Дзвінок завершено, бо немає сигналу мережі.</string>
+    <string name="call_failure_other">Збій дзвінка</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -84,6 +87,7 @@
     <string name="action_clear_recents">Видалити всі недавні виклики</string>
     <string name="action_delete">Видалити</string>
     <string name="action_edit">Редагувати</string>
+    <string name="action_edit_before_calling">Редагувати перед викликом</string>
     <string name="action_grant_access">Надати доступ</string>
     <string name="action_less">Менше</string>
     <string name="action_message">Повідомлення</string>
@@ -163,4 +167,8 @@
     <string name="swipe_action_not_set">Не задано</string>
     <string name="swipe_action_off">Вимк.</string>
     <string name="explain_set_swipe_actions">Задайте дії проведення в налаштуваннях</string>
+    <string name="action_decline_and_send">Відхилити й надіслати</string>
+    <string name="action_write_own">Написати своє повідомлення</string>
+    <string name="action_send">Надіслати</string>
+    <string name="pref_title_quick_responses">Швидкі відповіді</string>
 </resources>

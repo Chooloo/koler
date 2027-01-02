@@ -1,11 +1,12 @@
 package com.chooloo.www.koler.ui.main
 
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.enum.Page
+import com.chooloo.www.chooloolib.domain.model.ContentException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.ui.caller.CallerTarget
 import com.chooloo.www.chooloolib.ui.home.HomeSearch
@@ -108,11 +109,9 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch(NonCancellable) {
             try {
                 clearMissedCalls()
-            } catch (error: SecurityException) {
+            } catch (error: ContentException) {
                 onClearMissedCallsFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onClearMissedCallsFailed(error)
-            } catch (error: SQLiteException) {
+            } catch (error: TelecomException) {
                 onClearMissedCallsFailed(error)
             }
         }

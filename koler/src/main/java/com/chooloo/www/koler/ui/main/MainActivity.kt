@@ -22,6 +22,7 @@ class MainActivity : BaseActivity() {
                 viewModel = mainViewModel,
                 dialpadViewModel = dialpadViewModel,
                 contactsViewModel = contactsViewModel,
+                onDialpadRequest = ::openDialpad,
             )
         }
     }

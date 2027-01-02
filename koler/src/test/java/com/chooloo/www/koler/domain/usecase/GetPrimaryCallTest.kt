@@ -9,7 +9,8 @@ import org.junit.Test
 class GetPrimaryCallTest {
     private val getPrimaryCall = GetPrimaryCall()
 
-    private fun call(id: String, state: CallState) = Call(id = id, state = state, number = id)
+    private fun call(id: String, state: CallState) =
+        Call(id = id, state = state, number = id, textReplies = emptyList())
 
     @Test
     fun `primary call prefers incoming over active and holding`() {

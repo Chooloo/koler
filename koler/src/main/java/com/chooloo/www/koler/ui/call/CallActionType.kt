@@ -3,6 +3,7 @@ package com.chooloo.www.koler.ui.call
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CallMerge
+import androidx.compose.material.icons.automirrored.rounded.Message
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AddIcCall
 import androidx.compose.material.icons.rounded.Dialpad
@@ -24,4 +25,5 @@ enum class CallActionType(
     SPEAKER(Icons.AutoMirrored.Rounded.VolumeUp, R.string.call_action_speaker),
     SWAP(Icons.Rounded.SwapCalls, R.string.call_action_swap),
     MERGE(Icons.AutoMirrored.Rounded.CallMerge, R.string.call_action_merge),
+    MESSAGE(Icons.AutoMirrored.Rounded.Message, R.string.action_message),
 }

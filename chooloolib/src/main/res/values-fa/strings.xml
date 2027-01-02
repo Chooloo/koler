@@ -30,6 +30,9 @@
     <string name="call_state_unknown">وضعیت تماس نامشخص</string>
     <string name="call_state_disconnecting">تماس در حال  خاتمه</string>
     <string name="call_state_phone_account">انتخاب سیم کارت</string>
+    <string name="call_failure_airplane_mode">حالت هواپیما روشن است. برای برقراری تماس آن را خاموش کنید.</string>
+    <string name="call_failure_no_signal">تماس پایان یافت چون آنتن وجود ندارد.</string>
+    <string name="call_failure_other">تماس ناموفق بود</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
@@ -80,6 +83,7 @@
     <string name="action_clear_recents">حذف همه تماس‌های اخیر</string>
     <string name="action_delete">حذف</string>
     <string name="action_edit">ویرایش</string>
+    <string name="action_edit_before_calling">ویرایش پیش از تماس</string>
     <string name="action_grant_access">اجازه دسترسی</string>
     <string name="action_less">کمتر</string>
     <string name="action_message">پیام</string>
@@ -158,4 +162,8 @@
     <string name="swipe_action_not_set">تنظیم نشده</string>
     <string name="swipe_action_off">خاموش</string>
     <string name="explain_set_swipe_actions">کنش‌های کشیدن را در تنظیمات تعیین کنید</string>
+    <string name="action_decline_and_send">رد تماس و ارسال</string>
+    <string name="action_write_own">نوشتن پیام دلخواه</string>
+    <string name="action_send">ارسال</string>
+    <string name="pref_title_quick_responses">پاسخ‌های سریع</string>
 </resources>

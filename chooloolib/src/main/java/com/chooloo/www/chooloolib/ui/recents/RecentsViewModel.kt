@@ -1,11 +1,11 @@
 package com.chooloo.www.chooloolib.ui.recents
 
-import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chooloo.www.chooloolib.domain.model.ContentException
 import com.chooloo.www.chooloolib.domain.model.Recent
-import com.chooloo.www.chooloolib.domain.model.TelephonyUnavailableException
+import com.chooloo.www.chooloolib.domain.model.TelecomException
 import com.chooloo.www.chooloolib.domain.repository.NumberLabelRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
@@ -68,11 +68,7 @@ class RecentsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 callNumber(number)
-            } catch (error: SecurityException) {
-                onCallFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onCallFailed(error)
-            } catch (error: TelephonyUnavailableException) {
+            } catch (error: TelecomException) {
                 onCallFailed(error)
             }
         }
@@ -97,11 +93,7 @@ class RecentsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 recentRepository.deleteRecents(recentIds)
-            } catch (error: SecurityException) {
-                onDeleteFailed(error)
-            } catch (error: IllegalArgumentException) {
-                onDeleteFailed(error)
-            } catch (error: SQLiteException) {
+            } catch (error: ContentException) {
                 onDeleteFailed(error)
             }
         }

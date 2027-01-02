@@ -52,8 +52,10 @@ class TestConnectionService : ConnectionService() {
 
         override fun onAbort() = end(DisconnectCause.CANCELED)
 
-        fun end(code: Int) {
-            setDisconnected(DisconnectCause(code))
+        fun end(code: Int) = end(DisconnectCause(code))
+
+        fun end(cause: DisconnectCause) {
+            setDisconnected(cause)
             connections.remove(this)
             destroy()
         }
@@ -86,6 +88,12 @@ class TestConnectionService : ConnectionService() {
                         DisconnectCause.REMOTE
                     },
                 )
+            }
+        }
+
+        fun failAll(reason: String, description: String?) {
+            connections.toList().forEach {
+                it.end(DisconnectCause(DisconnectCause.ERROR, null, description, reason))
             }
         }
 
