@@ -81,6 +81,9 @@ class CallViewModelTest {
     private fun ringingCall(id: String = "c1", textReplies: List<String> = listOf("Busy")) =
         activeCall(id, CallState.INCOMING).copy(textReplies = textReplies)
 
+    private fun toggleTypes() =
+        viewModel.uiState.value.actions.filter { it.isToggle }.map { it.type }
+
     private val scheduler get() = mainDispatcherRule.dispatcher.scheduler
 
     private fun runSubscribed(block: suspend () -> Unit) = runTest(mainDispatcherRule.dispatcher) {
@@ -184,6 +187,41 @@ class CallViewModelTest {
         assertEquals(true, actions.getValue(CallActionType.MUTE).isActive)
         assertEquals(false, actions.getValue(CallActionType.HOLD).isEnabled)
         assertEquals(true, actions.getValue(CallActionType.SPEAKER).isActive)
+    }
+
+    @Test
+    fun `mute and hold are toggles`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall())
+
+        val toggles = toggleTypes()
+
+        assertTrue(CallActionType.MUTE in toggles)
+        assertTrue(CallActionType.HOLD in toggles)
+    }
+
+    @Test
+    fun `speaker is a toggle without bluetooth`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall())
+        callRepository.audio.value =
+            CallAudio(outputs = listOf(AudioOutput(AudioRoute.SPEAKER, isActive = false)))
+
+        assertTrue(CallActionType.SPEAKER in toggleTypes())
+    }
+
+    @Test
+    fun `speaker is not a toggle with bluetooth`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall())
+        callRepository.audio.value =
+            CallAudio(outputs = listOf(AudioOutput(AudioRoute.BLUETOOTH, isActive = false)))
+
+        assertFalse(CallActionType.SPEAKER in toggleTypes())
+    }
+
+    @Test
+    fun `keypad, add call, swap and merge are not toggles`() = runSubscribed {
+        callRepository.calls.value = listOf(activeCall("c1"), activeCall("c2", CallState.HOLDING))
+
+        assertEquals(listOf(CallActionType.MUTE, CallActionType.HOLD), toggleTypes())
     }
 
     @Test

@@ -61,6 +61,7 @@ import com.chooloo.www.chooloolib.ui.components.list.HeaderListItem
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
 import com.chooloo.www.chooloolib.ui.components.list.ListMenuItem
 import com.chooloo.www.chooloolib.ui.recents.RecentTypeIcon
+import com.chooloo.www.chooloolib.ui.theme.Motion
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
 
@@ -308,7 +309,7 @@ private fun Actions(
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize(),
+            .animateContentSize(Motion.settle()),
     ) {
         visible.forEach {
             RoundAction(

@@ -1,11 +1,12 @@
 package com.chooloo.www.koler.ui.main
 
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
@@ -14,15 +15,11 @@ import com.chooloo.www.koler.ui.common.CallLabels
 
 @Composable
 fun OngoingCallBanner(call: Call, onClick: () -> Unit) {
-    Surface(
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
-    ) {
-        ListItem(
-            title = CallLabels.title(call, LocalContext.current),
-            subtitle = stringResource(CallLabels.labelRes(call.state)),
-            onClick = onClick,
-            startContainer = { Icon(Icons.Rounded.Call, contentDescription = null) },
-        )
-    }
+    ListItem(
+        title = CallLabels.title(call, LocalContext.current),
+        modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer),
+        subtitle = stringResource(CallLabels.labelRes(call.state)),
+        onClick = onClick,
+        startContainer = { Icon(Icons.Rounded.Call, contentDescription = null) },
+    )
 }

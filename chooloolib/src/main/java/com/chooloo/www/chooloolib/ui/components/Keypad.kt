@@ -1,6 +1,7 @@
 package com.chooloo.www.chooloolib.ui.components
 
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,6 +19,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
+import com.chooloo.www.chooloolib.ui.theme.pressScale
 
 @Composable
 fun Keypad(
@@ -83,10 +86,13 @@ private fun KeypadKey(
     onLongClick: (() -> Unit)?,
     onLongClickLabel: String?,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.size(size),
+        modifier = Modifier
+            .pressScale(interactionSource)
+            .size(size),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -95,6 +101,7 @@ private fun KeypadKey(
                 onClick = onClick,
                 onLongClick = onLongClick,
                 onLongClickLabel = onLongClickLabel,
+                interactionSource = interactionSource,
             ),
         ) {
             Text(text = key.toString(), style = MaterialTheme.typography.headlineLarge)

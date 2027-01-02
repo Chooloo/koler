@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.components.FloatingBubble
 import com.chooloo.www.chooloolib.ui.components.FloatingPill
+import com.chooloo.www.chooloolib.ui.theme.Motion
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.koler.ui.main.MainViewModel.Tab
 
@@ -61,6 +62,7 @@ private fun TabBubble(icon: ImageVector, label: String, isSelected: Boolean, onC
         size = Sizes.Button,
         containerColor = animateColorAsState(
             if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+            animationSpec = Motion.settle(),
             label = "tabContainer",
         ).value,
         contentColor = animateColorAsState(
@@ -69,6 +71,7 @@ private fun TabBubble(icon: ImageVector, label: String, isSelected: Boolean, onC
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
+            animationSpec = Motion.settle(),
             label = "tabContent",
         ).value,
         hasShadow = false,

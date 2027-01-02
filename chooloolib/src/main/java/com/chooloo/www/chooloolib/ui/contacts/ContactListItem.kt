@@ -148,13 +148,18 @@ private fun SwipeableRow(
             }
         },
     ) {
-        content(
-            Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .semantics {
+        Box(
+            modifier = Modifier.background(
+                MaterialTheme.colorScheme.background,
+                MaterialTheme.shapes.extraLarge,
+            ),
+        ) {
+            content(
+                Modifier.semantics {
                     if (accessibilityActions.isNotEmpty()) customActions = accessibilityActions
                 },
-        )
+            )
+        }
     }
 }
 

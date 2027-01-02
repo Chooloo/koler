@@ -179,7 +179,7 @@ class CallViewModel @Inject constructor(
                 localState.update { it.copy(sheet = Sheet.ADD_CALL, addCallSearch = null) }
 
             CallActionType.SPEAKER ->
-                if (state.audio.outputs.any { it.route == AudioRoute.BLUETOOTH }) {
+                if (hasBluetoothOutput(state.audio)) {
                     showSheet(Sheet.AUDIO_ROUTE)
                 } else {
                     setSpeaker(state.audio.route != AudioRoute.SPEAKER)
@@ -363,11 +363,13 @@ class CallViewModel @Inject constructor(
                 CallActionType.MUTE,
                 isEnabled = call.can(CallCapability.MUTE),
                 isActive = audio.isMuted,
+                isToggle = true,
             ),
             CallAction(
                 CallActionType.HOLD,
                 isEnabled = call.can(CallCapability.HOLD),
                 isActive = call.state == CallState.HOLDING,
+                isToggle = true,
             ),
             CallAction(CallActionType.ADD_CALL, isEnabled = canAddCall),
         )
@@ -381,9 +383,13 @@ class CallViewModel @Inject constructor(
                 CallActionType.SPEAKER,
                 isEnabled = true,
                 isActive = audio.route == AudioRoute.SPEAKER,
+                isToggle = !hasBluetoothOutput(audio),
             )
         }
     }
+
+    private fun hasBluetoothOutput(audio: CallAudio) =
+        audio.outputs.any { it.route == AudioRoute.BLUETOOTH }
 
     private companion object {
         const val TAG = "CallViewModel"

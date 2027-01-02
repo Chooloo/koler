@@ -1,6 +1,7 @@
 package com.chooloo.www.chooloolib.ui.components.list
 
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -19,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import com.chooloo.www.chooloolib.ui.theme.Motion
+import com.chooloo.www.chooloolib.ui.theme.pressScale
 
 @Composable
 fun ListItem(
@@ -29,7 +32,9 @@ fun ListItem(
     menuItems: List<ListMenuItem> = emptyList(),
     startContainer: @Composable (() -> Unit)? = null,
     endContainer: @Composable (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
 ) {
+    val rowInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     var isMenuOpen by remember { mutableStateOf(false) }
 
     Box {
@@ -44,6 +49,7 @@ fun ListItem(
             trailingContent = endContainer,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             modifier = Modifier
+                .pressScale(rowInteractionSource, Motion.PRESSED_ROW_SCALE)
                 .clip(MaterialTheme.shapes.extraLarge)
                 .then(modifier)
                 .then(
@@ -53,6 +59,7 @@ fun ListItem(
                             onClick = onClick,
                             onLongClick = { isMenuOpen = true }
                                 .takeIf { menuItems.isNotEmpty() },
+                            interactionSource = rowInteractionSource,
                         )
                     } else {
                         Modifier

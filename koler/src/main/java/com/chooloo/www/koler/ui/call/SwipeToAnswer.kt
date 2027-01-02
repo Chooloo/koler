@@ -3,7 +3,6 @@ package com.chooloo.www.koler.ui.call
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +37,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.unit.IntOffset
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.theme.Colors
+import com.chooloo.www.chooloolib.ui.theme.Motion
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.softShadow
 import kotlin.math.roundToInt
@@ -118,7 +118,7 @@ private fun SwipeHint(@StringRes textRes: Int, modifier: Modifier) {
 private fun SwipeHandle(distance: Float, outcome: SwipeOutcome, modifier: Modifier) {
     val shownDistance by animateFloatAsState(
         targetValue = distance,
-        animationSpec = if (distance == 0f) spring() else snap(),
+        animationSpec = if (distance == 0f) Motion.settle() else snap(),
     )
     Surface(
         shape = CircleShape,
