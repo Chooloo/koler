@@ -124,6 +124,7 @@ class CallNotification @Inject constructor(
             .setCategory(Notification.CATEGORY_CALL)
             .setSmallIcon(R.drawable.ic_call)
             .setContentIntent(callScreenIntent())
+            .setFullScreenIntent(callScreenIntent(), alert == CallAlert.RING)
             .setContentText(
                 listOfNotNull(
                     context.getString(LibR.string.label_spam).takeIf { call.isSpam },
@@ -131,9 +132,6 @@ class CallNotification @Inject constructor(
                 ).joinToString(" · "),
             )
             .apply {
-                if (alert == CallAlert.RING) {
-                    setFullScreenIntent(callScreenIntent(), true)
-                }
                 if (call.hasStarted) {
                     setWhen(call.connectTimeMillis).setUsesChronometer(true)
                 }
