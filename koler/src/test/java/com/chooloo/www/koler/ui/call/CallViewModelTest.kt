@@ -17,12 +17,14 @@ import com.chooloo.www.koler.domain.model.AudioOutput
 import com.chooloo.www.koler.domain.model.BluetoothAudioDevice
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
+import com.chooloo.www.koler.domain.model.CallFailure
 import com.chooloo.www.koler.domain.model.PhoneAccount
 import com.chooloo.www.koler.domain.usecase.GetCallsState
 import com.chooloo.www.koler.domain.usecase.GetPrimaryCall
 import com.chooloo.www.koler.domain.usecase.SetSpeaker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -663,4 +665,53 @@ class CallViewModelTest {
 
         assertNull(viewModel.uiState.value.fullScreenPhotoUri)
     }
+
+    @Test
+    fun `state carries the call failure`() = runSubscribed {
+        callRepository.failure.value = CallFailure.NoSignal
+
+        assertEquals(CallFailure.NoSignal, viewModel.uiState.value.failure)
+    }
+
+    @Test
+    fun `dismissing the failure clears it`() = runSubscribed {
+        callRepository.failure.value = CallFailure.NoSignal
+
+        viewModel.onFailureDismiss()
+
+        assertNull(viewModel.uiState.value.failure)
+    }
+
+    @Test
+    fun `hiding the screen clears the failure`() = runSubscribed {
+        callRepository.failure.value = CallFailure.NoSignal
+
+        viewModel.onScreenHidden()
+
+        assertNull(viewModel.uiState.value.failure)
+    }
+
+    @Test
+    fun `calls have not ended until the failure is dismissed`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            callRepository.failure.value = CallFailure.NoSignal
+            val ended = backgroundScope.launch { viewModel.awaitCallsEnded() }
+            assertFalse(ended.isCompleted)
+
+            viewModel.onFailureDismiss()
+
+            assertTrue(ended.isCompleted)
+        }
+
+    @Test
+    fun `calls have not ended after a dismiss while another call goes on`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            callRepository.calls.value = listOf(activeCall())
+            callRepository.failure.value = CallFailure.NoSignal
+            val ended = backgroundScope.launch { viewModel.awaitCallsEnded() }
+
+            viewModel.onFailureDismiss()
+
+            assertFalse(ended.isCompleted)
+        }
 }

@@ -15,6 +15,7 @@ import androidx.annotation.RequiresApi
 import com.chooloo.www.koler.data.repository.CallRepositoryImpl
 import com.chooloo.www.koler.device.ProximityScreenLock
 import com.chooloo.www.koler.domain.enum.CallState
+import com.chooloo.www.koler.notification.CallFailureToast
 import com.chooloo.www.koler.notification.CallNotification
 import com.chooloo.www.koler.ui.call.CallActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -26,12 +27,15 @@ class CallService : InCallService() {
 
     @Inject lateinit var callNotification: CallNotification
 
+    @Inject lateinit var callFailureToast: CallFailureToast
+
     @Inject lateinit var proximityScreenLock: ProximityScreenLock
 
     override fun onCreate() {
         super.onCreate()
         callRepository.onServiceCreated(this)
         callNotification.attach(this)
+        callFailureToast.attach()
         proximityScreenLock.attach()
     }
 
@@ -103,6 +107,7 @@ class CallService : InCallService() {
             NotificationManager.INTERRUPTION_FILTER_ALL
 
     private fun showCallUi(showDialpad: Boolean) {
+        callRepository.onCallScreenOpening()
         startActivity(
             Intent(this, CallActivity::class.java)
                 .putExtra(CallActivity.EXTRA_SHOW_DIALPAD, showDialpad)

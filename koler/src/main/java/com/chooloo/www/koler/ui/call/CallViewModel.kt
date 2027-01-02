@@ -16,6 +16,7 @@ import com.chooloo.www.koler.domain.enum.CallsState
 import com.chooloo.www.koler.domain.model.AudioOutput
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
+import com.chooloo.www.koler.domain.model.CallFailure
 import com.chooloo.www.koler.domain.model.PhoneAccount
 import com.chooloo.www.koler.domain.repository.CallRepository
 import com.chooloo.www.koler.domain.usecase.GetCallsState
@@ -69,6 +70,7 @@ class CallViewModel @Inject constructor(
         val declineMessage: String? = null,
         val message: UserMessage? = null,
         val isSwipeToAnswerEnabled: Boolean = false,
+        val failure: CallFailure? = null,
     )
 
     private data class LocalState(
@@ -112,8 +114,14 @@ class CallViewModel @Inject constructor(
             ::Triple,
         ),
         elapsedSeconds,
-        combine(localState, preferenceRepository.settings, ::Pair),
-    ) { calls, audio, (hasPendingOutgoing, canAddCall, canSwap), elapsed, (local, settings) ->
+        combine(localState, preferenceRepository.settings, callRepository.failure, ::Triple),
+    ) {
+            calls,
+            audio,
+            (hasPendingOutgoing, canAddCall, canSwap),
+            elapsed,
+            (local, settings, failure),
+        ->
         val call = getPrimaryCall(calls)
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
@@ -139,6 +147,7 @@ class CallViewModel @Inject constructor(
             declineMessage = local.declineMessage,
             message = local.message,
             isSwipeToAnswerEnabled = settings.isSwipeToAnswerEnabled,
+            failure = failure,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
@@ -187,12 +196,19 @@ class CallViewModel @Inject constructor(
     }
 
     suspend fun awaitCallsEnded() {
-        callRepository.calls.first { it.isEmpty() }
+        combine(callRepository.calls, callRepository.failure) { _, _ ->
+            callRepository.calls.value.isEmpty() && callRepository.failure.value == null
+        }.first { it }
     }
 
     fun onScreenShown() = callRepository.setCallScreenShown(true)
 
-    fun onScreenHidden() = callRepository.setCallScreenShown(false)
+    fun onScreenHidden() {
+        callRepository.setCallScreenShown(false)
+        callRepository.clearFailure()
+    }
+
+    fun onFailureDismiss() = callRepository.clearFailure()
 
     fun onAccept() {
         getPrimaryCall(callRepository.calls.value)?.id?.let(callRepository::answer)

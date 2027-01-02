@@ -30,6 +30,9 @@
     <string name="call_state_unknown">وضعیت تماس نامشخص</string>
     <string name="call_state_disconnecting">تماس در حال  خاتمه</string>
     <string name="call_state_phone_account">انتخاب سیم کارت</string>
+    <string name="call_failure_airplane_mode">حالت هواپیما روشن است. برای برقراری تماس آن را خاموش کنید.</string>
+    <string name="call_failure_no_signal">تماس پایان یافت چون آنتن وجود ندارد.</string>
+    <string name="call_failure_other">تماس ناموفق بود</string>
     <!--endregion-->
 
     <!--region Audio Routes-->

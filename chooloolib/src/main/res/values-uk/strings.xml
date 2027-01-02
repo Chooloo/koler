@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Невідомий статус дзвінка</string>
     <string name="call_state_disconnecting">Відключення виклику…</string>
     <string name="call_state_phone_account">Вибрати акаунт</string>
+    <string name="call_failure_airplane_mode">Увімкнено режим польоту. Вимкніть його, щоб телефонувати.</string>
+    <string name="call_failure_no_signal">Дзвінок завершено, бо немає сигналу мережі.</string>
+    <string name="call_failure_other">Збій дзвінка</string>
     <!--endregion-->
 
     <!--region Audio Routes-->

@@ -15,8 +15,10 @@ import com.chooloo.www.chooloolib.domain.repository.SpamRepository
 import com.chooloo.www.chooloolib.domain.usecase.IdentifyCaller
 import com.chooloo.www.koler.data.mapper.CallMapper
 import com.chooloo.www.koler.domain.enum.AudioRoute
+import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.model.Call
 import com.chooloo.www.koler.domain.model.CallAudio
+import com.chooloo.www.koler.domain.model.CallFailure
 import com.chooloo.www.koler.domain.repository.CallRepository
 import java.io.IOException
 import java.util.IdentityHashMap
@@ -72,14 +74,18 @@ class CallRepositoryImpl @Inject constructor(
     private val _canAddCall = MutableStateFlow(false)
     private val _canSwap = MutableStateFlow(false)
     private val _hasPendingOutgoing = MutableStateFlow(false)
+    private val _isCallScreenOpening = MutableStateFlow(false)
     private val _isCallScreenShown = MutableStateFlow(false)
+    private val _failure = MutableStateFlow<CallFailure?>(null)
 
     override val calls: StateFlow<List<Call>> = _calls.asStateFlow()
     override val audio: StateFlow<CallAudio> = _audio.asStateFlow()
     override val canAddCall: StateFlow<Boolean> = _canAddCall.asStateFlow()
     override val canSwap: StateFlow<Boolean> = _canSwap.asStateFlow()
     override val hasPendingOutgoing: StateFlow<Boolean> = _hasPendingOutgoing.asStateFlow()
+    override val isCallScreenOpening: StateFlow<Boolean> = _isCallScreenOpening.asStateFlow()
     override val isCallScreenShown: StateFlow<Boolean> = _isCallScreenShown.asStateFlow()
+    override val failure: StateFlow<CallFailure?> = _failure.asStateFlow()
 
     init {
         applicationScope.launch { identifyCallers() }
@@ -168,11 +174,17 @@ class CallRepositoryImpl @Inject constructor(
     }
 
     override fun setCallScreenShown(isShown: Boolean) {
+        _isCallScreenOpening.value = false
         _isCallScreenShown.value = isShown
+    }
+
+    override fun clearFailure() {
+        _failure.value = null
     }
 
     fun onServiceCreated(service: InCallService) {
         this.service = service
+        _isCallScreenOpening.value = false
     }
 
     fun onServiceDestroyed(service: InCallService) {
@@ -189,7 +201,7 @@ class CallRepositoryImpl @Inject constructor(
         _canAddCall.value = false
         _canSwap.value = false
         _hasPendingOutgoing.value = false
-        _isCallScreenShown.value = false
+        if (_failure.value == null) setCallScreenShown(false)
     }
 
     fun onCallAdded(call: TelecomCall): Call {
@@ -208,8 +220,19 @@ class CallRepositoryImpl @Inject constructor(
         publishCalls()
     }
 
+    internal fun onCallDisconnected(previousState: CallState?, failure: CallFailure?) {
+        if (previousState == CallState.DISCONNECTED || previousState == CallState.DISCONNECTING) {
+            return
+        }
+        if (failure != null) _failure.value = failure
+    }
+
     fun onPendingOutgoing() {
         _hasPendingOutgoing.value = true
+    }
+
+    fun onCallScreenOpening() {
+        _isCallScreenOpening.value = !_isCallScreenShown.value
     }
 
     fun onCanAddCallChanged(canAddCall: Boolean) {
@@ -270,11 +293,20 @@ class CallRepositoryImpl @Inject constructor(
     }
 
     private fun publishCalls() {
+        val previousStates = _calls.value.associate { it.id to it.state }
+        val currentCalls = telecomCalls.map { (id, call) -> callMapper.toCall(call, id) }
         _calls.update { previous ->
-            telecomCalls.map { (id, telecomCall) ->
-                val call = callMapper.toCall(telecomCall, id)
-                val known = previous.firstOrNull { it.id == id && it.number == call.number }
+            currentCalls.map { call ->
+                val known = previous.firstOrNull { it.id == call.id && it.number == call.number }
                 call.copy(caller = known?.caller, isSpam = known?.isSpam ?: false)
+            }
+        }
+        if (currentCalls.any { it.id !in previousStates }) clearFailure()
+        for (call in currentCalls) {
+            val previousState = previousStates[call.id]
+            if (call.state == CallState.DISCONNECTED && previousState != CallState.DISCONNECTED) {
+                val failure = callMapper.toFailure(telecomCalls.getValue(call.id))
+                onCallDisconnected(previousState, failure)
             }
         }
         _canSwap.value = conferenceToSwap() != null || callToUnhold() != null

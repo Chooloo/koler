@@ -19,6 +19,9 @@
     <string name="call_state_incoming">Dolazni poziv</string>
     <string name="call_state_active">Poziv u tijeku</string>
     <string name="call_state_disconnected">Poziv završen</string>
+    <string name="call_failure_airplane_mode">Način rada u zrakoplovu je uključen. Isključi ga za pozivanje.</string>
+    <string name="call_failure_no_signal">Poziv je završen jer nema signala.</string>
+    <string name="call_failure_other">Poziv nije uspio</string>
     <!--endregion-->
 
     <!--region Audio Routes-->

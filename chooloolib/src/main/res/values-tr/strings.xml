@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Bilinmeyen arama durumu</string>
     <string name="call_state_disconnecting">Arama sonlandırılıyor…</string>
     <string name="call_state_phone_account">Telefon hesabı seç</string>
+    <string name="call_failure_airplane_mode">Uçak modu açık. Arama yapmak için kapatın.</string>
+    <string name="call_failure_no_signal">Sinyal olmadığı için arama sona erdi.</string>
+    <string name="call_failure_other">Arama başarısız oldu</string>
     <!--endregion-->
 
     <!--region Audio Routes-->

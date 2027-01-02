@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Stato della chiamata sconosciuto</string>
     <string name="call_state_disconnecting">Chiamata In Disconnessione…</string>
     <string name="call_state_phone_account">Seleziona account telefono</string>
+    <string name="call_failure_airplane_mode">La modalità aereo è attiva. Disattivala per effettuare chiamate.</string>
+    <string name="call_failure_no_signal">La chiamata è terminata perché non c\'è segnale.</string>
+    <string name="call_failure_other">Chiamata non riuscita</string>
     <!--endregion-->
 
     <!--region Audio Routes-->

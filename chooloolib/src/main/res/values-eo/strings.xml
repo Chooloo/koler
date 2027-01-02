@@ -19,6 +19,9 @@
     <string name="call_state_incoming">Venanta telefonado</string>
     <string name="call_state_active">Telefonado farata</string>
     <string name="call_state_disconnected">Telefonado finis</string>
+    <string name="call_failure_airplane_mode">Aviadila reĝimo estas ŝaltita. Malŝaltu ĝin por telefoni.</string>
+    <string name="call_failure_no_signal">La telefonado finiĝis, ĉar mankas signalo.</string>
+    <string name="call_failure_other">Telefonado malsukcesis</string>
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->

@@ -30,6 +30,9 @@
     <string name="call_state_unknown">通话状态未知</string>
     <string name="call_state_disconnecting">电话停止连接</string>
     <string name="call_state_phone_account">选择手机账号</string>
+    <string name="call_failure_airplane_mode">飞行模式已开启。请关闭后再拨打电话。</string>
+    <string name="call_failure_no_signal">通话已结束，因为没有信号。</string>
+    <string name="call_failure_other">通话失败</string>
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->

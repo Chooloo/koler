@@ -35,6 +35,9 @@
     <string name="call_state_unknown">Anrufstatus unbekannt</string>
     <string name="call_state_disconnecting">Trenne Verbindung…</string>
     <string name="call_state_phone_account">Telefonkonto auswählen</string>
+    <string name="call_failure_airplane_mode">Der Flugmodus ist aktiviert. Deaktiviere ihn, um zu telefonieren.</string>
+    <string name="call_failure_no_signal">Der Anruf wurde beendet, weil kein Netz verfügbar ist.</string>
+    <string name="call_failure_other">Anruf fehlgeschlagen</string>
     <!--endregion-->
 
     <!--region Audio Routes-->

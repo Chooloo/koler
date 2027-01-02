@@ -35,6 +35,9 @@
     <string name="call_state_unknown">Статус вызова неизвестен</string>
     <string name="call_state_disconnecting">Отсоединение…</string>
     <string name="call_state_phone_account">Выбрать аккаунт</string>
+    <string name="call_failure_airplane_mode">Включён режим полёта. Выключите его, чтобы звонить.</string>
+    <string name="call_failure_no_signal">Вызов завершён, потому что нет сигнала сети.</string>
+    <string name="call_failure_other">Сбой вызова</string>
     <!--endregion-->
 
     <!--region Audio Routes-->

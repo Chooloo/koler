@@ -62,6 +62,7 @@ build is therefore only wrong on upgraded phones, which is what this flow catche
 adb shell am broadcast --include-stopped-packages -n com.chooloo.www.koler/.testcall.TestCallReceiver -a com.chooloo.www.koler.test.INCOMING --es number 5550001
 adb shell am broadcast --include-stopped-packages -n com.chooloo.www.koler/.testcall.TestCallReceiver -a com.chooloo.www.koler.test.UPDATE --es number 5550002
 adb shell am broadcast --include-stopped-packages -n com.chooloo.www.koler/.testcall.TestCallReceiver -a com.chooloo.www.koler.test.HANGUP
+adb shell am broadcast --include-stopped-packages -n com.chooloo.www.koler/.testcall.TestCallReceiver -a com.chooloo.www.koler.test.FAIL --es reason LOST_SIGNAL --es description Dropped
 ```
 
 `HANGUP` ends every fake call as if the other side hung up. Run the script once first so the

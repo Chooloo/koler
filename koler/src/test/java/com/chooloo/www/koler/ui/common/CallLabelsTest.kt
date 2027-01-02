@@ -5,6 +5,7 @@ import com.chooloo.www.chooloolib.domain.model.CallerIdentity
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.model.Call
+import com.chooloo.www.koler.domain.model.CallFailure
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,5 +46,12 @@ class CallLabelsTest {
         )
 
         assertEquals("Plumber", CallLabels.title(call, ContextWrapper(null)))
+    }
+
+    @Test
+    fun `a failure with an explanation shows that explanation`() {
+        val failure = CallFailure.Other("Call barring is on")
+
+        assertEquals("Call barring is on", CallLabels.text(failure, ContextWrapper(null)))
     }
 }

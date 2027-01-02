@@ -7,6 +7,7 @@ import com.chooloo.www.chooloolib.ui.common.forceLtr
 import com.chooloo.www.koler.domain.enum.AudioRoute
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.model.Call
+import com.chooloo.www.koler.domain.model.CallFailure
 
 object CallLabels {
     @StringRes
@@ -38,5 +39,14 @@ object CallLabels {
         else ->
             call.caller?.name ?: call.displayName ?: call.number?.forceLtr()
                 ?: context.getString(R.string.caller_unknown)
+    }
+
+    fun text(failure: CallFailure, context: Context): String = when (failure) {
+        CallFailure.AirplaneMode -> context.getString(R.string.call_failure_airplane_mode)
+
+        CallFailure.NoSignal -> context.getString(R.string.call_failure_no_signal)
+
+        is CallFailure.Other ->
+            failure.explanation ?: context.getString(R.string.call_failure_other)
     }
 }

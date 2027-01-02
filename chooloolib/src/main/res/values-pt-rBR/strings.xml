@@ -30,6 +30,9 @@
     <string name="call_state_unknown">Status da ligação desconhecido</string>
     <string name="call_state_disconnecting">A ligação está desconectando…</string>
     <string name="call_state_phone_account">Selecione conta de telefone</string>
+    <string name="call_failure_airplane_mode">O modo avião está ativado. Desative-o para fazer ligações.</string>
+    <string name="call_failure_no_signal">A ligação foi encerrada porque não há sinal.</string>
+    <string name="call_failure_other">Falha na ligação</string>
     <!--endregion-->
 
     <!--region Audio Routes-->
